@@ -33,6 +33,19 @@ class WelcomePageTest extends TestCase
                 'Message as Anonymous',
                 'My confessions',
                 '3 days left in 2026',
+                // The how-to animation, section 9.
+                '1 Pick a name',
+                'Your anonymous name',
+                'Secret Admirer',
+                'Continue',
+                '2 Write it',
+                'Salamat, Onin. You helped me more than you know.',
+                'Send to ONIN',
+                '3 Read it later',
+                'My confessions',
+                'Secret Admirer',
+                'Salamat, Onin. You helped me more than you know.',
+                'Pause',
                 'What Onin can see',
             ]);
     }
@@ -116,6 +129,9 @@ class WelcomePageTest extends TestCase
         $this->get('/name')
             ->assertSeeText("Onin isn't taking new confessions right now.")
             ->assertDontSeeText('Continue');
+
+        // Only the button changes. The how-to animation stays.
+        $this->get('/')->assertSeeTextInOrder(['1 Pick a name', '2 Write it', '3 Read it later']);
 
         (new Visitor($this))->writeAs('Secret Admirer')->get('/write')
             ->assertSeeText("Onin isn't taking new confessions right now.")

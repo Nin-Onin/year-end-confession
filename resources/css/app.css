@@ -187,14 +187,19 @@
         background: var(--sheet);
     }
 
+    /* When there's little room, the month takes two lines. With very large text, the day
+       goes under it. Neither breaks in the middle of a word or a number. */
     .date {
         display: flex;
-        justify-content: space-between;
+        flex-wrap: wrap;
         gap: 1rem;
         padding: 0.875rem 0 1.125rem;
     }
 
     .month {
+        flex-grow: 1;
+        width: min-content;
+        overflow-wrap: break-word;
         font-size: clamp(1.25rem, 3vw, 1.75rem);
         font-stretch: 78%;
         font-weight: 800;
@@ -204,6 +209,8 @@
     }
 
     .day {
+        flex: none;
+        margin-left: auto;
         font-size: clamp(5rem, 13vw, 9rem);
         font-stretch: 62%;
         font-weight: 900;
@@ -295,15 +302,10 @@
 
 /* Single screens. */
 @layer components {
-    /* Phones show the calendar under the button (SPEC.md, section 7). */
+    /* Phones show the animation under the button (SPEC.md, section 7). */
     .welcome {
         display: grid;
         gap: 1.5rem;
-    }
-
-    /* The place of the how-to animation. */
-    .welcome .page {
-        min-height: 20rem;
     }
 
     .starters {
@@ -423,10 +425,6 @@
             gap: 4rem;
         }
 
-        .welcome .page {
-            min-height: 26rem;
-        }
-
         .confessions th:first-child {
             width: 25%;
         }
@@ -444,5 +442,260 @@
     .is-writing .foot {
         position: sticky;
         bottom: 0;
+    }
+}
+
+/*
+ * The how-to animation on Welcome (SPEC.md, section 9). Without motion, it's three still
+ * pictures under each other, each with its caption.
+ */
+@layer components {
+    .how-to {
+        max-width: 32rem;
+    }
+
+    .how-to ol {
+        display: grid;
+        gap: 2rem;
+    }
+
+    .how-to > button {
+        display: none;
+    }
+
+    .caption {
+        margin-bottom: 0.5rem;
+        font-size: 0.9375rem;
+        font-stretch: 78%;
+        font-weight: 700;
+        line-height: 1.5rem;
+    }
+
+    .number {
+        display: inline-block;
+        width: 1.5rem;
+        margin-right: 0.125rem;
+        border-radius: 50%;
+        background: var(--ink);
+        color: var(--wall);
+        text-align: center;
+    }
+
+    .picture {
+        font-size: 1.125rem;
+        /* Nothing in a picture reacts to a finger or a mouse. */
+        pointer-events: none;
+    }
+
+    .picture .button {
+        position: relative;
+    }
+
+    .picture .ruled {
+        min-height: calc(3 * var(--row));
+    }
+
+    .picture-title {
+        /* Above the torn page while that lands. */
+        position: relative;
+        z-index: 1;
+        margin-bottom: 1rem;
+        font-size: 1.75rem;
+        font-stretch: 78%;
+        font-weight: 800;
+        line-height: 1.05;
+    }
+
+    /* Where a finger taps: on the corner, so the word on the button stays readable. */
+    .tap-mark {
+        position: absolute;
+        right: -0.75rem;
+        bottom: -1.25rem;
+        width: 2.5rem;
+        height: 2.5rem;
+        border-radius: 50%;
+        background: var(--red);
+        opacity: 0;
+    }
+
+    @screen tablet {
+        .caption {
+            font-size: 1.0625rem;
+            font-stretch: normal;
+        }
+
+        .picture {
+            font-size: 1.375rem;
+        }
+
+        .picture .button {
+            font-size: 1.0625rem;
+        }
+
+        /* This sheet is narrower than the others. */
+        .picture .sheet {
+            --side: 2.5rem;
+        }
+
+        .picture .day {
+            font-size: clamp(5rem, 10vw, 9rem);
+        }
+    }
+}
+
+/* With motion, the pictures lie on top of each other, with their captions in a row under
+   them. how-to.js says which one is on top and what happens in it. */
+@layer components {
+    @media (prefers-reduced-motion: no-preference) {
+        .how-to {
+            --state: paused;
+        }
+
+        .how-to.is-playing {
+            --state: running;
+        }
+
+        /* The page that tears off gets a little room on both sides, up to the edge of a
+           phone. */
+        .how-to ol {
+            --room: 1rem;
+            overflow: hidden;
+            margin-inline: calc(-1 * var(--room));
+            padding-inline: var(--room);
+        }
+
+        /* Every picture is as tall as the tallest one, so nothing on the page moves. */
+        .how-to li {
+            display: grid;
+            grid-area: 1 / 1;
+            grid-template-rows: 1fr auto;
+        }
+
+        .how-to li:not(.is-current) .picture {
+            visibility: hidden;
+        }
+
+        .how-to li:not(.is-current) .number {
+            background: none;
+            color: inherit;
+        }
+
+        /* With very large text, each one keeps to its own part of the row, and one that
+           takes more lines than the others isn't covered by the picture. */
+        .caption {
+            position: relative;
+            z-index: 1;
+            grid-row: 2;
+            justify-self: start;
+            max-width: 36%;
+            margin: 0.75rem 0 0;
+        }
+
+        li:nth-child(2) > .caption {
+            justify-self: center;
+            max-width: 26%;
+        }
+
+        li:nth-child(3) > .caption {
+            justify-self: end;
+        }
+
+        /* The falling page disappears behind the captions. */
+        .picture {
+            display: grid;
+            grid-template-rows: auto 1fr;
+            clip-path: inset(0 -2rem);
+        }
+
+        .picture .sheet {
+            display: grid;
+            grid-row: 1 / -1;
+            grid-template-rows: auto 1fr;
+        }
+
+        .picture .leaf {
+            background: var(--sheet);
+        }
+
+        .how-to > button {
+            display: flex;
+            margin: 0.5rem 0 0 auto;
+        }
+
+        /* The line where the next letter comes. It takes up no room. */
+        .typed {
+            margin-right: -2px;
+            border-right: 2px solid var(--ink);
+        }
+
+        .rest {
+            opacity: 0;
+        }
+
+        [data-does='tap'] .is-current .tap-mark {
+            animation: tap 800ms both var(--state);
+        }
+
+        [data-does='tap'] .is-current .button {
+            animation: press 800ms both var(--state);
+        }
+
+        [data-does='tear'] .is-current .leaf {
+            animation: tear 600ms both var(--state);
+            transform-origin: 0 0;
+        }
+
+        [data-does] .is-current .torn {
+            animation: land 500ms ease-out both var(--state);
+        }
+
+        @screen tablet {
+            .how-to ol {
+                --room: 2rem;
+            }
+        }
+    }
+}
+
+/* The finger comes, presses and goes. */
+@keyframes tap {
+    0% {
+        opacity: 0;
+        transform: translate(1rem, 1.5rem);
+    }
+
+    45%,
+    75% {
+        opacity: 0.6;
+        transform: none;
+    }
+
+    60% {
+        opacity: 0.6;
+        transform: scale(0.75);
+    }
+
+    100% {
+        opacity: 0;
+        transform: scale(1.25);
+    }
+}
+
+@keyframes press {
+    45%,
+    75% {
+        transform: none;
+    }
+
+    60% {
+        transform: scale(0.94);
+    }
+}
+
+/* The torn page lands in My confessions. */
+@keyframes land {
+    0% {
+        opacity: 0;
+        transform: translateY(-4rem) rotate(-4deg);
     }
 }

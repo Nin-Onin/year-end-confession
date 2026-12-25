@@ -9,7 +9,7 @@ import { expect, test } from './site.js';
 export const WALL = { light: 'rgb(221, 232, 228)', dark: 'rgb(17, 25, 38)' };
 
 // Check 17, and both sides of each width where the layout changes.
-const WIDTHS = [320, 360, 390, 430, 699, 700, 768, 899, 900, 1024, 1440];
+export const WIDTHS = [320, 360, 390, 430, 699, 700, 768, 899, 900, 1024, 1440];
 const PICTURES = [360, 1440];
 
 /** Checks the page at each of these widths, in light and in dark, and saves pictures of it. */
@@ -70,6 +70,15 @@ function problems(wall) {
         }
         if (element.localName !== 'input' && element.scrollWidth > element.clientWidth + 1 && element.clientWidth > 0) {
             found.push(`cut off: ${describe(element)}`);
+        }
+    }
+
+    for (const number of all.filter((element) => element.matches('.day, .torn-day'))) {
+        const text = document.createRange();
+        text.selectNodeContents(number);
+
+        if (new Set([...text.getClientRects()].map(({ top }) => top)).size > 1) {
+            found.push(`breaks in two: ${describe(number)}`);
         }
     }
 

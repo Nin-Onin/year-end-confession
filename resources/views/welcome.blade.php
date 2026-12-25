@@ -22,8 +22,7 @@
             @endif
         </div>
 
-        {{-- The place of the how-to animation (SPEC.md, section 9). --}}
-        <x-sheet />
+        <x-how-to />
     </div>
 
     <x-slot:footer>

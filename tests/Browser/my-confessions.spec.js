@@ -79,7 +79,9 @@ test('check 3: a code opens the same confessions elsewhere, and ten wrong ones m
 
 test('check 13: hiding empties the list, Back does not undo it, and the code does', async ({ page }) => {
     const text = unique();
-    await writeAs(page, 'Secret Admirer');
+    // Not "Secret Admirer": the animation on Welcome shows that name to everyone.
+    const name = 'Quiet Seatmate';
+    await writeAs(page, name);
     const code = await sendAndGetCode(page, text);
     await button(page, 'Write another').tap();
     await box(page).fill('Not sent yet');
@@ -96,7 +98,7 @@ test('check 13: hiding empties the list, Back does not undo it, and the code doe
     for (let i = 0; i < 4; i++) {
         await page.goBack();
         const left = await page.content();
-        for (const hidden of [text, code, 'Secret Admirer', 'Not sent yet']) {
+        for (const hidden of [text, code, name, 'Not sent yet']) {
             expect(left, `after going back to ${page.url()}`).not.toContain(hidden);
         }
     }

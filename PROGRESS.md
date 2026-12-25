@@ -70,8 +70,6 @@ Onin decided to leave a download for pictures until the site goes live (SPEC.md,
 
 Onin approved the words on the error pages, the year in the dates on My confessions, "Write another" as the red button, and the text of the link preview. They're all in SPEC.md now.
 
-On Welcome, the place of the animation shows an empty calendar page until Phase 5.
-
 On an iPhone with the keyboard open, people may have to scroll a little to reach "Send to ONIN". Safari can't keep it above the keyboard yet.
 
 After changing the colors in `tailwind.config.js`, restart `composer run dev`. Until then it keeps the old ones, and pages can lose their design.
@@ -80,11 +78,19 @@ After changing the colors in `tailwind.config.js`, restart `composer run dev`. U
 
 ## Phase 5: How-to animation
 
-- [ ] The animation in section 9
+- [x] The animation in section 9, with its Pause/Play button and its three still pictures for reduced motion
+- [x] Tests for check 19 (`tests/Browser/how-to.spec.js`)
+- [x] Looked at 2, 6 and 10 seconds, in light and dark, at 360 and 1440 px, in Chromium and WebKit
+- [x] A mistake from Phase 4 fixed: from 900 to at least 1024 px wide, the date on Welcome broke in two, with "2" above "8". The layout check now notices this on every screen.
+
+Onin approved these, and they're in SPEC.md now: it plays only while at least half of it is on screen, its buttons are outlined, and it stays on Welcome while new confessions are turned off.
+
+The times are at the top of `resources/js/how-to.js`. What moves is at the end of `resources/css/app.css`.
 
 ## Phase 6: Final checks
 
 - [ ] Checks 1 to 21 and 27 to 30 in section 15, on a built version (if `public/hot` is left over from `composer run dev`, delete it first, or pages will look for the dev server)
 - [ ] Review against the spec in each of the four roles from section 1, and fix what it finds
+- [ ] Text at twice its size on a small phone: long words still break, such as "Contin-ue" on a button and "Confessio-n" in the header
 - [ ] README
 - [ ] Onin checks the hotline numbers on ncmh.gov.ph, which refuses automated readers

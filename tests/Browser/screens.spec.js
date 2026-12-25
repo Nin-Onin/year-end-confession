@@ -24,14 +24,13 @@ import {
 /*
  * Check 17: opens every screen at every width, in light and in dark, and saves pictures of
  * each one in test-results/screens. Look at the pictures too: a test can't see everything.
+ * Welcome is in how-to.spec.js, at three moments of its animation.
  */
 
 const LONGEST_NAME = 'W'.repeat(40);
 const LONG_TEXT = `Salamat, Onin.\n\nhttps://example.com/${'a-very-long-address/'.repeat(8)}\n\n${'You helped me more than you know. '.repeat(6)}`;
 
-test('Welcome, Name and What Onin can see', async ({ page }) => {
-    await page.goto('/');
-    await check(page, 'welcome');
+test('Name and What Onin can see', async ({ page }) => {
     await page.goto('/privacy');
     await check(page, 'privacy');
 
@@ -135,6 +134,8 @@ test('Sent and My confessions', async ({ page }) => {
 });
 
 test('switched off', async ({ page }) => {
+    // So the animation on Welcome can't be halfway through a move while it's checked.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await writeAs(page, 'Secret Admirer');
     await page.setExtraHTTPHeaders({ 'X-Test-Switched-Off': '1' });
 
@@ -229,24 +230,25 @@ test('the error pages', async ({ page }) => {
     await expect(button(page, 'Message as Anonymous')).toBeVisible();
 });
 
-test('check 17: from 900 px the button is left of the calendar, and below that it comes first', async ({ page }) => {
+test('check 17: from 900 px the button is left of the animation, and below that it comes first', async ({ page }) => {
     await page.goto('/');
-    const areas = () => Promise.all([button(page, 'Message as Anonymous'), page.locator('.sheet')].map((part) => part.boundingBox()));
+    const howTo = page.getByRole('region', { name: 'How it works' });
+    const areas = () => Promise.all([button(page, 'Message as Anonymous'), howTo].map((part) => part.boundingBox()));
 
     for (const width of [320, 390, 768, 899]) {
         await page.setViewportSize({ width, height: 640 });
-        const [start, sheet] = await areas();
-        expect(start.y + start.height, `at ${width} px`).toBeLessThan(sheet.y);
+        const [start, animation] = await areas();
+        expect(start.y + start.height, `at ${width} px`).toBeLessThan(animation.y);
         // Nobody has to scroll to find it.
         expect(start.y + start.height, `at ${width} px`).toBeLessThan(640);
     }
 
     for (const width of [900, 1024, 1440]) {
         await page.setViewportSize({ width, height: 640 });
-        const [start, sheet] = await areas();
-        expect(start.x + start.width, `at ${width} px`).toBeLessThan(sheet.x);
-        expect(start.y, `at ${width} px`).toBeGreaterThan(sheet.y);
-        expect(start.y + start.height, `at ${width} px`).toBeLessThan(sheet.y + sheet.height);
+        const [start, animation] = await areas();
+        expect(start.x + start.width, `at ${width} px`).toBeLessThan(animation.x);
+        expect(start.y, `at ${width} px`).toBeGreaterThan(animation.y);
+        expect(start.y + start.height, `at ${width} px`).toBeLessThan(animation.y + animation.height);
     }
 });
 

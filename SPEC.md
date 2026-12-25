@@ -247,7 +247,7 @@ Each one shows its heading and text on the calendar sheet, with the button "Go t
 
 ## 7. Wireframes
 
-These set the layout and the order of things, as the site looks on 28 December 2026. Styling follows section 8. On a computer, Name, Sent and My confessions use the same centered sheet as Write.
+These set the layout and the order of things, as the site looks on 28 December 2026. Styling follows section 8. On a computer, Name, Sent and My confessions use the same centered sheet as Write. The captions under the animation are shortened here. Section 9 has the real ones.
 
 ### Computer: Welcome
 
@@ -472,10 +472,12 @@ It sits to the right of the main button on wide screens and under it on phones. 
 
 - Build it from the site's own HTML and CSS, so it follows the theme and loads fast. No video, GIF or Lottie file.
 - Show today's Manila date on the sheet.
-- Give it a Pause/Play button, and play it only while it's on screen.
+- Give it a Pause/Play button, and play it only while at least half of it is on screen. When it's taller than the screen, as with very large text on a phone, play it while it fills at least half of the screen.
+- The Continue and Send to ONIN buttons in it are outlined, so "Message as Anonymous" stays the only red button on Welcome.
 - When reduced motion is on, show the three steps as still pictures with their captions.
-- Hide the moving part from screen readers and give them the three steps as a short text list.
+- Hide the moving part from screen readers and give them the three steps as a short text list, named "How it works".
 - The main button works from the first moment and never waits for the animation.
+- It stays on Welcome while new confessions are turned off.
 
 ## 10. Data
 

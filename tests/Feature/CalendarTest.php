@@ -24,6 +24,12 @@ class CalendarTest extends TestCase
                 ->assertSee("<span class=\"month\">{$month}</span>", false)
                 ->assertSee('<span class="'.($isRed ? 'day text-red' : 'day')."\">{$day}</span>", false);
         }
+
+        // The page that is torn off in the how-to animation (section 9).
+        $this->get('/')->assertSeeInOrder([
+            '<span class="'.($isRed ? 'torn-day text-red' : 'torn-day')."\">{$day}</span>",
+            '<span class="torn-month">'.substr($month, 0, 3).' '.substr($month, -4).'</span>',
+        ], false);
     }
 
     /**
