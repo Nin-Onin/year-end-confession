@@ -90,4 +90,9 @@ $app->booted(function () use ($app, $storage): void {
     ));
 });
 
+// The site does its work, and then its answer never arrives.
+if (isset($_SERVER['HTTP_X_TEST_ANSWER_GETS_LOST'])) {
+    ob_start(fn (): string => '');
+}
+
 $app->handleRequest(Request::capture());

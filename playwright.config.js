@@ -35,7 +35,8 @@ export default defineConfig({
     webServer: Array.from({ length: workers }, (_, worker) => ({
         command: `php -S 127.0.0.1:${portFor(worker)} -t public tests/Browser/server.php`,
         url: `http://127.0.0.1:${portFor(worker)}/_test/ready`,
-        env: { ...process.env, APP_ENV: 'testing', DB_SCHEMA: 'app_test' },
+        // The usual limits for pictures, even if .env has others or turns them off.
+        env: { ...process.env, APP_ENV: 'testing', DB_SCHEMA: 'app_test', PICTURES_MAX: '4', PICTURES_ROOM_MB: '350' },
         reuseExistingServer: false,
         // PHP prints a line for every request.
         stderr: 'ignore',

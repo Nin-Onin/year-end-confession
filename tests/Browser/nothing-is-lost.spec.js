@@ -120,6 +120,7 @@ test('check 12: switched off mid-writing, the text stays and My confessions work
     await expect(box(page)).toHaveValue(text);
     await expect(button(page, 'Yes, send it')).toBeHidden();
     await expect(button(page, 'Send to ONIN')).toBeHidden();
+    await expect(button(page, 'Add pictures')).toBeHidden();
     expect(await savedRows(text)).toHaveLength(0);
 
     await page.goto('/mine');

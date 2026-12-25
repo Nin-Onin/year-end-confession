@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\MineController;
 use App\Http\Controllers\NameController;
+use App\Http\Controllers\PictureController;
 use App\Http\Controllers\SentController;
 use App\Http\Controllers\WelcomeController;
 use App\Http\Controllers\WriteController;
@@ -24,4 +25,5 @@ Route::middleware(NeverStore::class)->group(function (): void {
     Route::get('/mine', [MineController::class, 'show']);
     Route::post('/mine', [MineController::class, 'open']);
     Route::post('/mine/hide', [MineController::class, 'hide']);
+    Route::get('/pictures/{picture}', PictureController::class)->whereUuid('picture');
 });

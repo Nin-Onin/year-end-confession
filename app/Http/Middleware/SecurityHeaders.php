@@ -23,7 +23,11 @@ class SecurityHeaders
 
         $response = $next($request);
 
-        $response->headers->set('Content-Security-Policy', $this->contentSecurityPolicy($nonce));
+        // When someone opens a picture, the browser shows it in a viewer of its own that
+        // needs inline styles. A picture can't bring any styles itself.
+        $isPicture = $response->headers->get('Content-Type') === 'image/jpeg';
+
+        $response->headers->set('Content-Security-Policy', $this->contentSecurityPolicy($nonce, $isPicture));
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         $response->headers->set('Referrer-Policy', 'same-origin');
         $response->headers->set('X-Robots-Tag', 'noindex');
@@ -35,7 +39,7 @@ class SecurityHeaders
         return $response;
     }
 
-    private function contentSecurityPolicy(string $nonce): string
+    private function contentSecurityPolicy(string $nonce, bool $isPicture): string
     {
         $vite = $this->viteDevServer();
         $viteSocket = str_replace('http', 'ws', $vite);
@@ -43,8 +47,9 @@ class SecurityHeaders
         $directives = [
             "default-src 'self'",
             "script-src 'self' 'nonce-{$nonce}' {$vite}",
-            "style-src 'self' 'nonce-{$nonce}' {$vite}",
-            "img-src 'self' data: {$vite}",
+            $isPicture ? "style-src 'unsafe-inline'" : "style-src 'self' 'nonce-{$nonce}' {$vite}",
+            // "blob:" is a picture that someone has just picked on the Write page.
+            "img-src 'self' data: blob: {$vite}",
             "font-src 'self' {$vite}",
             "connect-src 'self' {$vite} {$viteSocket}",
             "object-src 'none'",

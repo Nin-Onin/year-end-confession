@@ -22,7 +22,7 @@ class DatabaseSetupTest extends TestCase
     public function test_there_is_no_sessions_password_reset_cache_or_jobs_table(): void
     {
         $this->assertEqualsCanonicalizing(
-            ['confessions', 'migrations', 'site_settings', 'users'],
+            ['confessions', 'migrations', 'pictures', 'site_settings', 'users'],
             Schema::getTableListing('app_test', schemaQualified: false),
         );
     }
@@ -35,7 +35,7 @@ class DatabaseSetupTest extends TestCase
             ->pluck('tablename')
             ->all();
 
-        $this->assertEqualsCanonicalizing(['confessions', 'site_settings', 'users'], $protected);
+        $this->assertEqualsCanonicalizing(['confessions', 'pictures', 'site_settings', 'users'], $protected);
         $this->assertSame(0, DB::table('pg_policies')->where('schemaname', 'app_test')->count());
     }
 }

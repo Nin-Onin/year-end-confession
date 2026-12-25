@@ -1,4 +1,5 @@
 @use('App\Confessions\Manila')
+@use('App\Confessions\Picture')
 @use('App\Http\Controllers\WriteController')
 
 <x-layout title="Write">
@@ -50,6 +51,31 @@
 
         <p data-counter aria-hidden="true" hidden></p>
         <p data-counter-spoken class="sr-only" role="status"></p>
+
+        {{-- The script makes pictures small enough to send, so it also shows this part. --}}
+        @if ($isOpen && config('confession.pictures_max') > 0)
+            <div
+                data-pictures
+                data-max="{{ config('confession.pictures_max') }}"
+                data-max-pixels="{{ Picture::MAX_PIXELS }}"
+                data-too-many="{{ WriteController::tooManyPictures() }}"
+                data-bad="{{ WriteController::BAD_PICTURE }}"
+                hidden
+            >
+                <ul class="flex list-none flex-wrap gap-4 p-0" data-picture-list></ul>
+                <template>
+                    <li>
+                        <img alt="" class="mb-2 block h-28 w-auto max-w-full">
+                        <button type="button">Remove</button>
+                    </li>
+                </template>
+
+                <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden>
+                <button type="button" aria-describedby="pictures-help" data-add><span aria-live="polite">Add pictures</span></button>
+                <p id="pictures-help">Up to {{ config('confession.pictures_max') }}. A picture can show who you are, so choose with care.</p>
+                <p class="error" role="alert"></p>
+            </div>
+        @endif
 
         <div id="send">
             <p id="message" class="error" role="alert" data-message>{{ $message }}</p>

@@ -26,6 +26,9 @@
         <env name="DB_SCHEMA" value="app_test" force="true"/>
         <env name="LOG_CHANNEL" value="null"/>
         <env name="MAIL_MAILER" value="array"/>
+        <!-- The usual limits, even if .env has others or turns pictures off. -->
+        <env name="PICTURES_MAX" value="4" force="true"/>
+        <env name="PICTURES_ROOM_MB" value="350" force="true"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <!-- The same as the site, so the tests notice anything too big for a cookie. -->
         <env name="SESSION_DRIVER" value="cookie"/>

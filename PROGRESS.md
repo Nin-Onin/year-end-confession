@@ -31,14 +31,25 @@ Onin approved these, and they aren't in SPEC.md:
 - "Copy" says "Copied" for two seconds, and "Yes, send it" says "Sending…" while it sends.
 - The other five hints: "I've been thinking about…" (Thought), "If you ask me, I think…" (Opinion), "I've always admired how you…" (Admiration), "It bothered me when you…" (Displeasure) and "I think you could be better at…" (Criticism).
 
+## Added after Phase 2
+
+Onin asked for these on 25 December 2026. SPEC.md has the details, with checks 27 to 30 for the pictures.
+
+- [x] Short, simple text that says what the code is for, on Sent and My confessions
+- [x] Up to 4 pictures with a confession, shown to the sender on My confessions
+- [x] Tests for checks 27 to 30, except that Onin can't see pictures until Phase 3
+
+`PICTURES_MAX=0` in `.env` turns pictures off. Restart `composer run dev` after changing `.env`.
+
 ## Phase 3: Admin
 
 - [ ] Login, and `php artisan admin:create`
 - [ ] Remove the starter test user from DatabaseSeeder, because its password is public
-- [ ] Table of confessions
+- [ ] Table of confessions, with their pictures
 - [ ] "Accept new confessions" switch
 - [ ] CSV download
-- [ ] The admin half of check 8
+- [ ] Ask Onin how he wants to back up pictures, because a CSV can't hold them
+- [ ] The admin half of checks 8 and 27
 
 ## Phase 4: Design
 
@@ -54,7 +65,7 @@ Onin approved these, and they aren't in SPEC.md:
 
 ## Phase 6: Final checks
 
-- [ ] Checks 1 to 21 in section 15, on a built version (if `public/hot` is left over from `composer run dev`, delete it first, or pages will look for the dev server)
+- [ ] Checks 1 to 21 and 27 to 30 in section 15, on a built version (if `public/hot` is left over from `composer run dev`, delete it first, or pages will look for the dev server)
 - [ ] Review against the spec in each of the four roles from section 1, and fix what it finds
 - [ ] README
 - [ ] Onin checks the hotline numbers on ncmh.gov.ph, which refuses automated readers

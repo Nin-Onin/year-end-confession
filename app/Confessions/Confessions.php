@@ -27,34 +27,64 @@ class Confessions
     }
 
     /**
-     * Saves a confession and returns its code_hash and confessed_at. Sending the
-     * same text with the same key again saves nothing new and returns the row from
-     * the first time. That row can be under another name, if the sender changed it
-     * before trying again.
+     * Whether there's room for more pictures. They take up far more than words, and
+     * a full database couldn't save anyone's words either.
      */
-    public function save(MyName $from, string $confession, string $submitKey): stdClass
+    public function hasRoomForPictures(): bool
     {
-        $saved = DB::table('confessions')->insertOrIgnoreReturning(
-            [
-                'anonymous_name' => $from->name,
-                'confession' => $confession,
-                'code_hash' => $from->code->hash(),
-                'submit_key' => $this->keyForText($submitKey, $confession),
-            ],
-            ['code_hash', 'confessed_at'],
-            'submit_key',
-        );
-
-        return $saved->first() ?? $this->findSent($confession, $submitKey);
+        return DB::scalar("select pg_total_relation_size('pictures')") < config('confession.pictures_room_mb') * 1024 ** 2;
     }
 
     /**
-     * The row from an earlier try at sending this text, if that try got through.
+     * Saves a confession and returns its code_hash and confessed_at. Sending the
+     * same thing with the same key again saves nothing new and returns the row from
+     * the first time. That row can be under another name, if the sender changed it
+     * before trying again.
+     *
+     * @param  list<Picture>  $pictures
      */
-    public function findSent(string $confession, string $submitKey): ?stdClass
+    public function save(MyName $from, string $confession, string $submitKey, array $pictures = []): stdClass
+    {
+        $save = function () use ($from, $confession, $submitKey, $pictures): ?stdClass {
+            $saved = DB::table('confessions')->insertOrIgnoreReturning(
+                [
+                    'anonymous_name' => $from->name,
+                    'confession' => $confession,
+                    'code_hash' => $from->code->hash(),
+                    'submit_key' => $this->keyFor($submitKey, $confession, $pictures),
+                ],
+                ['id', 'code_hash', 'confessed_at'],
+                'submit_key',
+            )->first();
+
+            if ($saved !== null && $pictures !== []) {
+                DB::table('pictures')->insert(array_map(fn (Picture $picture, int $i): array => [
+                    'confession_id' => $saved->id,
+                    'position' => $i + 1,
+                    'width' => $picture->width,
+                    'height' => $picture->height,
+                    'jpeg' => '\x'.bin2hex($picture->jpeg),
+                ], $pictures, array_keys($pictures)));
+            }
+
+            return $saved;
+        };
+
+        // The words and their pictures are saved together or not at all.
+        $saved = $pictures === [] ? $save() : DB::transaction($save);
+
+        return $saved ?? $this->findSent($confession, $submitKey, $pictures);
+    }
+
+    /**
+     * The row from an earlier try at sending this, if that try got through.
+     *
+     * @param  list<Picture>  $pictures
+     */
+    public function findSent(string $confession, string $submitKey, array $pictures = []): ?stdClass
     {
         return DB::table('confessions')
-            ->where('submit_key', $this->keyForText($submitKey, $confession))
+            ->where('submit_key', $this->keyFor($submitKey, $confession, $pictures))
             ->first(['code_hash', 'confessed_at']);
     }
 
@@ -67,7 +97,8 @@ class Confessions
     }
 
     /**
-     * What was sent with these codes, newest first, grouped by the code's hash.
+     * What was sent with these codes, newest first, grouped by the code's hash. Each
+     * one has a list of its pictures, with an id, a width and a height.
      *
      * @param  list<Code>  $codes
      * @return Collection<string, Collection<int, stdClass>>
@@ -79,20 +110,58 @@ class Confessions
         }
 
         return DB::table('confessions')
-            ->whereIn('code_hash', array_map(fn (Code $code): string => $code->hash(), $codes))
+            ->select(['confession', 'confessed_at', 'code_hash'])
+            ->selectSub(
+                "select json_agg(json_build_object('id', id, 'width', width, 'height', height) order by position)
+                 from pictures where confession_id = confessions.id",
+                'pictures',
+            )
+            ->whereIn('code_hash', $this->hashes($codes))
             ->orderByDesc('confessed_at')
             ->orderByDesc('id')
-            ->get(['confession', 'confessed_at', 'code_hash'])
+            ->get()
+            ->each(fn (stdClass $sent) => $sent->pictures = json_decode($sent->pictures ?? '[]'))
             ->groupBy('code_hash');
     }
 
     /**
-     * Mixes the browser's key with the text. The same key and text always give the
-     * same result, and any other text gives another one. So a retry is saved once
-     * and new text is always saved, even when an old page sends its key again.
+     * A picture's file, but only if one of these codes opens it.
+     *
+     * @param  list<Code>  $codes
      */
-    private function keyForText(string $submitKey, string $confession): string
+    public function picture(string $id, array $codes): ?string
     {
-        return Uuid::uuid5($submitKey, $confession)->toString();
+        $jpeg = $codes === [] ? null : DB::table('pictures')
+            ->join('confessions', 'confessions.id', '=', 'pictures.confession_id')
+            ->where('pictures.id', $id)
+            ->whereIn('code_hash', $this->hashes($codes))
+            ->value('jpeg');
+
+        return $jpeg === null ? null : stream_get_contents($jpeg);
+    }
+
+    /**
+     * @param  list<Code>  $codes
+     * @return list<string>
+     */
+    private function hashes(array $codes): array
+    {
+        return array_map(fn (Code $code): string => $code->hash(), $codes);
+    }
+
+    /**
+     * Mixes the browser's key with what is being sent. The same key, text and
+     * pictures always give the same result, and anything else gives another one. So
+     * a retry is saved once and something new is always saved, even when an old page
+     * sends its key again.
+     *
+     * @param  list<Picture>  $pictures
+     */
+    private function keyFor(string $submitKey, string $confession, array $pictures): string
+    {
+        // Text can't contain "\0", so it can't be mistaken for a picture.
+        $sent = implode("\0", [$confession, ...array_map(fn (Picture $picture): string => $picture->fingerprint, $pictures)]);
+
+        return Uuid::uuid5($submitKey, $sent)->toString();
     }
 }

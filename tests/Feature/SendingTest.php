@@ -168,7 +168,9 @@ class SendingTest extends TestCase
                 'As Secret Admirer, '.$time->format('j M Y, g:i A').'.',
                 'Your code:',
                 $this->visitor->code(),
-                'It opens your confessions on another phone or browser. Save it now. Nobody can recover it.',
+                'What is this code for?',
+                'It opens your confessions on another phone or browser. Go to My confessions, type the code and tap Open.',
+                'Save it now and keep it private. Nobody can recover it.',
                 'Write another',
                 'My confessions',
             ]);

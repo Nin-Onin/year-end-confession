@@ -62,7 +62,9 @@ Your two questions ("Before 2026 what you want to say to ONIN" and "What you wan
 - A link preview, so the link looks trustworthy in Messenger.
 - A CSV download, so you always have your own copy.
 
-**Left out on purpose:** public wall, replies, reactions, sender accounts, photos and voice, email alerts. None of them is needed for the first version.
+**Added later, because you asked for it:** pictures with a confession, up to 4, and a short explanation of what the code is for.
+
+**Left out on purpose:** public wall, replies, reactions, sender accounts, voice messages, email alerts. None of them is needed for the first version.
 
 ## Tech stack
 
@@ -123,6 +125,8 @@ Keep the values the site uses in environment variables or one config file, so On
 | `DB_SCHEMA` | `app` (automated tests use `app_test`) |
 | `NAME_MAX` | 40 characters |
 | `CONFESSION_MAX` | 5,000 characters |
+| `PICTURES_MAX` | 4 pictures in one confession (from 0 to 10, where 0 turns pictures off) |
+| `PICTURES_ROOM_MB` | 350 MB for all pictures together |
 
 Onin fills in `.env` himself. Never open or print it. If a value is missing, tell him its name.
 
@@ -130,7 +134,7 @@ Onin fills in `.env` himself. Never open or print it. If a value is missing, tel
 
 Build the public screens in section 4, the admin page in section 6 and the how-to animation in section 9.
 
-Do not build sender accounts, a public wall, replies, reactions, edit or delete controls, photo or voice uploads, email alerts, analytics or a native app. Onin wants no sending limit and no closing date, so don't add either. If you think of something useful, list it in your final report instead of adding it.
+Do not build sender accounts, a public wall, replies, reactions, edit or delete controls, voice messages, email alerts, analytics or a native app. Onin wants no sending limit and no closing date, so don't add either. If you think of something useful, list it in your final report instead of adding it.
 
 ## 4. Screens and copy
 
@@ -157,29 +161,32 @@ Use this copy as written. Every public screen has a header with the site name (i
 - Heading: "What do you want to say to ONIN before 2026 ends?" Help: "Make it an honest confession. Onin can't reply here."
 - Six starters: Thought, Question, Opinion, Admiration, Displeasure, Criticism. Tapping one only changes the hint inside the empty box, for example "I've always wanted to ask you…" for Question. Write the other five in the same voice. The choice isn't saved.
 - A text box that grows as people type. Show "480 characters left" only for the last 500.
+- Button: "Add pictures", which says "Adding…" while it works. Help: "Up to 4. A picture can show who you are, so choose with care." Each picture appears small, with a "Remove" button, until the confession is sent. After the fourth one, "Add pictures" disappears. Picking a picture while "Send this?" is showing brings back "Send to ONIN", so nothing is sent before the sender has seen it.
+- Words are still needed. Pictures alone get "Write something first."
 - Button: "Send to ONIN". Tapping it replaces the button with "Send this? You can't edit or delete it after." and two buttons, "Keep writing" and "Yes, send it".
 - If empty: "Write something first."
 
 **Sent** (`/sent`)
 
 - Heading: "Sent to ONIN." Text: "As Secret Admirer, 28 Dec 2026, 9:14 PM."
-- "Your code: K7QM2-XTA9B" with a "Copy" button. Help: "It opens your confessions on another phone or browser. Save it now. Nobody can recover it."
+- "Your code: K7QM2-XTA9B" with a "Copy" button. Under it, a small heading, "What is this code for?", with "It opens your confessions on another phone or browser. Go to My confessions, type the code and tap Open." and "Save it now and keep it private. Nobody can recover it."
 - Buttons: "Write another" and "My confessions"
 
 **My confessions** (`/mine`)
 
-- Everything sent from this browser, grouped by anonymous name, newest first, with the full text and date. Show each name's code with a "Copy" button. No edit, delete or share controls.
-- "Have a code?" with a box and an "Open" button. For a wrong code: "That code doesn't open anything. Check it and try again." After too many wrong codes: "Too many wrong codes. Wait 10 minutes and try again." Accept lowercase letters and a missing dash.
+- Everything sent from this browser, grouped by anonymous name, newest first, with the full text, its pictures and the date. Tapping a picture opens it in full. Show each name's code with a "Copy" button. No edit, delete or share controls.
+- Above the list: "Each name has its own code. Use it to open that name's confessions on another phone or browser."
+- "Have a code?" with a box and an "Open" button. Help: "You get a code after you send a confession. Type it here to read what you sent." For a wrong code: "That code doesn't open anything. Check it and try again." After too many wrong codes: "Too many wrong codes. Wait 10 minutes and try again." Accept lowercase letters and a missing dash.
 - "Hide from this device", for people who borrowed a phone. Ask first: "Copy your code first. Onin still has your confessions, and your code still opens them." with "Cancel" and "Hide".
 - If there's nothing to show: "Nothing here yet." with the "Message as Anonymous" button.
 
 **What Onin can see** (`/privacy`)
 
-> Onin can see the name you made up, your message and when you sent it.
+> Onin can see the name you made up, your message, any pictures you add and when you sent it.
 >
-> This site doesn't ask for or save your real name, email, phone number, location or device. It doesn't save your IP address when you send a confession. If you type a wrong code, it keeps a scrambled form of your IP address for up to a day, so nobody can keep guessing codes. The company that hosts the site may keep its own visitor logs. Onin doesn't connect them to confessions.
+> This site doesn't ask for or save your real name, email, phone number, location or device. It doesn't save your IP address when you send a confession. It removes hidden details from your pictures, such as where they were taken. If you type a wrong code, it keeps a scrambled form of your IP address for up to a day, so nobody can keep guessing codes. The company that hosts the site may keep its own visitor logs. Onin doesn't connect them to confessions.
 >
-> Onin may still guess who you are from what you write.
+> Onin may still guess who you are from what you write or the pictures you add.
 >
 > After you send a confession, you can't edit or delete it. Onin can't reply here, and nobody watches this page around the clock.
 >
@@ -195,10 +202,13 @@ The site stays open. From 1 January 2027, Manila time, the headings on Welcome a
 
 When Onin turns off "Accept new confessions" (section 6), replace the main button with "Onin isn't taking new confessions right now." The server refuses new confessions, whatever the page shows, and My confessions keeps working. Someone caught in the middle of writing sees the same message with their text still in the box, so they can copy it.
 
-**Never lose what someone wrote.** Send in the background and keep the text in the box until the server confirms it was saved. If a script fails to load, the forms must still work as ordinary form posts.
+**Never lose what someone wrote.** Send in the background and keep the text in the box until the server confirms it was saved. If a script fails to load, the forms must still work as ordinary form posts. Pictures stay on the page the same way, but adding them needs the script.
 
 - No connection, or a server error: "Not sent. Your message is still here. Check your connection and try again."
 - Too long: "That's over 5,000 characters. Shorten it a little and send again."
+- Too many pictures: "You can add up to 4 pictures." If someone picks more at once, add the first ones up to 4.
+- Not a picture: "That picture can't be opened. Try a JPG or PNG."
+- Pictures turned off, or no room left for them (section 10): "Pictures can't be sent right now. Remove them and send just your words."
 
 ## 5. Names, codes and anonymity
 
@@ -208,7 +218,7 @@ When Onin turns off "Accept new confessions" (section 6), replace the main butto
 4. The database stores only an HMAC-SHA-256 of the code, keyed with Laravel's `APP_KEY`. Once the site is live, that key must never change, or every code stops working.
 5. Nothing in the database links two names to the same person or browser.
 6. Send codes only in POST bodies, never in a URL.
-7. Never save an IP address, browser details, location or referrer in any table, session or log the app controls. The only exception is the scrambled, short-lived key that counts wrong codes and failed logins (section 11). Never write names, confessions or codes to logs or error reports.
+7. Never save an IP address, browser details, location or referrer in any table, session or log the app controls. The only exception is the scrambled, short-lived key that counts wrong codes and failed logins (section 11). Never write names, confessions or codes to logs or error reports. A photo file hides where it was taken and on which phone, so draw every picture again on the server and save only the result.
 8. No analytics, ad pixels, outside fonts or embeds.
 
 ## 6. Admin page
@@ -216,6 +226,7 @@ When Onin turns off "Accept new confessions" (section 6), replace the main butto
 - `/admin/login` accepts one account. There's no registration and no public password reset. Onin creates the account, or changes its password, with `php artisan admin:create`, which asks for the email and password in the terminal and hides the password. Never put them in a prompt, the code or a log.
 - `/admin` shows a table with exactly three columns: **Anonymous Name**, **Confession** and **Date Confessed**. Newest first, 25 per page, with the total at the top. Times are in Manila time.
 - Long confessions show three lines and a "Read all" link that opens the rest in place.
+- Pictures appear small under the text in the Confession column. Tapping one opens it in full.
 - Below 700 px, each row becomes a card.
 - The table is read-only: no edit, delete or hide.
 - Above the table: "Senders make up their names. A real person's name here doesn't prove they wrote it."
@@ -274,7 +285,7 @@ These set the layout and the order of things, as the site looks on 28 December 2
 │        │                                                          │        │
 │        │  ______________________________________________________  │        │
 │        │                                                          │        │
-│        │                                        [ Send to ONIN ]  │        │
+│        │  [ Add pictures ]                      [ Send to ONIN ]  │        │
 │        └──────────────────────────────────────────────────────────┘        │
 │                                                                            │
 └────────────────────────────────────────────────────────────────────────────┘
@@ -347,21 +358,22 @@ These set the layout and the order of things, as the site looks on 28 December 2
 │ │ - - - - - - - - - - - - -  │ │  │                                │
 │ │ DECEMBER 2026           28 │ │  │ Your code                      │
 │ │ What do you want to say to │ │  │ K7QM2-XTA9B           [ Copy ] │
-│ │ ONIN before 2026 ends?     │ │  │ It opens your confessions on   │
-│ │ Make it an honest          │ │  │ another phone or browser.      │
-│ │ confession. Onin can't     │ │  │ Save it now. Nobody can        │
-│ │ reply here.                │ │  │ recover it.                    │
-│ │                            │ │  │                                │
-│ │ Thought Question Opinion   │ │  │ [      Write another       ]   │
-│ │ Admiration Displeasure     │ │  │ [      My confessions      ]   │
-│ │ Criticism                  │ │  │                                │
-│ │                            │ │  │                                │
+│ │ ONIN before 2026 ends?     │ │  │                                │
+│ │ Make it an honest          │ │  │ What is this code for?         │
+│ │ confession. Onin can't     │ │  │ It opens your confessions on   │
+│ │ reply here.                │ │  │ another phone or browser...    │
+│ │                            │ │  │ Save it now and keep it        │
+│ │ Thought Question Opinion   │ │  │ private...                     │
+│ │ Admiration Displeasure     │ │  │                                │
+│ │ Criticism                  │ │  │ [      Write another       ]   │
+│ │                            │ │  │ [      My confessions      ]   │
 │ │ __________________________ │ │  │                                │
 │ │                            │ │  │                                │
 │ │ __________________________ │ │  │                                │
 │ │                            │ │  │                                │
 │ │ __________________________ │ │  │                                │
 │ │                            │ │  │                                │
+│ │ [ Add pictures ]           │ │  │                                │
 │ └────────────────────────────┘ │  │                                │
 │                                │  │                                │
 │ [       Send to ONIN       ]   │  │                                │
@@ -375,22 +387,22 @@ These set the layout and the order of things, as the site looks on 28 December 2
 │ Confession to ONIN        Dark │  │ Confessions: 128          Dark │
 │                                │  │ Senders make up their names.   │
 │ My confessions                 │  │ A real person's name here      │
-│                                │  │ doesn't prove they wrote it.   │
-│ Secret Admirer                 │  │ Accept new confessions: ON     │
-│ Code K7QM2-XTA9B      [ Copy ] │  │ [ Download CSV ]       Log out │
-│ ┌────────────────────────────┐ │  │ ┌────────────────────────────┐ │
-│ │ 28   Salamat, Onin. You    │ │  │ │ Secret Admirer             │ │
-│ │ DEC  helped me more than   │ │  │ │ Salamat, Onin. You helped  │ │
-│ │      you know.             │ │  │ │ me more than you know.     │ │
-│ │      9:14 PM               │ │  │ │ 28 Dec 2026, 9:14 PM       │ │
-│ └────────────────────────────┘ │  │ └────────────────────────────┘ │
-│                                │  │ ┌────────────────────────────┐ │
-│ Have a code?                   │  │ │ Seatmate                   │ │
-│ [ _____-_____ ]       [ Open ] │  │ │ It bothered me when you    │ │
-│                                │  │ │ stopped replying. I...     │ │
-│ Hide from this device          │  │ │ Read all                   │ │
+│ Each name has its own code...  │  │ doesn't prove they wrote it.   │
+│                                │  │ Accept new confessions: ON     │
+│ Secret Admirer                 │  │ [ Download CSV ]       Log out │
+│ Code K7QM2-XTA9B      [ Copy ] │  │ ┌────────────────────────────┐ │
+│ ┌────────────────────────────┐ │  │ │ Secret Admirer             │ │
+│ │ 28   Salamat, Onin. You    │ │  │ │ Salamat, Onin. You helped  │ │
+│ │ DEC  helped me more than   │ │  │ │ me more than you know.     │ │
+│ │      you know.             │ │  │ │ 28 Dec 2026, 9:14 PM       │ │
+│ │      9:14 PM               │ │  │ └────────────────────────────┘ │
+│ └────────────────────────────┘ │  │ ┌────────────────────────────┐ │
+│                                │  │ │ Seatmate                   │ │
+│ Have a code?                   │  │ │ It bothered me when you    │ │
+│ You get a code after you...    │  │ │ stopped replying. I...     │ │
+│ [ _____-_____ ]       [ Open ] │  │ │ Read all                   │ │
 │                                │  │ │ 28 Dec 2026, 8:52 PM       │ │
-│                                │  │ └────────────────────────────┘ │
+│ Hide from this device          │  │ └────────────────────────────┘ │
 │                                │  │ Page 1 of 6      Newer   Older │
 └────────────────────────────────┘  └────────────────────────────────┘
 ```
@@ -454,7 +466,7 @@ It sits to the right of the main button on wide screens and under it on phones. 
 
 ## 10. Data
 
-Use Postgres on Supabase. One table holds the confessions, and a one-row table holds the "Accept new confessions" switch. Create them in a schema named `app`. Write this as a migration:
+Use Postgres on Supabase. One table holds the confessions, one holds their pictures, and a one-row table holds the "Accept new confessions" switch. Create them in a schema named `app`. Write this as a migration:
 
 ```sql
 create table confessions (
@@ -487,10 +499,29 @@ $$;
 create trigger confessions_are_final
 before update or delete or truncate on confessions
 for each statement execute function block_change();
+
+create table pictures (
+  id            uuid     primary key default gen_random_uuid(),
+  confession_id bigint   not null references confessions (id) on delete cascade,
+  position      smallint not null check (position > 0),
+  width         smallint not null check (width > 0),
+  height        smallint not null check (height > 0),
+  jpeg          bytea    not null check (octet_length(jpeg) between 1 and 1000000),
+  unique (confession_id, position)
+);
+
+alter table pictures alter column jpeg set storage external; -- a JPEG is already compressed
+alter table pictures enable row level security;
+
+create trigger pictures_are_final
+before update or delete or truncate on pictures
+for each statement execute function block_change();
 ```
 
 - Row level security is on with no policies, so Supabase's public API can never read these tables. Only the server can.
-- `submit_key` stops double sends. Make a new UUID whenever the text changes or a confession is saved, and reuse it only to retry the same text. Build it with `crypto.getRandomValues`, because `crypto.randomUUID` is missing on early iOS 15 and on pages without https. Insert with `on conflict (submit_key) do nothing` and treat a repeat of the same text as success. If a repeat arrives with different text, save it as a new confession.
+- `submit_key` stops double sends. Make a new UUID whenever the text changes or a confession is saved, and reuse it only to retry the same text. Build it with `crypto.getRandomValues`, because `crypto.randomUUID` is missing on early iOS 15 and on pages without https. Insert with `on conflict (submit_key) do nothing` and treat a repeat of the same text with the same pictures as success. If a repeat arrives with different text or pictures, save it as a new confession.
+- The page turns every picture into a small JPEG before sending it: at most 1.5 megapixels and around 300 KB, so it sends quickly on mobile data. Save a confession and its pictures together or not at all.
+- Supabase's free plan stops saving anything at 500 MB. Refuse new pictures at `PICTURES_ROOM_MB`, long before that, so people can always send words.
 - Count length the same way in the browser and on the server: turn line breaks into `\n` first, then count characters, not bytes.
 - Save times in UTC and show them in Asia/Manila.
 - Automated tests run in a second schema, `app_test`, so they never touch real confessions. The table refuses deletes, so tests reset by rebuilding `app_test` (`RefreshDatabase`), not by emptying tables. A rebuild drops tables but not functions, which is why the function is `create or replace`.
@@ -499,19 +530,23 @@ The trigger stops the app, a leaked key and a slip in the dashboard from changin
 
 ```sql
 alter table app.confessions disable trigger confessions_are_final;
-delete from app.confessions where id = 123;
+alter table app.pictures disable trigger pictures_are_final;
+delete from app.confessions where id = 123; -- its pictures go with it
 alter table app.confessions enable trigger confessions_are_final;
+alter table app.pictures enable trigger pictures_are_final;
 ```
 
 ## 11. Security and abuse
 
 - Treat every name and confession as hostile input. Show it as plain text with its line breaks (`white-space: pre-wrap`). Never render it as HTML, and never turn web addresses in it into links.
 - Protect every POST against CSRF, and validate on the server even when the browser already did.
+- Accept a picture only as a JPEG of at most 1.5 megapixels, and check that before opening it. A tiny file can unpack into a picture so big that the server runs out of memory.
+- Send a picture only to a browser that has the confession's code, or to Onin when he's logged in. To anyone else, answer as if it doesn't exist. Tell browsers not to keep a copy (`no-store`).
 - Sending confessions has no limit. If someone floods the site, Onin turns off "Accept new confessions".
 - Limit guessing only: 10 wrong codes in 10 minutes and 5 failed logins in 15 minutes for each network. Correct codes and logins don't count.
 - To count those, use an HMAC of the IP address with a key that changes daily. Keep it only in the rate limiter's store and delete it within a day.
 - Add a hidden honeypot field. If it's filled in, answer as if it worked and save nothing.
-- Send a Content Security Policy that blocks inline scripts without a nonce, `frame-ancestors 'none'`, `X-Content-Type-Options: nosniff` and `Referrer-Policy: same-origin`. Loosen the policy only for Vite's dev server on localhost. Send HSTS only over https.
+- Send a Content Security Policy that blocks inline scripts without a nonce, `frame-ancestors 'none'`, `X-Content-Type-Options: nosniff` and `Referrer-Policy: same-origin`. Loosen the policy only for Vite's dev server on localhost, and for a picture that is opened by itself, because the browser's own picture viewer needs inline styles. Send HSTS only over https.
 - Send `X-Robots-Tag: noindex` on every page, so people reach the site only by link. Don't block crawlers in `robots.txt`, or Messenger can't load the link preview.
 - Keep secrets only in `.env` on localhost, and in the host's settings once the site is live. Commit an `.env.example` with names and no values.
 
@@ -530,7 +565,7 @@ alter table app.confessions enable trigger confessions_are_final;
 
 Check the current docs before installing or configuring anything.
 
-- Laravel 13 on PHP 8.3 or newer, Blade pages, and plain JavaScript modules built with Vite. The site runs locally with `composer run dev`.
+- Laravel 13 on PHP 8.3 or newer with its `gd` extension (for pictures), Blade pages, and plain JavaScript modules built with Vite. The site runs locally with `composer run dev`.
 - Tailwind CSS 3.4 through PostCSS, with Vite's `build.target` set to `['chrome100', 'safari15', 'ios15']`. New Laravel projects install Tailwind 4 and a Vite whose defaults [need Safari 16.4](https://tailwindcss.com/docs/compatibility), which breaks the iOS 15 support in section 12. Remove `@tailwindcss/vite` and the starter project's default web font. For the same reason, don't rely on `<dialog>`, `:has()`, container queries or CSS nesting.
 - Supabase Postgres in the Singapore region, through the [Session pooler](https://supabase.com/docs/guides/getting-started/quickstarts/laravel) on port 5432 with `DB_SSLMODE=require`. In `config/database.php`, change the fixed `'search_path' => 'public'` to read `DB_SCHEMA`, because Supabase can expose `public` through its API. Create the `app` and `app_test` schemas before the first migration.
 - The pooler accepts only as many clients as the project's pool size, so keep the number of PHP workers below it and leave persistent connections off.
@@ -548,7 +583,7 @@ Everything runs on localhost. Do one phase, then stop and wait for Onin. At the 
 3. **Admin.** Login, table, switch, CSV.
 4. **Design.** Calendar look on every screen, light and dark mode, the tear effect, the link preview image.
 5. **How-to animation.** Section 9.
-6. **Final checks.** Checks 1 to 21 on a built version, a review against this spec in each of the four roles from section 1, fixes, and the README.
+6. **Final checks.** Checks 1 to 21 and 27 to 30 on a built version, a review against this spec in each of the four roles from section 1, fixes, and the README.
 
 Going live is a separate stage (section 17), and Onin starts it himself. When you need an account, a key or a password, write him the exact steps and carry on with whatever isn't blocked.
 
@@ -589,19 +624,26 @@ Run every check. Never mark one as passed if you didn't run it.
 
 21. Search every table and log the app controls. There are no IP addresses or browser details, and no confession text outside the `confessions` table.
 
+**Pictures** (added later, so the numbers go on after 26)
+
+27. Four photos from a phone arrive upright and in order. Only the sender and Onin can open them, and anyone else who has a picture's address gets "page not found".
+28. A photo taken with location turned on is saved without the place, the time or the phone's model.
+29. After a failed send, a reload or "Change name", the pictures are still there. Trying again saves one confession, with each picture once.
+30. With pictures turned off, or no room left for them, words can still be sent.
+
 **After going live** (these can't be checked on localhost)
 
 22. The link pasted into a Messenger chat shows the title, a line of text and the image.
 23. 100 people send within the same minute, all from one network: every confession is saved once.
 24. The scheduled read of `site_settings` has run at least twice.
 25. The site opens only over https, its cookies are `Secure`, and HSTS is on. Wrong-code counts use each visitor's real IP address, not the host's.
-26. The whole sending flow works on a real iPhone and a real Android phone, inside Messenger, Facebook and Instagram.
+26. The whole sending flow, with a picture, works on a real iPhone and a real Android phone, inside Messenger, Facebook and Instagram.
 
 ## 16. When the phases are done
 
 - The whole site runs on localhost with `composer run dev`.
 - A README covers setting up on a new computer, environment variable names, creating Onin's login or changing its password, turning confessions off and on, removing a confession by hand, downloading the CSV, resuming a paused Supabase project and testing on a phone over Wi-Fi.
-- A table marks checks 1 to 21 as passed, failed or not tested, with the evidence for each. Checks 22 to 26 are listed as waiting for the live site.
+- A table marks checks 1 to 21 and 27 to 30 as passed, failed or not tested, with the evidence for each. Checks 22 to 26 are listed as waiting for the live site.
 
 ## 17. Going live later
 
@@ -610,6 +652,7 @@ Onin starts this stage himself. Do none of it before he asks, and leave the step
 - Create a new, empty Supabase project in Singapore for the live site, so no test confessions go with it. The [free plan allows two active projects](https://supabase.com/pricing).
 - Host on [Laravel Cloud](https://laravel.com/cloud/pricing), Starter plan, Singapore region. Set a spending limit, but agree the amount with Onin first, because reaching it can take the site offline.
 - Make the app trust the host's proxy, so it sees https and each visitor's real IP address. Without this, every visitor shares one wrong-code count.
+- Check that the host's PHP has `gd` with JPEG support, and set its [HTTP timeout](https://laravel.com/cloud/docs/environments) to the longest it allows, so four pictures can get through on a weak signal.
 - Keep the database awake, because the site has no closing date. Turn on Laravel Cloud's scheduler and read `site_settings` every six hours. The scheduler [wakes a sleeping app](https://laravel.com/cloud/docs/scheduled-tasks) to do it. Supabase says [a few requests a day is usually enough](https://supabase.com/kb/faqs/platform/free-project-pausing), with no guarantee.
 - Run checks 22 to 26.
-- Write Onin a short note on keeping the site open: the monthly hosting cost after the free period, how to tell if the database has paused, and a reminder to download the CSV now and then. Daily backups come only with Supabase's paid plan, so on the free plan the CSV is his backup.
+- Write Onin a short note on keeping the site open: the monthly hosting cost after the free period, how to tell if the database has paused, and a reminder to download the CSV now and then. Daily backups come only with Supabase's paid plan, so on the free plan the CSV is his backup. It has no pictures in it.

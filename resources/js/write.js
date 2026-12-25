@@ -5,8 +5,11 @@
  */
 
 import { forgetDraft, readDraft, saveDraft } from './draft';
+import { setUpPictures } from './pictures';
 
 const SECONDS_TO_WAIT = 30;
+// Pictures get more time, enough for a weak phone signal.
+const SLOWEST_BYTES_PER_SECOND = 10_000;
 const SHOW_COUNTER_FROM = 500;
 
 const form = document.querySelector('[data-write]');
@@ -25,6 +28,9 @@ function setUp(form) {
     const sendButton = form.querySelector('[value="send"]');
     const sendLabel = sendButton?.querySelector('span');
     const max = Number(form.dataset.max);
+    // Picking a picture goes back a step, so "Send this?" always means everything
+    // that's on the page.
+    const pictures = setUpPictures(form.querySelector('[data-pictures]'), () => show('write'));
 
     // Each text gets a key of its own, and keeps it for every retry until a
     // confession is saved. The server saves one text with one key only once.
@@ -68,7 +74,9 @@ function setUp(form) {
         }
     });
 
-    onClick('review', () => {
+    onClick('review', async () => {
+        await pictures.ready();
+
         const problem = problemWith(box.value);
 
         if (problem) {
@@ -138,6 +146,7 @@ function setUp(form) {
             forgetDraft();
             keys.clear();
             box.value = '';
+            pictures.clear();
             window.location.assign('/sent');
 
             return;
@@ -153,12 +162,13 @@ function setUp(form) {
             say(answer.refused);
         } else {
             show('write');
-            say(answer.refused, true);
+            say(answer.refused, [form.dataset.blank, form.dataset.tooLong].includes(answer.refused));
         }
     }
 
     /**
-     * Sends the text and returns the server's answer, or {} if none came.
+     * Sends the text with its pictures and returns the server's answer, or {} if
+     * none came.
      */
     async function deliver(text, key) {
         let answer = {};
@@ -181,21 +191,31 @@ function setUp(form) {
     }
 
     async function post(text, key) {
+        const files = pictures.files();
+        const body = new FormData();
+
+        for (const [field, value] of Object.entries({
+            _token: form.elements._token.value,
+            anonymous_name: form.elements.anonymous_name.value,
+            subject: form.elements.subject.value,
+            confession: text,
+            submit_key: key,
+            step: 'send',
+        })) {
+            body.append(field, value);
+        }
+
+        files.forEach((file) => body.append('pictures[]', file, 'picture.jpg'));
+
+        const bytes = files.reduce((sum, file) => sum + file.size, 0);
         const stop = new AbortController();
-        const timer = setTimeout(() => stop.abort(), SECONDS_TO_WAIT * 1000);
+        const timer = setTimeout(() => stop.abort(), (SECONDS_TO_WAIT + bytes / SLOWEST_BYTES_PER_SECOND) * 1000);
 
         try {
             const response = await fetch('/write', {
                 method: 'POST',
                 headers: { Accept: 'application/json' },
-                body: new URLSearchParams({
-                    _token: form.elements._token.value,
-                    anonymous_name: form.elements.anonymous_name.value,
-                    subject: form.elements.subject.value,
-                    confession: text,
-                    submit_key: key,
-                    step: 'send',
-                }),
+                body,
                 signal: stop.signal,
             });
 
@@ -233,14 +253,16 @@ function setUp(form) {
         saveDraft({ text: box.value, key: keys.get(box.value) });
     }
 
-    /** Shows one set of buttons, or neither. */
+    /** Shows one set of buttons, or neither. Then pictures can't be sent either. */
     function show(name) {
         steps.forEach((step) => (step.hidden = step.dataset.step !== name));
+        pictures.show(name !== null);
     }
 
     function setSending(sending) {
         isSending = sending;
         box.readOnly = sending;
+        pictures.lock(sending);
 
         if (sendButton) {
             // Not "disabled", which would drop the keyboard's place on the page.

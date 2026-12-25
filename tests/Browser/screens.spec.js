@@ -1,4 +1,6 @@
 import {
+    added,
+    addPictures,
     alert,
     box,
     button,
@@ -6,6 +8,7 @@ import {
     expect,
     NOT_SENT,
     openCode,
+    picture,
     send,
     sendAndGetCode,
     test,
@@ -70,6 +73,35 @@ test('Write', async ({ page }) => {
     await check(page, 'write-switched-off');
 });
 
+test('Write with pictures', async ({ page }) => {
+    await writeAs(page, 'Secret Admirer');
+    // Upright, wide, very tall and tiny.
+    await addPictures(page, [picture(300, 400), picture(1200, 400)]);
+    await expect(added(page)).toHaveCount(2);
+    await check(page, 'write-two-pictures');
+
+    await addPictures(page, [picture(100, 1500), picture(2, 2), picture(300, 300)]);
+    await expect(alert(page)).toHaveText('You can add up to 4 pictures.');
+    await check(page, 'write-too-many-pictures');
+
+    await button(page, 'Remove picture 4').tap();
+    await addPictures(page, { name: 'notes.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('Not a picture') });
+    await expect(alert(page)).toHaveText("That picture can't be opened. Try a JPG or PNG.");
+    await box(page).fill('Salamat, Onin.');
+    await button(page, 'Send to ONIN').tap();
+    await check(page, 'write-not-a-picture');
+
+    await button(page, 'Yes, send it').tap();
+    await button(page, 'My confessions').tap();
+    const images = page.locator('main li img');
+    await expect(images).toHaveCount(3);
+    for (const image of await images.all()) {
+        await image.scrollIntoViewIfNeeded();
+        await expect(image).toHaveJSProperty('complete', true);
+    }
+    await check(page, 'mine-pictures');
+});
+
 test('Sent and My confessions', async ({ page }) => {
     await page.goto('/mine');
     await check(page, 'mine-empty');
@@ -120,8 +152,9 @@ async function check(page, name) {
         expect(await page.evaluate(problems), `${name} at ${width} px`).toEqual([]);
     }
 
-    // Check 5: nobody can edit or delete a confession.
-    for (const control of await page.locator('a, button, summary, input').all()) {
+    // Check 5: nobody can edit or delete a confession. Pictures that aren't sent yet
+    // are the only thing that can still be removed.
+    for (const control of await page.locator(':is(a, button, summary, input):not([data-pictures] *)').all()) {
         await expect(control).not.toContainText(/edit|delete|remove/i);
     }
 

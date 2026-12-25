@@ -5,12 +5,14 @@ namespace App\Http\Controllers;
 use App\Confessions\Confessions;
 use App\Confessions\Manila;
 use App\Confessions\MyNames;
+use App\Confessions\Picture;
 use App\Confessions\Text;
 use DateTimeInterface;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 
 /**
@@ -26,11 +28,22 @@ class WriteController extends Controller
 
     public const NOT_SENT = 'Not sent. Your message is still here. Check your connection and try again.';
 
+    public const BAD_PICTURE = "That picture can't be opened. Try a JPG or PNG.";
+
+    public const NO_PICTURES = "Pictures can't be sent right now. Remove them and send just your words.";
+
     public function __construct(private readonly Confessions $confessions) {}
 
     public static function tooLong(): string
     {
         return "That's over ".number_format(config('confession.confession_max')).' characters. Shorten it a little and send again.';
+    }
+
+    public static function tooManyPictures(): string
+    {
+        $max = config('confession.pictures_max');
+
+        return "You can add up to {$max} ".Str::plural('picture', $max).'.';
     }
 
     public function show(Request $request): Response|RedirectResponse
@@ -63,9 +76,20 @@ class WriteController extends Controller
             return $this->refuse($request, self::tooLong());
         }
 
-        // If an earlier try got through before Onin turned this off, say so.
-        if (! $this->confessions->isOpen() && ! $this->confessions->findSent($confession, $submitKey)) {
-            return $this->refuse($request, Confessions::CLOSED, 403, isOpen: false);
+        $pictures = $this->picturesFrom($request);
+
+        if (is_string($pictures)) {
+            return $this->refuse($request, $pictures);
+        }
+
+        $isOpen = $this->confessions->isOpen();
+        $hasRoom = $pictures === [] || $this->confessions->hasRoomForPictures();
+
+        // If an earlier try got through before this changed, say so instead.
+        if ((! $isOpen || ! $hasRoom) && ! $this->confessions->findSent($confession, $submitKey, $pictures)) {
+            return $isOpen
+                ? $this->refuse($request, self::NO_PICTURES)
+                : $this->refuse($request, Confessions::CLOSED, 403, isOpen: false);
         }
 
         // Without the script, "Send to ONIN" and "Keep writing" are posts too.
@@ -91,7 +115,7 @@ class WriteController extends Controller
             return $this->askAgain($request)->withCookie($names->cookie());
         }
 
-        $saved = $this->confessions->save($mine, $confession, $submitKey);
+        $saved = $this->confessions->save($mine, $confession, $submitKey, $pictures);
 
         // A retry gives back the row from the first try. If the sender changed names
         // in between, that row is under the old one.
@@ -120,6 +144,25 @@ class WriteController extends Controller
         }
 
         return self::pageFrom($request, self::NOT_SENT, $status, isConfirming: $request->post('step') !== 'edit');
+    }
+
+    /**
+     * The pictures that came with the text, or the reason why they can't be used.
+     *
+     * @return list<Picture>|string
+     */
+    private function picturesFrom(Request $request): array|string
+    {
+        $files = Arr::flatten(Arr::wrap($request->file('pictures')));
+        $max = config('confession.pictures_max');
+
+        if (count($files) > $max) {
+            return $max > 0 ? self::tooManyPictures() : self::NO_PICTURES;
+        }
+
+        $pictures = array_map(Picture::from(...), $files);
+
+        return in_array(null, $pictures, true) ? self::BAD_PICTURE : $pictures;
     }
 
     private function sent(Request $request, DateTimeInterface|string $at): JsonResponse|RedirectResponse

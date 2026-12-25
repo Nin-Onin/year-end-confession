@@ -2,6 +2,7 @@
 
 namespace Tests;
 
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 
@@ -42,8 +43,9 @@ final class Visitor
 
     /**
      * @param  array<string, string>  $headers
+     * @param  array<string, mixed>  $files
      */
-    public function request(string $method, string $path, array $fields = [], array $headers = []): TestResponse
+    public function request(string $method, string $path, array $fields = [], array $headers = [], array $files = []): TestResponse
     {
         // A test uses one app for every request. On the real site each request starts
         // fresh, so clear what the last visitor left behind.
@@ -56,7 +58,7 @@ final class Visitor
             $server['HTTP_'.strtoupper(str_replace('-', '_', $header))] = $value;
         }
 
-        $response = $this->test->call($method, $path, $fields, $this->cookies, [], $server);
+        $response = $this->test->call($method, $path, $fields, $this->cookies, $files, $server);
 
         foreach ($response->headers->getCookies() as $cookie) {
             if ($cookie->isCleared()) {
@@ -81,10 +83,17 @@ final class Visitor
      * Sends the way the page's script does.
      *
      * @param  array<string, mixed>  $fields
+     * @param  list<UploadedFile>  $pictures
      */
-    public function send(string $confession, array $fields = []): TestResponse
+    public function send(string $confession, array $fields = [], array $pictures = []): TestResponse
     {
-        return $this->post('/write', $this->writeForm($confession, $fields), ['Accept' => 'application/json']);
+        return $this->request(
+            'POST',
+            '/write',
+            $this->writeForm($confession, $fields),
+            ['Accept' => 'application/json'],
+            ['pictures' => $pictures],
+        );
     }
 
     /**
