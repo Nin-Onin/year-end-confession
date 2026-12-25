@@ -71,8 +71,7 @@
                 </template>
 
                 <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden>
-                <button type="button" aria-describedby="pictures-help" data-add><span aria-live="polite">Add pictures</span></button>
-                <p id="pictures-help">Up to {{ config('confession.pictures_max') }}. A picture can show who you are, so choose with care.</p>
+                <button type="button" data-add><span aria-live="polite">Add pictures</span></button>
                 <p class="error" role="alert"></p>
             </div>
         @endif
@@ -81,7 +80,7 @@
             <p id="message" class="error" role="alert" data-message>{{ $message }}</p>
 
             @if ($isOpen)
-                <div data-step="write" @if ($isConfirming) hidden @endif>
+                <div data-step="write" class="mt-4 text-center" @if ($isConfirming) hidden @endif>
                     <button type="submit" name="step" value="review">Send to ONIN</button>
                 </div>
 

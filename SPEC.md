@@ -161,9 +161,9 @@ Use this copy as written. Every public screen has a header with the site name (i
 - Heading: "What do you want to say to ONIN before 2026 ends?" Help: "Make it an honest confession. Onin can't reply here."
 - Six starters: Thought, Question, Opinion, Admiration, Displeasure, Criticism. Tapping one only changes the hint inside the empty box, for example "I've always wanted to ask you…" for Question. Write the other five in the same voice. The choice isn't saved.
 - A text box that grows as people type. Show "480 characters left" only for the last 500.
-- Button: "Add pictures", which says "Adding…" while it works. Help: "Up to 4. A picture can show who you are, so choose with care." Each picture appears small, with a "Remove" button, until the confession is sent. After the fourth one, "Add pictures" disappears. Picking a picture while "Send this?" is showing brings back "Send to ONIN", so nothing is sent before the sender has seen it.
+- Button: "Add pictures", which says "Adding…" while it works. Each picture appears small, with a "Remove" button, until the confession is sent. After the fourth one, "Add pictures" disappears. Picking a picture while "Send this?" is showing brings back "Send to ONIN", so nothing is sent before the sender has seen it.
 - Words are still needed. Pictures alone get "Write something first."
-- Button: "Send to ONIN". Tapping it replaces the button with "Send this? You can't edit or delete it after." and two buttons, "Keep writing" and "Yes, send it".
+- Button, in the center: "Send to ONIN". Tapping it replaces the button with "Send this? You can't edit or delete it after." and two buttons, "Keep writing" and "Yes, send it".
 - If empty: "Write something first."
 
 **Sent** (`/sent`)
@@ -285,7 +285,9 @@ These set the layout and the order of things, as the site looks on 28 December 2
 │        │                                                          │        │
 │        │  ______________________________________________________  │        │
 │        │                                                          │        │
-│        │  [ Add pictures ]                      [ Send to ONIN ]  │        │
+│        │  [ Add pictures ]                                        │        │
+│        │                                                          │        │
+│        │                     [ Send to ONIN ]                     │        │
 │        └──────────────────────────────────────────────────────────┘        │
 │                                                                            │
 └────────────────────────────────────────────────────────────────────────────┘
@@ -446,7 +448,7 @@ It sits to the right of the main button on wide screens and under it on phones. 
 │ Your anonymous name  │  │ Salamat, Onin. You   │  │ 28   Secret Admirer  │
 │ [ Secret Admirer| ]  │  │ helped me more than  │  │ DEC  Salamat, Onin.  │
 │                      │  │ you know.|           │  │      You helped me   │
-│         [ Continue ] │  │     [ Send to ONIN ] │  │      more than you...│
+│         [ Continue ] │  │   [ Send to ONIN ]   │  │      more than you...│
 └──────────────────────┘  └──────────────────────┘  └──────────────────────┘
 ```
 
