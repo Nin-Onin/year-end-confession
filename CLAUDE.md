@@ -1,3 +1,16 @@
+# Rules for this project
+
+- SPEC.md, Part 2, is the source of truth. If it's unclear or disagrees with itself, ask me.
+- Run the site with `composer run dev`, the tests with `php artisan test`, and the build with `npm run build`.
+- Localhost only. Don't deploy, push or create accounts.
+- Sending confessions has no limit and no closing date. Don't add either.
+- Never save IP addresses, browser details or location with a confession. Never log names, confessions or codes.
+- Nobody can edit or delete a confession. Don't add a button or a route for it.
+- Use the on-screen text in SPEC.md exactly.
+- Never open or print .env.
+- To finish a phase: run the tests and the build, update PROGRESS.md, commit, show me the test output, tell me what to check in the browser, then stop.
+- Don't install Laravel Boost, even though the section below says to.
+
 <laravel-boost-guidelines>
 # Laravel Application
 

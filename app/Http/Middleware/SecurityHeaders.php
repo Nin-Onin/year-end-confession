@@ -1,0 +1,71 @@
+<?php
+
+namespace App\Http\Middleware;
+
+use Closure;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Vite;
+use Symfony\Component\HttpFoundation\Response;
+
+/**
+ * Sends the headers from SPEC.md, section 11, with every page.
+ */
+class SecurityHeaders
+{
+    /**
+     * @param  Closure(Request): Response  $next
+     */
+    public function handle(Request $request, Closure $next): Response
+    {
+        // Laravel puts this nonce on every tag that @vite writes. Any other inline
+        // script needs nonce="{{ Vite::cspNonce() }}", or the browser won't run it.
+        $nonce = Vite::useCspNonce();
+
+        $response = $next($request);
+
+        $response->headers->set('Content-Security-Policy', $this->contentSecurityPolicy($nonce));
+        $response->headers->set('X-Content-Type-Options', 'nosniff');
+        $response->headers->set('Referrer-Policy', 'same-origin');
+        $response->headers->set('X-Robots-Tag', 'noindex');
+
+        if ($request->isSecure()) {
+            $response->headers->set('Strict-Transport-Security', 'max-age=31536000');
+        }
+
+        return $response;
+    }
+
+    private function contentSecurityPolicy(string $nonce): string
+    {
+        $vite = $this->viteDevServer();
+        $viteSocket = str_replace('http', 'ws', $vite);
+
+        $directives = [
+            "default-src 'self'",
+            "script-src 'self' 'nonce-{$nonce}' {$vite}",
+            "style-src 'self' 'nonce-{$nonce}' {$vite}",
+            "img-src 'self' data: {$vite}",
+            "font-src 'self' {$vite}",
+            "connect-src 'self' {$vite} {$viteSocket}",
+            "object-src 'none'",
+            "base-uri 'none'",
+            "form-action 'self'",
+            "frame-ancestors 'none'",
+        ];
+
+        return implode('; ', array_map(trim(...), $directives));
+    }
+
+    /**
+     * The address of Vite's dev server while it runs on localhost, or an empty
+     * string. On a live site the policy never loosens.
+     */
+    private function viteDevServer(): string
+    {
+        if (! app()->isLocal() || ! Vite::isRunningHot()) {
+            return '';
+        }
+
+        return trim(file_get_contents(Vite::hotFile()));
+    }
+}

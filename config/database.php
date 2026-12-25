@@ -95,8 +95,11 @@ return [
             'charset' => env('DB_CHARSET', 'utf8'),
             'prefix' => '',
             'prefix_indexes' => true,
-            'search_path' => 'public',
+            // Not "public", because Supabase can expose that schema through its API.
+            'search_path' => env('DB_SCHEMA', 'app'),
             'sslmode' => env('DB_SSLMODE', 'prefer'),
+            // Keeps names, confessions and codes out of database error messages.
+            'mask_bindings_in_exception_messages' => true,
         ],
 
         'sqlsrv' => [

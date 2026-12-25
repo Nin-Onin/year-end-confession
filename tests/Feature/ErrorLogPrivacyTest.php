@@ -1,0 +1,77 @@
+<?php
+
+namespace Tests\Feature;
+
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Str;
+use RuntimeException;
+use Tests\TestCase;
+
+/**
+ * SPEC.md, section 5: never write names, confessions or codes to logs.
+ */
+class ErrorLogPrivacyTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private string $logFile;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->logFile = tempnam(sys_get_temp_dir(), 'log');
+
+        config([
+            'app.debug' => false,
+            'logging.default' => 'single',
+            'logging.channels.single.path' => $this->logFile,
+        ]);
+    }
+
+    protected function tearDown(): void
+    {
+        parent::tearDown();
+
+        unlink($this->logFile);
+    }
+
+    public function test_a_failed_save_logs_the_error_code_and_nothing_private(): void
+    {
+        $codeHash = hash('sha256', 'a code made up for this test');
+
+        // Too long, so Postgres refuses it and quotes the row in its message.
+        Route::post('/_test/save', fn () => DB::transaction(fn () => DB::table('confessions')->insert([
+            'anonymous_name' => 'Secret Admirer',
+            'confession' => 'Salamat, Onin. '.str_repeat('x', 5000),
+            'code_hash' => $codeHash,
+            'submit_key' => (string) Str::uuid(),
+        ])));
+
+        $this->post('/_test/save')->assertServerError();
+
+        $log = file_get_contents($this->logFile);
+        $this->assertStringContainsString('SQLSTATE 23514', $log);
+        $this->assertStringNotContainsString('Secret Admirer', $log);
+        $this->assertStringNotContainsString('Salamat', $log);
+        $this->assertStringNotContainsString($codeHash, $log);
+    }
+
+    public function test_an_error_trace_leaves_out_the_values_passed_to_functions(): void
+    {
+        Route::post('/_test/open', fn () => $this->openWithCode('K7QM2-XTA9B'));
+
+        $this->post('/_test/open')->assertServerError();
+
+        $log = file_get_contents($this->logFile);
+        $this->assertStringContainsString('openWithCode', $log);
+        $this->assertStringNotContainsString('K7QM2-XTA9B', $log);
+    }
+
+    private function openWithCode(string $code): never
+    {
+        throw new RuntimeException('Something else went wrong.');
+    }
+}
