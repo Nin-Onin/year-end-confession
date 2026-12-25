@@ -21,6 +21,12 @@ class SecurityHeaders
         // script needs nonce="{{ Vite::cspNonce() }}", or the browser won't run it.
         $nonce = Vite::useCspNonce();
 
+        // Vite's dev server answers only on this computer. A phone on the same Wi-Fi would
+        // get pages without any design, so it always gets the built files.
+        if (! in_array($request->getHost(), ['localhost', '127.0.0.1'], true)) {
+            Vite::useHotFile(storage_path('framework/no-dev-server'));
+        }
+
         $response = $next($request);
 
         // When someone opens a picture, the browser shows it in a viewer of its own that

@@ -3,8 +3,10 @@
 namespace Tests\Feature;
 
 use App\Confessions\Confessions;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Vite;
+use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
@@ -67,18 +69,13 @@ class SecurityHeadersTest extends TestCase
 
     public function test_the_policy_loosens_only_for_the_vite_dev_server_on_localhost(): void
     {
-        $hotFile = tempnam(sys_get_temp_dir(), 'hot');
-        file_put_contents($hotFile, 'http://localhost:5173');
-        $this->beforeApplicationDestroyed(fn () => unlink($hotFile));
-
-        $this->withVite();
-        Vite::useHotFile($hotFile);
+        $this->pretendTheDevServerRuns();
 
         $this->app->detectEnvironment(fn () => 'production');
-        $this->assertStringNotContainsString('5173', $this->get('/')->headers->get('Content-Security-Policy'));
+        $this->assertStringNotContainsString('5173', $this->get('http://localhost/')->headers->get('Content-Security-Policy'));
 
         $this->app->detectEnvironment(fn () => 'local');
-        $page = $this->get('/');
+        $page = $this->get('http://localhost/');
         $policy = $this->policy($page);
         $this->assertStringEndsWith(' http://localhost:5173', $policy['script-src']);
         $this->assertStringEndsWith(' http://localhost:5173', $policy['style-src']);
@@ -88,6 +85,37 @@ class SecurityHeadersTest extends TestCase
         // Vite's own tags carry the nonce that the policy asks for.
         $page->assertSee('nonce="'.Vite::cspNonce().'"', false);
         $this->assertStringContainsString("'nonce-".Vite::cspNonce()."'", $policy['script-src']);
+    }
+
+    /**
+     * The dev server answers only on this computer. And after Ctrl+C on Windows its file
+     * "public/hot" can stay behind, so pages ask for a server that's gone. Onin's phone
+     * then got pages without any design.
+     */
+    public function test_a_phone_on_the_same_wifi_gets_the_built_files(): void
+    {
+        $this->pretendTheDevServerRuns();
+        $this->app->detectEnvironment(fn () => 'local');
+
+        // A build of the test's own, because there may be none yet.
+        $build = 'framework/testing/'.Str::uuid();
+        $manifest = collect([
+            'resources/css/app.css',
+            'resources/js/app.js',
+            'node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2',
+        ])->mapWithKeys(fn (string $file): array => [$file => ['file' => 'built-'.basename($file), 'src' => $file]]);
+        File::makeDirectory(storage_path($build), recursive: true);
+        File::put(storage_path("{$build}/manifest.json"), $manifest->toJson());
+        $this->beforeApplicationDestroyed(fn () => File::deleteDirectory(storage_path($build)));
+        Vite::useBuildDirectory("../storage/{$build}");
+
+        $this->get('http://localhost:8000/')->assertSee('http://localhost:5173/resources/css/app.css', false);
+
+        $page = $this->get('http://192.168.1.23:8000/')
+            ->assertSee('built-app.css', false)
+            ->assertSee('built-app.js', false)
+            ->assertDontSee('5173');
+        $this->assertStringNotContainsString('5173', $page->headers->get('Content-Security-Policy'));
     }
 
     public function test_hsts_is_sent_only_over_https(): void
@@ -103,6 +131,16 @@ class SecurityHeadersTest extends TestCase
     public function test_robots_txt_keeps_nobody_out(): void
     {
         $this->assertSame(['User-agent: *', 'Disallow:'], file(public_path('robots.txt'), FILE_IGNORE_NEW_LINES));
+    }
+
+    private function pretendTheDevServerRuns(): void
+    {
+        $hotFile = tempnam(sys_get_temp_dir(), 'hot');
+        file_put_contents($hotFile, 'http://localhost:5173');
+        $this->beforeApplicationDestroyed(fn () => unlink($hotFile));
+
+        $this->withVite();
+        Vite::useHotFile($hotFile);
     }
 
     /**

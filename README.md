@@ -16,7 +16,7 @@ Then open <http://localhost:8000>. Your own page is <http://localhost:8000/admin
 
 Stop it and start it again after changing `.env` or the colors in `tailwind.config.js`.
 
-If the pages have lost their colors, stop the site, delete the file `public/hot` if it's there, and start again.
+If the pages have lost their design, stop the site, delete the file `public/hot` if it's there, and start again. Ctrl+C can leave that file behind.
 
 ## Set up a new computer
 
@@ -137,7 +137,7 @@ You can do this for [up to one year after the pause](https://supabase.com/docs/g
 
 The phone and the computer must be on the same Wi-Fi.
 
-1. Stop `composer run dev`, because its pages only work on this computer.
+1. Stop `composer run dev`, because it only answers this computer.
 2. Type these:
 
 ```powershell
@@ -148,6 +148,8 @@ php artisan serve --host=0.0.0.0 --port=8000
 3. If Windows asks whether PHP may use the network, allow it.
 4. In a second PowerShell window, type `ipconfig`. Look for "IPv4 Address" under your Wi-Fi, such as `192.168.1.23`.
 5. On the phone, open `http://192.168.1.23:8000` with your own number. Type the `http://` too.
+
+The phone shows the last build. After a change in the design or a script, type `npm run build` again and reload the page.
 
 If the phone can't open it, Windows may see your Wi-Fi as a public network. In Settings, go to Network & internet, Wi-Fi, and the properties of your network, and choose **Private network**.
 

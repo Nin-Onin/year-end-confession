@@ -98,7 +98,7 @@ The times are at the top of `resources/js/how-to.js`. What moves is at the end o
 
 ### Results of the checks, 25 December 2026
 
-All 195 PHP tests pass, and all 165 browser tests in Chromium and WebKit. Check 10 runs only in Chromium: any limit would be on the server, so one browser is enough.
+All 196 PHP tests pass, and all 165 browser tests in Chromium and WebKit. Check 10 runs only in Chromium: any limit would be on the server, so one browser is enough.
 
 "B" is a browser test (`tests/Browser`) and "P" a PHP test (`tests/Feature`).
 
@@ -145,5 +145,7 @@ Fixed. All but the last two have a test, and those two were tried by hand:
 - Laravel's own page at `/up` loaded things from other sites. It's gone.
 - When the database didn't answer at all, visitors could wait 30 seconds and get no page. Now "Something went wrong" shows within 15.
 - `composer run setup` made a new `APP_KEY`. On a copied project that would have broken every code. Now it leaves `.env` alone.
+
+Onin then opened the site on his Android phone, inside Messenger, and the pages had no design. When `composer run dev` was stopped with Ctrl+C, its file `public/hot` had stayed behind, and it sent the phone to a dev server that was gone. Other devices now always get the built version, and that has a test too.
 
 Left as it is: someone who sends many guesses at exactly the same moment gets a few more than 10. A code is 10 characters long, out of 31 different ones, so a few more guesses don't help.
