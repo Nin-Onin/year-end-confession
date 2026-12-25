@@ -1,164 +1,448 @@
 /*
- * Plain styling until the design phase. Tailwind's reset (@tailwind base) is left
- * out until then, because it removes the browser's own look from headings and
- * buttons.
+ * The look of the site: the last page of a wall calendar (SPEC.md, section 8). The
+ * colors of both themes are in tailwind.config.js.
  */
+
+/* Pages load the file with the Latin letters. The other two load only when someone
+   types a letter that needs them. */
+@import '@fontsource-variable/archivo/wdth.css';
+
+@tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-*,
-::before,
-::after {
-    box-sizing: border-box;
+@layer base {
+    /* A class like "flex" would otherwise show something that should be hidden. */
+    [hidden] {
+        display: none !important;
+    }
+
+    html {
+        @apply bg-wall;
+    }
+
+    /* 17 px text, inputs included. iPhones zoom in on an input with less than 16. */
+    body {
+        @apply text-ink;
+        font-size: 1.0625rem;
+        line-height: 1.55;
+        /* Breaks a long word or link, so it can't push the page sideways. */
+        overflow-wrap: break-word;
+        overflow-wrap: anywhere;
+    }
+
+    h1 {
+        font-size: clamp(2rem, 6vw, 3.75rem);
+        font-stretch: 78%;
+        font-weight: 800;
+        line-height: 1.05;
+        /* So the last line isn't a single word. Older browsers skip this. */
+        text-wrap: balance;
+    }
+
+    h2 {
+        font-size: 1.25rem;
+        font-weight: 800;
+        line-height: 1.3;
+    }
+
+    a,
+    summary {
+        @apply text-blue underline underline-offset-4;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+        color: var(--soft);
+        opacity: 1;
+    }
+
+    /* A rule of its own, because early iOS 15 doesn't know it and drops the whole rule.
+       Its own ring shows there. */
+    :focus-visible {
+        outline: 3px solid var(--blue);
+        outline-offset: 3px;
+    }
 }
 
-/* A class like "flex" would otherwise show something that should be hidden. */
-[hidden] {
-    display: none !important;
+/* What every page uses. */
+@layer components {
+    .frame {
+        max-width: 74rem;
+        margin-inline: auto;
+        /* Next to a notch when the phone is on its side. */
+        padding-inline: max(1rem, env(safe-area-inset-left)) max(1rem, env(safe-area-inset-right));
+    }
+
+    .centered {
+        max-width: 48rem;
+        margin-inline: auto;
+    }
+
+    /* Easy to tap: at least 44 px high. */
+    .tap {
+        @apply inline-flex min-h-11 items-center;
+    }
+
+    .button {
+        @apply inline-flex min-h-11 items-center justify-center border-2 border-line px-4 py-1.5 text-center font-semibold text-ink no-underline;
+    }
+
+    .button[aria-pressed='true'] {
+        @apply border-ink bg-ink text-sheet;
+    }
+
+    .button[aria-disabled='true'] {
+        opacity: 0.7;
+    }
+
+    /* One on each screen, for the main action. */
+    .button-main {
+        @apply min-h-[3.25rem] border-red bg-red px-7 font-bold text-on-red;
+    }
+
+    @media (hover: hover) {
+        .button:hover {
+            border-color: var(--ink);
+        }
+    }
+
+    /* A button that does something small on the page, such as "Read all". */
+    .link {
+        @apply tap text-blue underline underline-offset-4;
+    }
+
+    .box {
+        @apply block min-h-12 w-full appearance-none rounded-none border-2 border-line bg-sheet px-3 py-2;
+    }
+
+    /* Stays on the page when empty, so screen readers announce a new error. */
+    .error {
+        @apply font-semibold text-red;
+    }
+
+    .error:not(:empty) {
+        margin-block: 0.75rem;
+    }
+
+    .code {
+        font-size: 1.375rem;
+        font-weight: 800;
+        letter-spacing: 0.02em;
+        white-space: nowrap;
+    }
+
+    /* "Light | Dark" */
+    .themes {
+        display: flex;
+        gap: 1.5rem;
+    }
+
+    .themes button {
+        @apply link relative min-w-11 justify-end;
+    }
+
+    .themes button[aria-pressed='true'] {
+        @apply font-bold text-ink no-underline;
+    }
+
+    @screen phone {
+        /* Only the other choice is there to tap. */
+        .themes button:not([aria-pressed='false']) {
+            display: none;
+        }
+    }
+
+    @screen tablet {
+        .frame {
+            padding-inline: max(2rem, env(safe-area-inset-left)) max(2rem, env(safe-area-inset-right));
+        }
+
+        .themes button + button::before {
+            position: absolute;
+            left: -0.75rem;
+            height: 1.25rem;
+            border-left: 1px solid var(--line);
+            content: '';
+        }
+    }
 }
 
-body {
-    max-width: 40rem;
-    margin: 0 auto;
-    padding: 1rem;
-    font: 1.0625rem / 1.55 system-ui, sans-serif;
-    /* Breaks a long word or link, so it can't push the page sideways. */
-    overflow-wrap: break-word;
-    overflow-wrap: anywhere;
-}
+/* The calendar. */
+@layer components {
+    .sheet {
+        --side: 1rem;
+    }
 
-/* Onin's page needs room for three columns. */
-body.wide {
-    max-width: 64rem;
-}
+    /* The binding, and the bit of paper that stays in it when a page is torn off. */
+    .strip {
+        height: 1.5rem;
+        border-top: 0.75rem solid var(--line);
+        border-bottom: 2px dashed var(--line);
+        background: var(--sheet);
+    }
 
-h1,
-h2 {
-    line-height: 1.25;
-}
+    .page {
+        padding: 0 var(--side) 1.5rem;
+        background: var(--sheet);
+    }
 
-/* Easy to tap: at least 44 px high. */
-a {
-    display: inline-block;
-    padding: 0.625rem 0;
-}
+    .date {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.875rem 0 1.125rem;
+    }
 
-summary {
-    padding: 0.625rem 0;
-    cursor: pointer;
-}
+    .month {
+        font-size: clamp(1.25rem, 3vw, 1.75rem);
+        font-stretch: 78%;
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+    }
 
-/* A button that opens another page is a link, so give both the same plain look. */
-button,
-.button {
-    min-height: 2.75rem;
-    padding: 0.5rem 1rem;
-    border: 1px solid #767676;
-    border-radius: 3px;
-    background: #efefef;
-    color: #000;
-    font: inherit;
-    text-decoration: none;
-}
+    .day {
+        font-size: clamp(5rem, 13vw, 9rem);
+        font-stretch: 62%;
+        font-weight: 900;
+        line-height: 0.74;
+    }
 
-button[aria-disabled='true'] {
-    opacity: 0.6;
-}
+    /* A page that was torn off, on My confessions. */
+    .torn {
+        display: grid;
+        grid-template-columns: 3.25rem 1fr;
+        gap: 1rem;
+        padding: 1rem;
+        border: 1px solid var(--line);
+        border-top: 2px dashed var(--line);
+        background: var(--sheet);
+    }
 
-/* A button that does something small on the page, such as "Read all". */
-button.link {
-    padding: 0;
-    border: 0;
-    background: none;
-    color: #0000ee;
-    text-decoration: underline;
-    cursor: pointer;
-}
-
-/* Not an outline: that shows where the keyboard is. */
-button[aria-pressed='true'] {
-    border-color: #000;
-    box-shadow: inset 0 0 0 1px #000;
-}
-
-/* 17 px text, because iPhones zoom in on anything under 16. */
-input[type='text'],
-input[type='email'],
-input[type='password'],
-textarea {
-    display: block;
-    width: 100%;
-    min-height: 2.75rem;
-    margin: 1rem 0;
-    padding: 0.625rem;
-    font: inherit;
-}
-
-textarea {
-    resize: vertical;
-}
-
-/* Safari's own hint color is too pale to read easily. */
-::placeholder {
-    color: #475467;
-    opacity: 1;
-}
-
-.error {
-    color: #c0141c;
-}
-
-details,
-footer {
-    margin-top: 1rem;
-}
-
-/* Stays on the page when empty, so screen readers announce a new error. */
-.error:empty {
-    margin: 0;
-}
-
-/* Onin's table. */
-.confessions {
-    width: 100%;
-    margin: 1rem 0;
-    border-collapse: collapse;
-    table-layout: fixed;
-}
-
-.confessions th,
-.confessions td {
-    padding: 0.75rem 1rem 0.75rem 0;
-    border-bottom: 1px solid #767676;
-    text-align: left;
-    vertical-align: top;
-}
-
-.confessions th:first-child {
-    width: 25%;
-}
-
-.confessions th:last-child {
-    width: 9rem;
-}
-
-/* On a phone, every row is a card (SPEC.md, section 6). */
-@media (max-width: 699.98px) {
-    .confessions,
-    .confessions tbody,
-    .confessions tr,
-    .confessions td {
+    .torn-day {
         display: block;
+        font-size: 3.25rem;
+        font-stretch: 62%;
+        font-weight: 900;
+        line-height: 0.8;
     }
 
-    .confessions tbody tr {
-        margin-bottom: 1rem;
-        padding: 0.75rem 1rem;
-        border: 1px solid #767676;
+    .torn-month {
+        display: block;
+        margin-top: 0.375rem;
+        font-size: 0.875rem;
+        font-stretch: 78%;
+        font-weight: 700;
+        line-height: 1.2;
+        text-transform: uppercase;
     }
 
-    .confessions td {
+    /* The page tears off after a confession is saved. write.js waits until it's gone. */
+    .is-torn .leaf {
+        animation: tear 600ms both;
+        transform-origin: 0 0;
+    }
+
+    /* The page falls out of the window. Without this, it would make the window scroll. */
+    .is-torn {
+        min-height: 100vh;
+        contain: paint;
+    }
+
+    @screen phone {
+        /* Sent and My confessions have no sheet on a phone. */
+        .no-sheet-on-phone .strip,
+        .no-sheet-on-phone .date {
+            display: none;
+        }
+
+        .no-sheet-on-phone .page {
+            padding: 0;
+            background: none;
+        }
+    }
+
+    @screen tablet {
+        .sheet {
+            --side: 3rem;
+        }
+
+        .page {
+            padding-bottom: 2.5rem;
+        }
+    }
+}
+
+/* First the right side comes loose, and then the page falls. */
+@keyframes tear {
+    0% {
+        animation-timing-function: ease-out;
+    }
+
+    30% {
+        opacity: 1;
+        transform: translateY(0) rotate(3deg);
+        animation-timing-function: ease-in;
+    }
+
+    100% {
+        opacity: 0;
+        transform: translateY(20rem) rotate(8deg);
+    }
+}
+
+/* Single screens. */
+@layer components {
+    /* Phones show the calendar under the button (SPEC.md, section 7). */
+    .welcome {
+        display: grid;
+        gap: 1.5rem;
+    }
+
+    /* The place of the how-to animation. */
+    .welcome .page {
+        min-height: 20rem;
+    }
+
+    .starters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    /* Ruled paper. The box grows with the text, so it needs no handle. */
+    .ruled {
+        --row: 2.25rem;
+        display: block;
+        width: 100%;
         padding: 0;
         border: 0;
+        border-radius: 0;
+        appearance: none;
+        background: repeating-linear-gradient(transparent 0 calc(var(--row) - 1px), var(--line) 0 var(--row)) 0 -0.3125rem local;
+        line-height: var(--row);
+        resize: none;
+    }
+
+    /* The buttons under the text. On a phone they're under the sheet. */
+    .foot {
+        /* Keeps the space around an error inside. */
+        display: flow-root;
+        padding: 0 var(--side) 2.5rem;
+        background: var(--sheet);
+        /* So the last line isn't a single word, as in h1. */
+        text-wrap: balance;
+    }
+
+    @screen phone {
+        .foot {
+            margin-inline: -1rem;
+            padding: 0.75rem 1rem max(0.75rem, env(safe-area-inset-bottom));
+            background: var(--wall);
+        }
+    }
+
+    .admin-top {
+        display: grid;
+        grid-template: 'heading theme' 'note note' 'switch switch' 'csv logout' / 1fr auto;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .confessions {
+        width: 100%;
+        background: var(--sheet);
+        table-layout: fixed;
+    }
+
+    .confessions th,
+    .confessions td {
+        padding: 0.875rem 1rem;
+        border-bottom: 1px solid var(--line);
+        text-align: left;
+        vertical-align: top;
+    }
+
+    /* Room for the space before "…". Without it, Safari cuts off the last dot. */
+    .confessions [data-fold] {
+        padding-right: 0.25rem;
+    }
+
+    /* Room for "Anonymous Name" and "Date Confessed" on one line. */
+    .confessions th:first-child {
+        width: 11.5rem;
+    }
+
+    .confessions th:last-child {
+        width: 11rem;
+    }
+
+    @screen phone {
+        /* Every row is a card (SPEC.md, section 6). */
+        .confessions,
+        .confessions tbody,
+        .confessions tr,
+        .confessions td {
+            display: block;
+        }
+
+        .confessions {
+            background: none;
+        }
+
+        .confessions tbody tr {
+            margin-bottom: 1rem;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--line);
+            background: var(--sheet);
+        }
+
+        .confessions td {
+            padding: 0;
+            border: 0;
+        }
+    }
+
+    @screen tablet {
+        .starters {
+            display: grid;
+            grid-template-columns: repeat(3, max-content);
+        }
+
+        .admin-top {
+            grid-template: 'heading theme logout' 'note note note' 'switch csv csv' / 1fr auto auto;
+            column-gap: 1.5rem;
+        }
+    }
+
+    @screen desktop {
+        .welcome {
+            grid-template-columns: 1.1fr 1fr;
+            gap: 4rem;
+        }
+
+        .welcome .page {
+            min-height: 26rem;
+        }
+
+        .confessions th:first-child {
+            width: 25%;
+        }
+    }
+}
+
+/* From the moment someone starts writing on a phone, "Send to ONIN" stays in sight.
+   With the keyboard open on a phone that's on its side, there's no room for that. */
+@media (max-width: 699.98px) and (min-height: 15rem) {
+    .is-writing {
+        /* The line that someone is typing stays above it, and above "Send this?" too. */
+        scroll-padding-bottom: 9rem;
+    }
+
+    .is-writing .foot {
+        position: sticky;
+        bottom: 0;
     }
 }

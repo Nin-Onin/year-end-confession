@@ -11,6 +11,10 @@ const SECONDS_TO_WAIT = 30;
 // Pictures get more time, enough for a weak phone signal.
 const SLOWEST_BYTES_PER_SECOND = 10_000;
 const SHOW_COUNTER_FROM = 500;
+// As long as the animation "tear" in app.css.
+const TEARING_TAKES = 600;
+// The second tap of a double tap comes sooner than this.
+const DOUBLE_TAP_TAKES = 400;
 
 const form = document.querySelector('[data-write]');
 
@@ -24,7 +28,8 @@ function setUp(form) {
     const counter = form.querySelector('[data-counter]');
     const spokenCounter = form.querySelector('[data-counter-spoken]');
     const starters = form.querySelector('[data-starters]');
-    const steps = form.querySelectorAll('[data-step]');
+    const foot = form.querySelector('#send');
+    const steps = foot.querySelectorAll('[data-step]');
     const sendButton = form.querySelector('[value="send"]');
     const sendLabel = sendButton?.querySelector('span');
     const max = Number(form.dataset.max);
@@ -61,6 +66,9 @@ function setUp(form) {
         fit();
         countDown();
     });
+
+    // On a phone, "Send to ONIN" stays in sight from now on.
+    box.addEventListener('focus', () => document.documentElement.classList.add('is-writing'));
 
     starters.hidden = false;
     starters.addEventListener('click', (event) => {
@@ -103,6 +111,7 @@ function setUp(form) {
         // left, even halfway through sending.
         if (event.persisted && steps.length > 0) {
             isOpen = true;
+            document.body.classList.remove('is-torn');
             setSending(false);
             clearError();
             show('write');
@@ -112,6 +121,8 @@ function setUp(form) {
         countDown();
     });
     window.addEventListener('resize', fit);
+    // The site's own font can arrive after the page, and breaks lines in other places.
+    document.fonts.addEventListener('loadingdone', fit);
 
     fit();
     countDown();
@@ -145,6 +156,7 @@ function setUp(form) {
             // Only now is it safe to let go of the text.
             forgetDraft();
             keys.clear();
+            await tearOff();
             box.value = '';
             pictures.clear();
             window.location.assign('/sent');
@@ -163,6 +175,14 @@ function setUp(form) {
         } else {
             show('write');
             say(answer.refused, [form.dataset.blank, form.dataset.tooLong].includes(answer.refused));
+        }
+    }
+
+    /** Tears the page off the calendar, unless the phone asks for less motion. */
+    async function tearOff() {
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            document.body.classList.add('is-torn');
+            await new Promise((resolve) => setTimeout(resolve, TEARING_TAKES));
         }
     }
 
@@ -257,6 +277,11 @@ function setUp(form) {
     function show(name) {
         steps.forEach((step) => (step.hidden = step.dataset.step !== name));
         pictures.show(name !== null);
+
+        // "Yes, send it" comes right under the finger that tapped "Send to ONIN". A double
+        // tap must not press it before the sender has read the question.
+        foot.style.pointerEvents = 'none';
+        setTimeout(() => (foot.style.pointerEvents = ''), DOUBLE_TAP_TAKES);
     }
 
     function setSending(sending) {

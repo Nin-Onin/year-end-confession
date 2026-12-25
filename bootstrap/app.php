@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\WriteController;
+use App\Http\Middleware\RememberTheme;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Application;
@@ -21,8 +22,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // Runs before everything else, so error pages get the headers too.
-        $middleware->prepend(SecurityHeaders::class);
+        // These run before everything else, so error pages get the headers and the
+        // right colors too.
+        $middleware->prepend([SecurityHeaders::class, RememberTheme::class]);
 
         // Laravel removes the spaces and line breaks around every field. A confession
         // has to stay exactly as it was typed.

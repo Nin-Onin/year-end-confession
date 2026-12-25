@@ -73,6 +73,35 @@ class WelcomePageTest extends TestCase
         $visitor->get('/write')->assertSeeText('What do you want to say to ONIN?')->assertDontSeeText('2026');
     }
 
+    /**
+     * SPEC.md, section 12.
+     */
+    public function test_a_chat_can_show_a_preview_of_the_link(): void
+    {
+        foreach ([
+            '2026-12-28 21:14' => 'Before 2026 ends, what do you want to say to ONIN?',
+            '2027-01-02 09:00' => 'What do you want to say to ONIN?',
+        ] as $manilaTime => $question) {
+            $this->travelTo(Carbon::parse($manilaTime, 'Asia/Manila'));
+
+            $this->get('https://example.com/')->assertSeeInOrder([
+                '<meta property="og:type" content="website">',
+                '<meta property="og:url" content="https://example.com">',
+                '<meta property="og:title" content="Year End Confession to ONIN">',
+                '<meta property="og:description" content="'.$question.'">',
+                '<meta property="og:image" content="https://example.com/link-preview.png">',
+                '<meta property="og:image:width" content="1200">',
+                '<meta property="og:image:height" content="630">',
+            ], false);
+        }
+
+        // Every page leads to Welcome, so no other address ends up in a chat.
+        $this->get('https://example.com/no-such-page')->assertSee('<meta property="og:url" content="https://example.com">', false);
+
+        $picture = getimagesize(public_path('link-preview.png'));
+        $this->assertSame([1200, 630, 'image/png'], [$picture[0], $picture[1], $picture['mime']]);
+    }
+
     public function test_a_message_replaces_the_button_while_switched_off(): void
     {
         $this->instance(Confessions::class, new FakeConfessions(isOpen: false));

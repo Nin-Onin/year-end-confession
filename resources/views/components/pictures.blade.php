@@ -4,7 +4,7 @@
 @if ($pictures)
     <p {{ $attributes->class('flex flex-wrap gap-2') }}>
         @foreach ($pictures as $picture)
-            <a href="/pictures/{{ $picture->id }}" class="min-h-11 min-w-11 p-0"><img
+            <a href="/pictures/{{ $picture->id }}" class="min-h-11 min-w-11"><img
                 src="/pictures/{{ $picture->id }}"
                 width="{{ $picture->width }}"
                 height="{{ $picture->height }}"

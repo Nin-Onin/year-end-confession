@@ -26,7 +26,7 @@ class PrivacyPageTest extends TestCase
 
         $this->assertSame(
             $paragraphs->all(),
-            array_map(fn (string $text): string => html_entity_decode($text, ENT_QUOTES), $found[1]),
+            array_map(fn (string $text): string => html_entity_decode(strip_tags($text), ENT_QUOTES), $found[1]),
         );
     }
 }

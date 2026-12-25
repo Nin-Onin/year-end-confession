@@ -1,4 +1,4 @@
-import { button, expect, send, test, unique, writeAs } from './site.js';
+import { box, button, expect, test, unique, writeAs } from './site.js';
 
 /*
  * This takes the longest, so it comes first in the alphabet: the tests start in
@@ -11,11 +11,16 @@ test('check 10: one browser sends 100 in a row', async ({ browserName, page, sav
     const mark = unique();
     const confessions = Array.from({ length: 100 }, (_, i) => `${mark} Confession ${i + 1}`);
 
+    // Saves a minute: the page doesn't tear off each time.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await writeAs(page, 'Secret Admirer');
 
     for (const confession of confessions) {
+        await box(page).fill(confession);
+        // With the keyboard, which doesn't have to wait for a double tap to pass.
+        await button(page, 'Send to ONIN').press('Enter');
+        await button(page, 'Yes, send it').press('Enter');
         // A warning or a wait would keep it from reaching the Sent page.
-        await send(page, confession);
         await page.waitForURL('**/sent');
         await button(page, 'Write another').tap();
         await page.waitForURL('**/write');

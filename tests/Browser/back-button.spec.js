@@ -27,6 +27,8 @@ test('check 7: a Write page back from memory is empty and sends again', async ({
 
     await page.unroute('**/sent');
     await comeBackFromMemory(page);
+    // The page that was torn off is whole again.
+    expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
     await send(page, `${mark} Second`);
     await expect(sentHeading(page)).toBeVisible();
 

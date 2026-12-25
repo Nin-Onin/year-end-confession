@@ -165,7 +165,8 @@ class LoginTest extends TestCase
             $start = hrtime(true);
             (new Visitor($this))->post('/admin/login', [$field => $wrong] + self::RIGHT)->assertUnprocessable();
 
-            $this->assertGreaterThanOrEqual($atLeast, (hrtime(true) - $start) / 1000);
+            // Windows can end a wait a few milliseconds early.
+            $this->assertGreaterThan($atLeast * 0.99, (hrtime(true) - $start) / 1000);
         }
 
         // Longer than the check itself, at the strength of the real site.

@@ -105,15 +105,17 @@ class MyConfessionsTest extends TestCase
             ->assertSeeTextInOrder([
                 "Each name has its own code. Use it to open that name's confessions on another phone or browser.",
                 'Secret Admirer', $admirer,
-                'Admirer, later', '1 Jun 2027, 12:05 PM',
-                'Admirer, first', '27 Dec 2026, 9:00 AM',
+                '1', 'Jun 2027', 'Admirer, later', '12:05 PM',
+                '27', 'Dec 2026', 'Admirer, first', '9:00 AM',
                 'Seatmate', $seatmate,
                 // Still the 26th in UTC.
-                'Seatmate, first', '27 Dec 2026, 12:30 AM',
+                '27', 'Dec 2026', 'Seatmate, first', '12:30 AM',
                 'Have a code?',
                 'You get a code after you send a confession. Type it here to read what you sent.',
             ])
-            ->assertDontSeeText('Never sent anything');
+            ->assertDontSeeText('Never sent anything')
+            // A Tuesday, and then a Sunday.
+            ->assertSeeInOrder(['<span class="torn-day">1</span>', '<span class="torn-day text-red">27</span>'], false);
     }
 
     /**

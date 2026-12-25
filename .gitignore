@@ -19,6 +19,7 @@
 /public/fonts-manifest.dev.json
 /public/hot
 /public/storage
+/screenshots
 /storage/*.key
 /storage/pail
 /test-results

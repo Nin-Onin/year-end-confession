@@ -59,12 +59,24 @@ Onin decided to leave a download for pictures until the site goes live (SPEC.md,
 
 ## Phase 4: Design
 
-- [ ] Calendar look on every screen
-- [ ] Light and dark mode
-- [ ] Tear effect
-- [ ] Link preview image
-- [ ] Style the error pages (page not found, server error) to match the design
-- [ ] `resources/js/read-all.js` counts lines when the page opens. Count them again once the new font has loaded, because it changes where lines break
+- [x] Calendar look on every screen, Onin's pages too
+- [x] Light and dark mode, with the choice kept in the cookie `theme`
+- [x] The page tears off after a confession is saved
+- [x] Link preview image
+- [x] Error pages: page not found, page expired and server error
+- [x] `resources/js/read-all.js` counts the lines again once the new font has loaded, because it changes where lines break
+- [x] Tests for checks 17 and 18
+- [x] Every screen looked at in light and dark at 320, 390, 768 and 1440 px, next to the wireframes
+
+Onin approved the words on the error pages, the year in the dates on My confessions, "Write another" as the red button, and the text of the link preview. They're all in SPEC.md now.
+
+On Welcome, the place of the animation shows an empty calendar page until Phase 5.
+
+On an iPhone with the keyboard open, people may have to scroll a little to reach "Send to ONIN". Safari can't keep it above the keyboard yet.
+
+After changing the colors in `tailwind.config.js`, restart `composer run dev`. Until then it keeps the old ones, and pages can lose their design.
+
+`resources/link-preview.html` makes the link preview image. The command is at the top of that file.
 
 ## Phase 5: How-to animation
 

@@ -91,20 +91,30 @@ test('check 11: after New Year the year is gone, and sending still works', async
 
 test('a quick double tap never sends by accident, or twice', async ({ page, savedRows }) => {
     const text = unique();
-    const doubleTap = async (name) => {
-        await button(page, name).scrollIntoViewIfNeeded();
+    const doubleTap = async (name, across = 0.5) => {
+        // Waits until the button can be tapped.
+        await button(page, name).tap({ trial: true });
         const { x, y, width, height } = await button(page, name).boundingBox();
-        await page.touchscreen.tap(x + width / 2, y + height / 2);
-        await page.touchscreen.tap(x + width / 2, y + height / 2);
+        await page.touchscreen.tap(x + width * across, y + height / 2);
+        await page.touchscreen.tap(x + width * across, y + height / 2);
     };
 
     await writeAs(page, 'Secret Admirer');
     await box(page).fill(text);
-    await doubleTap('Send to ONIN');
-    await expect(page.getByText("Send this? You can't edit or delete it after.")).toBeVisible();
-    await expect(button(page, 'Yes, send it')).toBeVisible();
-    expect(await savedRows(text)).toHaveLength(0);
 
+    // The next buttons appear in the same place: one on the left, one on the right.
+    for (const across of [0.2, 0.5, 0.8]) {
+        await doubleTap('Send to ONIN', across);
+        await expect(page.getByText("Send this? You can't edit or delete it after.")).toBeVisible();
+        await expect(button(page, 'Yes, send it')).toBeVisible();
+        expect(await savedRows(text)).toHaveLength(0);
+
+        await doubleTap('Keep writing');
+        await expect(button(page, 'Send to ONIN')).toBeVisible();
+        await expect(button(page, 'Yes, send it')).toBeHidden();
+    }
+
+    await button(page, 'Send to ONIN').tap();
     await doubleTap('Yes, send it');
     await expect(sentHeading(page)).toBeVisible();
     expect(await savedRows(text)).toHaveLength(1);

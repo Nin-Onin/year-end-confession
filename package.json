@@ -8,6 +8,7 @@
         "test:browser": "vite build && php tests/Browser/prepare.php && playwright test"
     },
     "devDependencies": {
+        "@fontsource-variable/archivo": "^5.3.1",
         "@playwright/test": "^1.66.1",
         "autoprefixer": "^10.7.1",
         "concurrently": "^10.0.3",

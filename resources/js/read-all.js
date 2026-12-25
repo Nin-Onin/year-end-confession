@@ -26,5 +26,7 @@ function fold() {
 }
 
 fold();
-// Turning the phone changes how much fits in three lines.
+// Turning the phone changes how much fits in three lines, and so does the site's own
+// font when it arrives after the page.
 window.addEventListener('resize', fold);
+document.fonts.addEventListener('loadingdone', fold);

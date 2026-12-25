@@ -1,16 +1,19 @@
 <x-layout title="Sent to ONIN">
-    <h1>Sent to ONIN.</h1>
+    <x-sheet class="centered no-sheet-on-phone" :day="$sentAt">
+        <h1>Sent to ONIN.</h1>
 
-    <p>As <bdi>{{ $mine->name }}</bdi>, <time datetime="{{ $sentAt->toIso8601String() }}">{{ $sentAt->format('j M Y, g:i A') }}</time>.</p>
+        <p class="mt-3">As <bdi>{{ $mine->name }}</bdi>, <time datetime="{{ $sentAt->toIso8601String() }}" class="whitespace-nowrap">{{ $sentAt->format('j M Y, g:i A') }}</time>.</p>
 
-    <x-code label="Your code:" :code="$mine->code" />
+        <p class="mt-6">Your code:</p>
+        <x-code :code="$mine->code" />
 
-    <h2>What is this code for?</h2>
-    <p>It opens your confessions on another phone or browser. Go to My confessions, type the code and tap Open.</p>
-    <p>Save it now and keep it private. Nobody can recover it.</p>
+        <h2 class="mt-6">What is this code for?</h2>
+        <p class="mt-1">It opens your confessions on another phone or browser. Go to My confessions, type the code and tap Open.</p>
+        <p class="mt-2">Save it now and keep it private. Nobody can recover it.</p>
 
-    <div class="flex flex-wrap gap-4">
-        <x-go to="/write">Write another</x-go>
-        <x-go to="/mine">My confessions</x-go>
-    </div>
+        <div class="mt-7 flex flex-col gap-3 tablet:flex-row tablet:justify-center">
+            <x-go to="/write" class="button-main">Write another</x-go>
+            <x-go to="/mine">My confessions</x-go>
+        </div>
+    </x-sheet>
 </x-layout>

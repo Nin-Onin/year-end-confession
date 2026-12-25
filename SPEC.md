@@ -170,11 +170,11 @@ Use this copy as written. Every public screen has a header with the site name (i
 
 - Heading: "Sent to ONIN." Text: "As Secret Admirer, 28 Dec 2026, 9:14 PM."
 - "Your code: K7QM2-XTA9B" with a "Copy" button. Under it, a small heading, "What is this code for?", with "It opens your confessions on another phone or browser. Go to My confessions, type the code and tap Open." and "Save it now and keep it private. Nobody can recover it."
-- Buttons: "Write another" and "My confessions"
+- Buttons: "Write another", which is the main button, and "My confessions"
 
 **My confessions** (`/mine`)
 
-- Everything sent from this browser, grouped by anonymous name, newest first, with the full text, its pictures and the date. Tapping a picture opens it in full. Show each name's code with a "Copy" button. No edit, delete or share controls.
+- Everything sent from this browser, grouped by anonymous name, newest first, with the full text, its pictures, the date with its year, and the time. Tapping a picture opens it in full. Show each name's code with a "Copy" button. No edit, delete or share controls.
 - Above the list: "Each name has its own code. Use it to open that name's confessions on another phone or browser."
 - "Have a code?" with a box and an "Open" button. Help: "You get a code after you send a confession. Type it here to read what you sent." For a wrong code: "That code doesn't open anything. Check it and try again." After too many wrong codes: "Too many wrong codes. Wait 10 minutes and try again." Accept lowercase letters and a missing dash.
 - "Hide from this device", for people who borrowed a phone. Ask first: "Copy your code first. Onin still has your confessions, and your code still opens them." with "Cancel" and "Hide".
@@ -201,6 +201,14 @@ The site stays open. From 1 January 2027, Manila time, the headings on Welcome a
 **Switched off by Onin**
 
 When Onin turns off "Accept new confessions" (section 6), replace the main button with "Onin isn't taking new confessions right now." The server refuses new confessions, whatever the page shows, and My confessions keeps working. Someone caught in the middle of writing sees the same message with their text still in the box, so they can copy it.
+
+**Error pages**
+
+Each one shows its heading and text on the calendar sheet, with the button "Go to the first page".
+
+- Page not found: "There is nothing at this address. Check the link and try again."
+- This page has expired: "It was open for too long. Go to the first page and start again." Visitors shouldn't get this one, because the site opens an expired page again by itself.
+- Something went wrong: "It isn't your fault. Wait a few minutes and try again."
 
 **Never lose what someone wrote.** Send in the background and keep the text in the box until the server confirms it was saved. If a script fails to load, the forms must still work as ordinary form posts. Pictures stay on the page the same way, but adding them needs the script.
 
@@ -398,7 +406,7 @@ These set the layout and the order of things, as the site looks on 28 December 2
 │ ┌────────────────────────────┐ │  │ ┌────────────────────────────┐ │
 │ │ 28   Salamat, Onin. You    │ │  │ │ Secret Admirer             │ │
 │ │ DEC  helped me more than   │ │  │ │ Salamat, Onin. You helped  │ │
-│ │      you know.             │ │  │ │ me more than you know.     │ │
+│ │ 2026 you know.             │ │  │ │ me more than you know.     │ │
 │ │      9:14 PM               │ │  │ │ 28 Dec 2026, 9:14 PM       │ │
 │ └────────────────────────────┘ │  │ └────────────────────────────┘ │
 │                                │  │ ┌────────────────────────────┐ │
@@ -565,7 +573,7 @@ alter table app.pictures enable trigger pictures_are_final;
 - Handle at least 100 people at the same time once the site is live. There's no cap on people or confessions.
 - Keep the first load under 250 KB, font included, with a Lighthouse mobile performance score of 90 or more.
 - Meet WCAG 2.2 AA: real labels, visible focus, errors announced to screen readers, everything usable by keyboard.
-- Add a link preview: Open Graph title, description and a 1200 × 630 image of the calendar sheet with the site name.
+- Add a link preview: Open Graph title, description and a 1200 × 630 image of the calendar sheet with the site name. The title is the site name, and the description is the question from Welcome.
 
 ## 13. Tech stack
 

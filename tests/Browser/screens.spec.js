@@ -22,8 +22,8 @@ import {
 } from './site.js';
 
 /*
- * Opens every screen on a small phone and saves a picture of each one in
- * test-results/screens. Look at the pictures too: a test can't see everything.
+ * Check 17: opens every screen at every width, in light and in dark, and saves pictures of
+ * each one in test-results/screens. Look at the pictures too: a test can't see everything.
  */
 
 const LONGEST_NAME = 'W'.repeat(40);
@@ -116,6 +116,7 @@ test('Sent and My confessions', async ({ page }) => {
     await check(page, 'sent');
 
     await button(page, 'My confessions').tap();
+    await expect(page.getByRole('listitem')).toHaveCount(2);
     await check(page, 'mine');
     await page.getByText('Hide from this device').tap();
     await check(page, 'mine-hide');
@@ -149,9 +150,6 @@ test('switched off', async ({ page }) => {
     }
 });
 
-const PHONES = [320, 360, 390, 430, 699];
-const COMPUTERS = [700, 768, 1440, 1024];
-
 test("Onin's login", async ({ page }) => {
     await page.goto('/admin/login');
     await check(page, 'login');
@@ -168,8 +166,7 @@ test("Onin's login", async ({ page }) => {
 test("Onin's page", async ({ page, save }) => {
     const id = unique('').trim();
     await logIn(page, id);
-    await check(page, 'admin-empty', [...PHONES, 360]);
-    await check(page, 'admin-empty-wide', COMPUTERS);
+    await check(page, 'admin-empty');
 
     await save([
         [LONGEST_NAME, LONG_TEXT],
@@ -184,18 +181,16 @@ test("Onin's page", async ({ page, save }) => {
     })));
     await page.goto('/admin');
     await expect(page.getByText('Page 1 of 2')).toBeVisible();
-    await check(page, 'admin', [...PHONES, 360]);
-    await check(page, 'admin-wide', COMPUTERS);
+    await check(page, 'admin');
 
     while ((await button(page, 'Read all').count()) > 0) {
         await button(page, 'Read all').first().tap();
     }
-    await check(page, 'admin-read-all', [...PHONES, 360]);
-    await check(page, 'admin-read-all-wide', COMPUTERS);
+    await check(page, 'admin-read-all');
 
     await page.getByRole('link', { name: 'Older' }).tap();
     await expect(page.getByText('Page 2 of 2')).toBeVisible();
-    await check(page, 'admin-last-page', [...PHONES, 360]);
+    await check(page, 'admin-last-page');
 });
 
 test("Onin's page with pictures, switched off", async ({ browser, page }) => {
@@ -212,8 +207,66 @@ test("Onin's page with pictures, switched off", async ({ browser, page }) => {
     await logIn(page, text, { 'X-Test-Switched-Off': '1' });
     await expect(page.getByText('Accept new confessions: OFF')).toBeVisible();
     await allLoaded(page.locator('td img'));
-    await check(page, 'admin-pictures', [...PHONES, 360]);
-    await check(page, 'admin-pictures-wide', COMPUTERS);
+    await check(page, 'admin-pictures');
+});
+
+test('the error pages', async ({ page }) => {
+    await page.goto('/no-such-page');
+    await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
+    await check(page, 'error-not-found');
+
+    await page.goto('/_test/expired');
+    await expect(page.getByRole('heading', { name: 'This page has expired' })).toBeVisible();
+    await check(page, 'error-expired');
+
+    await page.setExtraHTTPHeaders({ 'X-Test-Database-Down': '1' });
+    await page.goto('/');
+    await expect(page.getByRole('heading', { name: 'Something went wrong' })).toBeVisible();
+    await check(page, 'error-server');
+
+    await page.setExtraHTTPHeaders({});
+    await button(page, 'Go to the first page').tap();
+    await expect(button(page, 'Message as Anonymous')).toBeVisible();
+});
+
+test('check 17: from 900 px the button is left of the calendar, and below that it comes first', async ({ page }) => {
+    await page.goto('/');
+    const areas = () => Promise.all([button(page, 'Message as Anonymous'), page.locator('.sheet')].map((part) => part.boundingBox()));
+
+    for (const width of [320, 390, 768, 899]) {
+        await page.setViewportSize({ width, height: 640 });
+        const [start, sheet] = await areas();
+        expect(start.y + start.height, `at ${width} px`).toBeLessThan(sheet.y);
+        // Nobody has to scroll to find it.
+        expect(start.y + start.height, `at ${width} px`).toBeLessThan(640);
+    }
+
+    for (const width of [900, 1024, 1440]) {
+        await page.setViewportSize({ width, height: 640 });
+        const [start, sheet] = await areas();
+        expect(start.x + start.width, `at ${width} px`).toBeLessThan(sheet.x);
+        expect(start.y, `at ${width} px`).toBeGreaterThan(sheet.y);
+        expect(start.y + start.height, `at ${width} px`).toBeLessThan(sheet.y + sheet.height);
+    }
+});
+
+test('on a phone, "Send to ONIN" stays in sight above the keyboard and never hides the text', async ({ page }) => {
+    const LINE = 36;
+    // What an open keyboard leaves of the screen.
+    const height = 300;
+    await writeAs(page, 'Secret Admirer');
+    await box(page).tap();
+    await page.setViewportSize({ width: 360, height });
+
+    for (let line = 1; line <= 10; line++) {
+        await page.keyboard.type(`${line > 1 ? '\n' : ''}Line ${line}`);
+        const [text, send] = await Promise.all([box(page), button(page, 'Send to ONIN')].map((part) => part.boundingBox()));
+        const endOfText = text.y + line * LINE;
+
+        expect(send.y + send.height, `line ${line}`).toBeLessThanOrEqual(height);
+        expect(endOfText, `line ${line}`).toBeLessThanOrEqual(send.y);
+        expect(endOfText - LINE, `line ${line}`).toBeGreaterThanOrEqual(0);
+    }
 });
 
 async function allLoaded(images) {

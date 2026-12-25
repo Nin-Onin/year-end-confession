@@ -57,6 +57,9 @@ $app->booted(function () use ($app, $storage): void {
     // Use the built files, even while "composer run dev" is running.
     Vite::useHotFile($storage.'/no-dev-server');
 
+    // Errors look the way visitors see them.
+    config(['app.debug' => false]);
+
     if ($now = $_SERVER['HTTP_X_TEST_CLOCK'] ?? null) {
         Carbon::setTestNow(Carbon::parse($now, 'Asia/Manila'));
     }
@@ -109,6 +112,9 @@ $app->booted(function () use ($app, $storage): void {
     });
 
     Route::get('/_test/ready', fn () => DB::table('site_settings')->count() === 1 ? 'ready' : abort(500));
+
+    // Visitors shouldn't see this one, because the site opens an expired page again.
+    Route::get('/_test/expired', fn () => response()->view('errors.419', status: 419));
 
     // An account for one test, so logging out in one can't log out another.
     Route::post('/_test/account', fn () => User::factory()->create(['email' => Str::uuid().'@example.com'])->email);
