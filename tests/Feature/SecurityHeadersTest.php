@@ -2,11 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Confessions\Confessions;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
+use Tests\FakeConfessions;
 use Tests\TestCase;
 
 /**
@@ -14,6 +16,13 @@ use Tests\TestCase;
  */
 class SecurityHeadersTest extends TestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->instance(Confessions::class, new FakeConfessions);
+    }
+
     #[DataProvider('pages')]
     public function test_every_page_sends_the_security_headers(string $path, int $status): void
     {
@@ -36,6 +45,7 @@ class SecurityHeadersTest extends TestCase
     {
         return [
             'the welcome page' => ['/', 200],
+            'My confessions' => ['/mine', 200],
             'a page that is not found' => ['/no-such-page', 404],
             'a server error' => ['/_test/error', 500],
         ];

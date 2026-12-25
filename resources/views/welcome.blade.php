@@ -1,18 +1,24 @@
-<!DOCTYPE html>
-<html lang="en">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>Year End Confession to ONIN</title>
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
-    </head>
-    <body class="break-words">
-        <main>
-            <h1>Before 2026 ends, what do you want to say to ONIN?</h1>
+@use('App\Confessions\Confessions')
+@use('App\Confessions\Manila')
 
-            <form action="/name" method="get">
-                <button type="submit">Message as Anonymous</button>
-            </form>
-        </main>
-    </body>
-</html>
+<x-layout>
+    <h1>{{ Manila::welcomeHeading() }}</h1>
+
+    <p>A thought, a question, an opinion, admiration, displeasure, criticism. Say it honestly. Onin sees only the name you make up, your message and the time you sent it.</p>
+
+    @if ($isOpen)
+        <x-go to="/name">Message as Anonymous</x-go>
+    @else
+        <p>{{ Confessions::CLOSED }}</p>
+    @endif
+
+    <p class="sm:hidden"><a href="/mine">My confessions</a></p>
+
+    @if ($countdown = Manila::countdown())
+        <p>{{ $countdown }}</p>
+    @endif
+
+    <x-slot:footer>
+        <x-what-onin-can-see />
+    </x-slot>
+</x-layout>

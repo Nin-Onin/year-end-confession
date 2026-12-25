@@ -1,0 +1,113 @@
+<?php
+
+namespace Tests;
+
+use Illuminate\Support\Str;
+use Illuminate\Testing\TestResponse;
+
+/**
+ * One visitor's browser. It keeps its own cookies from page to page, so a test can
+ * have two people on the site.
+ */
+final class Visitor
+{
+    /** @var array<string, string> */
+    public array $cookies = [];
+
+    public string $name = '';
+
+    public function __construct(
+        private readonly TestCase $test,
+        private readonly string $ip = '203.0.113.1',
+    ) {}
+
+    /**
+     * @param  array<string, string>  $headers
+     */
+    public function get(string $path, array $headers = []): TestResponse
+    {
+        return $this->request('GET', $path, [], $headers);
+    }
+
+    /**
+     * An ordinary form post, as if the page's script didn't load.
+     *
+     * @param  array<string, mixed>  $fields
+     * @param  array<string, string>  $headers
+     */
+    public function post(string $path, array $fields = [], array $headers = []): TestResponse
+    {
+        return $this->request('POST', $path, $fields, $headers);
+    }
+
+    /**
+     * @param  array<string, string>  $headers
+     */
+    public function request(string $method, string $path, array $fields = [], array $headers = []): TestResponse
+    {
+        // A test uses one app for every request. On the real site each request starts
+        // fresh, so clear what the last visitor left behind.
+        app('session')->driver()->flush();
+        app('cookie')->flushQueuedCookies();
+
+        $server = ['REMOTE_ADDR' => $this->ip];
+
+        foreach ($headers as $header => $value) {
+            $server['HTTP_'.strtoupper(str_replace('-', '_', $header))] = $value;
+        }
+
+        $response = $this->test->call($method, $path, $fields, $this->cookies, [], $server);
+
+        foreach ($response->headers->getCookies() as $cookie) {
+            if ($cookie->isCleared()) {
+                unset($this->cookies[$cookie->getName()]);
+            } else {
+                $this->cookies[$cookie->getName()] = $cookie->getValue();
+            }
+        }
+
+        return $response;
+    }
+
+    public function writeAs(string $name): self
+    {
+        $this->name = $name;
+        $this->post('/name', ['anonymous_name' => $name])->assertRedirect('/write');
+
+        return $this;
+    }
+
+    /**
+     * Sends the way the page's script does.
+     *
+     * @param  array<string, mixed>  $fields
+     */
+    public function send(string $confession, array $fields = []): TestResponse
+    {
+        return $this->post('/write', $this->writeForm($confession, $fields), ['Accept' => 'application/json']);
+    }
+
+    /**
+     * @param  array<string, mixed>  $fields
+     * @return array<string, mixed>
+     */
+    public function writeForm(string $confession, array $fields = []): array
+    {
+        return $fields + [
+            'anonymous_name' => $this->name,
+            'confession' => $confession,
+            'submit_key' => (string) Str::uuid(),
+            'step' => 'send',
+        ];
+    }
+
+    /**
+     * The code on the Sent page.
+     */
+    public function code(): string
+    {
+        preg_match('/[A-Z0-9]{5}-[A-Z0-9]{5}/', $this->get('/sent')->assertOk()->getContent(), $found);
+
+        return $found[0];
+    }
+}

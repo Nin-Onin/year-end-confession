@@ -2,12 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\Confessions\MyNames;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use RuntimeException;
 use Tests\TestCase;
+use Tests\Visitor;
 
 /**
  * SPEC.md, section 5: never write names, confessions or codes to logs.
@@ -57,6 +59,24 @@ class ErrorLogPrivacyTest extends TestCase
         $this->assertStringNotContainsString('Secret Admirer', $log);
         $this->assertStringNotContainsString('Salamat', $log);
         $this->assertStringNotContainsString($codeHash, $log);
+    }
+
+    public function test_a_failed_send_logs_nothing_private_either(): void
+    {
+        // The site accepts this text and the table refuses it, so saving fails.
+        config(['confession.confession_max' => 6000]);
+        $visitor = (new Visitor($this))->writeAs('Secret Admirer');
+        $names = decrypt($visitor->cookies[MyNames::COOKIE], false);
+
+        DB::transaction(fn () => $visitor->send('Salamat, Onin. '.str_repeat('x', 5000))->assertServerError());
+
+        $log = file_get_contents($this->logFile);
+        $this->assertStringContainsString('SQLSTATE 23514', $log);
+        $this->assertSame(1, preg_match('/"([A-Z2-9]{10})"/', $names, $code));
+
+        foreach (['Secret', 'Salamat', 'xxxxx', $code[1], '203.0.113.1'] as $private) {
+            $this->assertStringNotContainsString($private, $log);
+        }
     }
 
     public function test_an_error_trace_leaves_out_the_values_passed_to_functions(): void

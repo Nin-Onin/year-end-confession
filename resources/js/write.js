@@ -1,0 +1,309 @@
+/*
+ * The Write page. Its one rule: never lose what someone wrote (SPEC.md, section 4).
+ *
+ * The form also works without this script, as an ordinary form post.
+ */
+
+import { forgetDraft, readDraft, saveDraft } from './draft';
+
+const SECONDS_TO_WAIT = 30;
+const SHOW_COUNTER_FROM = 500;
+
+const form = document.querySelector('[data-write]');
+
+if (form) {
+    setUp(form);
+}
+
+function setUp(form) {
+    const box = form.querySelector('textarea');
+    const message = form.querySelector('[data-message]');
+    const counter = form.querySelector('[data-counter]');
+    const spokenCounter = form.querySelector('[data-counter-spoken]');
+    const starters = form.querySelector('[data-starters]');
+    const steps = form.querySelectorAll('[data-step]');
+    const sendButton = form.querySelector('[value="send"]');
+    const sendLabel = sendButton?.querySelector('span');
+    const max = Number(form.dataset.max);
+
+    // Each text gets a key of its own, and keeps it for every retry until a
+    // confession is saved. The server saves one text with one key only once.
+    const keys = new Map([[box.defaultValue, form.elements.submit_key.value]]);
+
+    // The buttons are missing while Onin isn't taking new confessions.
+    let isOpen = steps.length > 0;
+    let isSending = false;
+    let spokenTimer;
+
+    const draft = readDraft();
+
+    if (draft?.key) {
+        keys.set(draft.text, draft.key);
+    }
+
+    if (draft && box.value === '') {
+        box.value = draft.text;
+    }
+
+    // The box can already have text in it: typed before this script loaded, or sent
+    // back by the server.
+    keepDraft();
+
+    box.addEventListener('input', () => {
+        keepDraft();
+        clearError();
+        fit();
+        countDown();
+    });
+
+    starters.hidden = false;
+    starters.addEventListener('click', (event) => {
+        const chosen = event.target.closest('button');
+
+        if (chosen) {
+            box.placeholder = chosen.dataset.hint;
+            starters.querySelectorAll('button').forEach((starter) => {
+                starter.setAttribute('aria-pressed', String(starter === chosen));
+            });
+        }
+    });
+
+    onClick('review', () => {
+        const problem = problemWith(box.value);
+
+        if (problem) {
+            say(problem, true);
+        } else {
+            clearError();
+            show('confirm');
+            form.querySelector('[data-step="confirm"] p').focus();
+        }
+    });
+
+    onClick('edit', () => {
+        if (!isSending) {
+            clearError();
+            show('write');
+            box.focus();
+        }
+    });
+
+    onClick('send', send);
+
+    window.addEventListener('pageshow', (event) => {
+        // Back from another page, the browser can show this one exactly as it was
+        // left, even halfway through sending.
+        if (event.persisted && steps.length > 0) {
+            isOpen = true;
+            setSending(false);
+            clearError();
+            show('write');
+        }
+
+        fit();
+        countDown();
+    });
+    window.addEventListener('resize', fit);
+
+    fit();
+    countDown();
+
+    async function send() {
+        if (isSending) {
+            return;
+        }
+
+        const text = box.value;
+        const problem = problemWith(text);
+
+        if (problem) {
+            show('write');
+            say(problem, true);
+
+            return;
+        }
+
+        if (!keys.has(text)) {
+            keys.set(text, newKey());
+        }
+
+        keepDraft();
+        clearError();
+        setSending(true);
+
+        const answer = await deliver(text, keys.get(text));
+
+        if (answer.saved === true) {
+            // Only now is it safe to let go of the text.
+            forgetDraft();
+            keys.clear();
+            box.value = '';
+            window.location.assign('/sent');
+
+            return;
+        }
+
+        setSending(false);
+
+        if (typeof answer.refused !== 'string') {
+            say(form.dataset.notSent);
+        } else if (answer.isOpen === false) {
+            isOpen = false;
+            show(null);
+            say(answer.refused);
+        } else {
+            show('write');
+            say(answer.refused, true);
+        }
+    }
+
+    /**
+     * Sends the text and returns the server's answer, or {} if none came.
+     */
+    async function deliver(text, key) {
+        let answer = {};
+
+        // An expired page, or a missing cookie, is put right by the server's answer.
+        // Each can happen once, so try again straight away.
+        for (let tries = 0; tries < 3; tries++) {
+            answer = await post(text, key);
+
+            if (typeof answer.token === 'string') {
+                form.elements._token.value = answer.token;
+            }
+
+            if (answer.again !== true) {
+                break;
+            }
+        }
+
+        return answer;
+    }
+
+    async function post(text, key) {
+        const stop = new AbortController();
+        const timer = setTimeout(() => stop.abort(), SECONDS_TO_WAIT * 1000);
+
+        try {
+            const response = await fetch('/write', {
+                method: 'POST',
+                headers: { Accept: 'application/json' },
+                body: new URLSearchParams({
+                    _token: form.elements._token.value,
+                    anonymous_name: form.elements.anonymous_name.value,
+                    subject: form.elements.subject.value,
+                    confession: text,
+                    submit_key: key,
+                    step: 'send',
+                }),
+                signal: stop.signal,
+            });
+
+            return Object(await response.json());
+        } catch {
+            // No connection, no answer in time, or a page that isn't from this site,
+            // such as a public Wi-Fi login. None of them means it was saved.
+            return {};
+        } finally {
+            clearTimeout(timer);
+        }
+    }
+
+    function problemWith(text) {
+        if (text.trim() === '') {
+            return form.dataset.blank;
+        }
+
+        return count(text) > max ? form.dataset.tooLong : '';
+    }
+
+    function say(words, isAboutTheText = false) {
+        message.textContent = words;
+        box.setAttribute('aria-invalid', String(isAboutTheText));
+    }
+
+    function clearError() {
+        // While Onin isn't taking confessions, that message stays.
+        if (isOpen) {
+            say('');
+        }
+    }
+
+    function keepDraft() {
+        saveDraft({ text: box.value, key: keys.get(box.value) });
+    }
+
+    /** Shows one set of buttons, or neither. */
+    function show(name) {
+        steps.forEach((step) => (step.hidden = step.dataset.step !== name));
+    }
+
+    function setSending(sending) {
+        isSending = sending;
+        box.readOnly = sending;
+
+        if (sendButton) {
+            // Not "disabled", which would drop the keyboard's place on the page.
+            sendButton.setAttribute('aria-disabled', String(sending));
+            sendLabel.textContent = sending ? 'Sending…' : 'Yes, send it';
+        }
+    }
+
+    /** Makes the box as tall as its text. */
+    function fit() {
+        const scrolledTo = window.scrollY;
+
+        box.style.height = 'auto';
+        box.style.height = `${box.scrollHeight + box.offsetHeight - box.clientHeight}px`;
+
+        // Shrinking the box for a moment can make the page jump.
+        if (window.scrollY !== scrolledTo) {
+            window.scrollTo(0, scrolledTo);
+        }
+    }
+
+    function countDown() {
+        const left = max - count(box.value);
+        const words = left <= SHOW_COUNTER_FROM ? `${left} ${Math.abs(left) === 1 ? 'character' : 'characters'} left` : '';
+
+        counter.textContent = words;
+        counter.hidden = words === '';
+
+        // Screen readers would otherwise read out every single letter's count.
+        clearTimeout(spokenTimer);
+        spokenTimer = setTimeout(() => (spokenCounter.textContent = words), 1000);
+    }
+
+    function onClick(step, action) {
+        form.querySelector(`[value="${step}"]`)?.addEventListener('click', (event) => {
+            event.preventDefault();
+            action();
+        });
+    }
+}
+
+/** Counts characters the way the server does. "length" counts most emoji as two. */
+function count(text) {
+    let characters = 0;
+
+    for (const _ of text) {
+        characters++;
+    }
+
+    return characters;
+}
+
+/**
+ * A random UUID. crypto.randomUUID is missing on early iOS 15 and on pages
+ * without https.
+ */
+function newKey() {
+    const bytes = crypto.getRandomValues(new Uint8Array(16));
+
+    bytes[6] = (bytes[6] & 0x0f) | 0x40;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+
+    const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+
+    return hex.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5');
+}

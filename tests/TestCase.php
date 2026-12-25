@@ -3,7 +3,6 @@
 namespace Tests;
 
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
-use RuntimeException;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -23,14 +22,7 @@ abstract class TestCase extends BaseTestCase
     {
         $app = parent::createApplication();
 
-        $connection = $app['config']->get('database.default');
-        $schema = $app['config']->get("database.connections.{$connection}.search_path");
-
-        if ($schema !== 'app_test') {
-            throw new RuntimeException(
-                'Tests may only run in the app_test schema. Run "php artisan config:clear", then check DB_SCHEMA in phpunit.xml.'
-            );
-        }
+        AppTestSchema::check($app);
 
         return $app;
     }

@@ -1,7 +1,27 @@
 <?php
 
+use App\Http\Controllers\MineController;
+use App\Http\Controllers\NameController;
+use App\Http\Controllers\SentController;
+use App\Http\Controllers\WelcomeController;
+use App\Http\Controllers\WriteController;
+use App\Http\Middleware\NeverStore;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
+Route::get('/', WelcomeController::class);
+Route::view('/privacy', 'privacy');
+
+// There is no route that changes or deletes a confession, on purpose. There is no
+// limit on sending either.
+Route::middleware(NeverStore::class)->group(function (): void {
+    Route::get('/name', [NameController::class, 'show']);
+    Route::post('/name', [NameController::class, 'store']);
+
+    Route::get('/write', [WriteController::class, 'show']);
+    Route::post('/write', [WriteController::class, 'store']);
+    Route::get('/sent', SentController::class);
+
+    Route::get('/mine', [MineController::class, 'show']);
+    Route::post('/mine', [MineController::class, 'open']);
+    Route::post('/mine/hide', [MineController::class, 'hide']);
 });

@@ -1,0 +1,25 @@
+import { button, expect, send, test, unique, writeAs } from './site.js';
+
+/*
+ * This takes the longest, so it comes first in the alphabet: the tests start in
+ * that order, and all the others run beside it.
+ */
+
+test('check 10: one browser sends 100 in a row', async ({ browserName, page, savedRows }) => {
+    test.skip(browserName !== 'chromium', 'Any limit would be on the server, so one browser is enough.');
+    test.setTimeout(300_000);
+    const mark = unique();
+    const confessions = Array.from({ length: 100 }, (_, i) => `${mark} Confession ${i + 1}`);
+
+    await writeAs(page, 'Secret Admirer');
+
+    for (const confession of confessions) {
+        // A warning or a wait would keep it from reaching the Sent page.
+        await send(page, confession);
+        await page.waitForURL('**/sent');
+        await button(page, 'Write another').tap();
+        await page.waitForURL('**/write');
+    }
+
+    expect((await savedRows(mark)).map((row) => row.confession)).toEqual(confessions);
+});

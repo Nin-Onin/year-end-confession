@@ -19,6 +19,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Limiter Store
+    |--------------------------------------------------------------------------
+    |
+    | The store that counts wrong codes (SPEC.md, section 11). It has a folder
+    | of its own, so old counts can be deleted without touching anything else.
+    |
+    */
+
+    'limiter' => env('CACHE_LIMITER') ?: 'limits',
+
+    /*
+    |--------------------------------------------------------------------------
     | Cache Stores
     |--------------------------------------------------------------------------
     |
@@ -51,6 +63,11 @@ return [
             'driver' => 'file',
             'path' => storage_path('framework/cache/data'),
             'lock_path' => storage_path('framework/cache/locks'),
+        ],
+
+        'limits' => [
+            'driver' => 'file',
+            'path' => storage_path('framework/cache/limits'),
         ],
 
         'storage' => [

@@ -15,10 +15,21 @@ The phases come from SPEC.md, Part 2, section 14. Do one phase, then stop and wa
 
 ## Phase 2: Sending
 
-- [ ] Name, Write, Sent, My confessions and What Onin can see, with plain styling
-- [ ] Codes, with the limit on wrong guesses
-- [ ] The New Year wording, from 1 January 2027 Manila time
-- [ ] Every message in section 4
+- [x] Name, Write, Sent, My confessions and What Onin can see, with plain styling
+- [x] Codes, with the limit on wrong guesses
+- [x] The New Year wording, from 1 January 2027 Manila time
+- [x] Every message in section 4, and the "Switched off by Onin" state
+- [x] Tests for checks 1 to 13 in section 15, in Chromium and WebKit
+- [x] Every screen looked at in 360 px, with nothing cut off or overlapping
+
+Run the browser tests with `npm run test:browser`, never at the same time as `php artisan test`, because both use `app_test`. Pictures of every screen land in `test-results/screens`. A new computer first needs `npx playwright install chromium webkit`.
+
+Onin approved these, and they aren't in SPEC.md:
+
+- A code opened with "Have a code?" is for reading only. Writing under the same name in that browser gets a new code.
+- A name over 40 characters: "That's over 40 characters. Shorten it a little and try again."
+- "Copy" says "Copied" for two seconds, and "Yes, send it" says "Sending…" while it sends.
+- The other five hints: "I've been thinking about…" (Thought), "If you ask me, I think…" (Opinion), "I've always admired how you…" (Admiration), "It bothered me when you…" (Displeasure) and "I think you could be better at…" (Criticism).
 
 ## Phase 3: Admin
 
@@ -27,6 +38,7 @@ The phases come from SPEC.md, Part 2, section 14. Do one phase, then stop and wa
 - [ ] Table of confessions
 - [ ] "Accept new confessions" switch
 - [ ] CSV download
+- [ ] The admin half of check 8
 
 ## Phase 4: Design
 
@@ -34,7 +46,7 @@ The phases come from SPEC.md, Part 2, section 14. Do one phase, then stop and wa
 - [ ] Light and dark mode
 - [ ] Tear effect
 - [ ] Link preview image
-- [ ] Style the error pages (page not found, page expired, server error) to match the design
+- [ ] Style the error pages (page not found, server error) to match the design
 
 ## Phase 5: How-to animation
 
@@ -45,3 +57,4 @@ The phases come from SPEC.md, Part 2, section 14. Do one phase, then stop and wa
 - [ ] Checks 1 to 21 in section 15, on a built version (if `public/hot` is left over from `composer run dev`, delete it first, or pages will look for the dev server)
 - [ ] Review against the spec in each of the four roles from section 1, and fix what it finds
 - [ ] README
+- [ ] Onin checks the hotline numbers on ncmh.gov.ph, which refuses automated readers
