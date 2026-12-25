@@ -18,20 +18,22 @@ class NameController extends Controller
 
     public function show(Request $request, Confessions $confessions): Response
     {
-        return $this->page(MyNames::from($request)->current()?->name, isOpen: $confessions->isOpen());
+        return $this->page(MyNames::from($request)->current()?->name, $confessions->isOpen());
     }
 
-    public function store(Request $request): Response|RedirectResponse
+    public function store(Request $request, Confessions $confessions): Response|RedirectResponse
     {
         $name = Text::name($request->post('anonymous_name'));
         $max = config('confession.name_max');
 
-        if ($name === '') {
-            return $this->page($name, self::BLANK);
-        }
+        $error = match (true) {
+            $name === '' => self::BLANK,
+            Text::length($name) > $max => "That's over {$max} characters. Shorten it a little and try again.",
+            default => null,
+        };
 
-        if (Text::length($name) > $max) {
-            return $this->page($name, "That's over {$max} characters. Shorten it a little and try again.");
+        if ($error !== null) {
+            return $this->page($name, $confessions->isOpen(), $error);
         }
 
         $names = MyNames::from($request);
@@ -40,8 +42,8 @@ class NameController extends Controller
         return redirect('/write')->withCookie($names->cookie());
     }
 
-    private function page(?string $name, ?string $error = null, bool $isOpen = true): Response
+    private function page(?string $name, bool $isOpen, ?string $error = null): Response
     {
-        return response()->view('name', compact('name', 'error', 'isOpen'), $error === null ? 200 : 422);
+        return response()->view('name', compact('name', 'isOpen', 'error'), $error === null ? 200 : 422);
     }
 }

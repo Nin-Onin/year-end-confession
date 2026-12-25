@@ -66,7 +66,7 @@ $app->booted(function () use ($app, $storage): void {
 
     // Only to make the tests faster: keep one connection open between requests, and
     // send each query in one trip instead of two.
-    config(['database.connections.pgsql.options' => [
+    config(['database.connections.pgsql.options' => config('database.connections.pgsql.options') + [
         PDO::ATTR_PERSISTENT => true,
         Pgsql::ATTR_DISABLE_PREPARES => true,
     ]]);

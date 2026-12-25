@@ -149,6 +149,15 @@ test('switched off', async ({ page }) => {
         await expect(page.getByText(CLOSED)).toBeVisible();
         await check(page, `switched-off-${name}`);
     }
+
+    // Someone who had just sent one.
+    await page.setExtraHTTPHeaders({});
+    await page.goto('/write');
+    await sendAndGetCode(page, unique());
+    await page.setExtraHTTPHeaders({ 'X-Test-Switched-Off': '1' });
+    await page.goto('/sent');
+    await expect(page.getByText(CLOSED)).toBeVisible();
+    await check(page, 'switched-off-sent');
 });
 
 test("Onin's login", async ({ page }) => {
@@ -228,6 +237,66 @@ test('the error pages', async ({ page }) => {
     await page.setExtraHTTPHeaders({});
     await button(page, 'Go to the first page').tap();
     await expect(button(page, 'Message as Anonymous')).toBeVisible();
+});
+
+test('every public screen starts with the site name and the way to My confessions', async ({ page }) => {
+    await writeAs(page, 'Secret Admirer');
+    await sendAndGetCode(page, unique());
+    const top = page.getByRole('banner');
+    const link = (name) => top.getByRole('link', { name, exact: true });
+
+    for (const path of ['/', '/name', '/write', '/sent', '/mine', '/privacy', '/no-such-page']) {
+        await page.goto(path);
+
+        await page.setViewportSize({ width: 1024, height: 640 });
+        await expect(link('Year End Confession to ONIN'), path).toHaveAttribute('href', '/');
+        await expect(link('My confessions'), path).toHaveAttribute('href', '/mine');
+
+        await page.setViewportSize({ width: 360, height: 640 });
+        await expect(link('Confession to ONIN'), path).toHaveAttribute('href', '/');
+        await expect(link('My confessions'), path).toHaveCount(0);
+    }
+
+    // On a phone it sits under the main button on Welcome.
+    await page.goto('/');
+    const [start, mine] = await Promise.all(
+        [button(page, 'Message as Anonymous'), page.getByRole('main').getByRole('link', { name: 'My confessions' })]
+            .map((part) => part.boundingBox()),
+    );
+    expect(mine.y).toBeGreaterThan(start.y + start.height);
+    expect(mine.y).toBeLessThan(start.y + start.height + 50);
+});
+
+test('the keyboard gets to every control, and a blue line shows where it is', async ({ page, browserName }) => {
+    // Safari skips links, unless someone turns that off in its settings. A test can't.
+    const reachable = (browserName === 'webkit' ? '' : 'a, ') + 'button, summary, input, textarea';
+    // The blue of links. check() measures how well those stand out.
+    const LINE = { light: 'solid 3px rgb(27, 75, 155)', dark: 'solid 3px rgb(147, 184, 255)' };
+    await writeAs(page, 'Secret Admirer');
+    await sendAndGetCode(page, unique());
+
+    for (const colorScheme of ['light', 'dark']) {
+        await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+
+        for (const path of ['/', '/name', '/write', '/sent', '/mine', '/privacy', '/admin/login']) {
+            await page.goto(path);
+            const controls = page.locator(reachable).filter({ visible: true });
+            const lines = [];
+
+            for (let i = await controls.count(); i > 0; i--) {
+                await page.keyboard.press('Tab');
+                lines.push(await page.evaluate(() => {
+                    const { outlineStyle, outlineWidth, outlineColor } = getComputedStyle(document.activeElement);
+                    const name = (document.activeElement.textContent.trim() || document.activeElement.name).slice(0, 30);
+
+                    return [name, `${outlineStyle} ${outlineWidth} ${outlineColor}`];
+                }));
+            }
+
+            const names = await controls.evaluateAll((all) => all.map((one) => (one.textContent.trim() || one.name).slice(0, 30)));
+            expect(lines, `${path} in ${colorScheme}`).toEqual(names.map((name) => [name, LINE[colorScheme]]));
+        }
+    }
 });
 
 test('check 17: from 900 px the button is left of the animation, and below that it comes first', async ({ page }) => {

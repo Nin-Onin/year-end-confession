@@ -126,17 +126,25 @@ class WelcomePageTest extends TestCase
                 ->assertDontSeeText('Message as Anonymous');
         }
 
-        $this->get('/name')
-            ->assertSeeText("Onin isn't taking new confessions right now.")
-            ->assertDontSeeText('Continue');
+        // Also when the page comes back with an error.
+        foreach ([$this->get('/name'), $this->post('/name')->assertSeeText('Type a name first.')] as $page) {
+            $page->assertSeeText("Onin isn't taking new confessions right now.")->assertDontSeeText('Continue');
+        }
 
         // Only the button changes. The how-to animation stays.
         $this->get('/')->assertSeeTextInOrder(['1 Pick a name', '2 Write it', '3 Read it later']);
 
-        (new Visitor($this))->writeAs('Secret Admirer')->get('/write')
+        $visitor = (new Visitor($this))->writeAs('Secret Admirer');
+        $visitor->get('/write')
             ->assertSeeText("Onin isn't taking new confessions right now.")
             ->assertDontSeeText('Send to ONIN')
             // The box stays, so someone who reloads halfway can still copy their text.
             ->assertSee('<textarea', false);
+
+        // Someone who had just sent one. A filled-in "subject" gets here without a database.
+        $visitor->send('Hello', ['subject' => 'x']);
+        $visitor->get('/sent')
+            ->assertSeeTextInOrder(['Your code:', "Onin isn't taking new confessions right now.", 'My confessions'])
+            ->assertDontSeeText('Write another');
     }
 }

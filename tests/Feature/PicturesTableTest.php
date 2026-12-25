@@ -7,6 +7,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCase;
 
 /**
@@ -73,16 +74,20 @@ class PicturesTableTest extends TestCase
     }
 
     /**
-     * Onin would do this when something has to go at once, so the steps in the spec
-     * must work the first time.
+     * Onin would do this when something has to go at once, so these steps must work the
+     * first time.
      */
-    public function test_the_steps_in_the_spec_remove_a_confession_with_its_pictures(): void
+    #[TestWith(['SPEC.md'])]
+    #[TestWith(['README.md'])]
+    public function test_the_written_steps_remove_a_confession_with_its_pictures(string $file): void
     {
-        $spec = str_replace("\r\n", "\n", file_get_contents(base_path('SPEC.md')));
-        $steps = str($spec)->after('If Onin must remove one')->after("```sql\n")->before('```');
-        $this->assertStringContainsString('delete from app.confessions where id = 123;', $steps);
+        $text = str_replace("\r\n", "\n", file_get_contents(base_path($file)));
+        $this->assertSame(
+            1,
+            preg_match('/```sql\n([^`]*delete from app\.confessions where id = 123;[^`]*)```/', $text, $steps),
+        );
 
-        DB::unprepared($steps->replace('app.', 'app_test.')->replace('123', $this->confession));
+        DB::unprepared(str_replace(['app.', '123'], ['app_test.', (string) $this->confession], $steps[1]));
 
         $this->assertSame([0, 0], [DB::table('confessions')->count(), DB::table('pictures')->count()]);
         // Everything is protected again afterwards.

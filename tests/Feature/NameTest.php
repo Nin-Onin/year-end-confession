@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Confessions\Confessions;
 use App\Confessions\MyNames;
+use Illuminate\Support\Carbon;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpFoundation\Cookie;
@@ -24,6 +25,31 @@ class NameTest extends TestCase
 
         $this->instance(Confessions::class, new FakeConfessions);
         $this->visitor = new Visitor($this);
+    }
+
+    public function test_the_name_and_write_pages_show_the_text_from_the_spec_in_order(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-28 21:14', 'Asia/Manila'));
+
+        $this->visitor->get('/name')->assertSeeTextInOrder([
+            'Your anonymous name',
+            'Make one up. Anything works.',
+            'Continue',
+            'What Onin can see',
+        ]);
+
+        $this->visitor->writeAs('Secret Admirer')->get('/write')->assertSeeTextInOrder([
+            'Writing as Secret Admirer',
+            'Change name',
+            'What do you want to say to ONIN before 2026 ends?',
+            "Make it an honest confession. Onin can't reply here.",
+            'Thought', 'Question', 'Opinion', 'Admiration', 'Displeasure', 'Criticism',
+            'Add pictures',
+            'Send to ONIN',
+            "Send this? You can't edit or delete it after.",
+            'Keep writing',
+            'Yes, send it',
+        ]);
     }
 
     #[DataProvider('emptyNames')]

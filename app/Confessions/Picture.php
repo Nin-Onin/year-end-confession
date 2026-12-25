@@ -33,11 +33,10 @@ final readonly class Picture
     public static function from(UploadedFile $file): ?self
     {
         $sent = $file->isValid() ? $file->getContent() : '';
-        [$width, $height, $type] = @getimagesizefromstring($sent) ?: [0, 0, null];
 
         // Check this before opening it. A tiny file can unpack into a picture so big
         // that the server runs out of memory.
-        if ($type !== IMAGETYPE_JPEG || $width * $height > self::MAX_PIXELS) {
+        if ((@getimagesizefromstring($sent)[2] ?? null) !== IMAGETYPE_JPEG || self::mostPixels($sent) > self::MAX_PIXELS) {
             return null;
         }
 
@@ -50,6 +49,29 @@ final readonly class Picture
         ob_start();
         imagejpeg($picture, quality: self::QUALITY);
 
-        return new self(ob_get_clean(), $width, $height, hash('sha256', $sent));
+        return new self(ob_get_clean(), imagesx($picture), imagesy($picture), hash('sha256', $sent));
+    }
+
+    /**
+     * The most pixels that this JPEG could unpack into. One that was made to do harm can
+     * give several sizes, and the one that getimagesize() finds isn't always the one that
+     * counts when it's opened. So this looks at every size in the file.
+     */
+    private static function mostPixels(string $jpeg): int
+    {
+        // A marker, the length of this part, bits per color, height, width and the number of
+        // colors. The lookahead finds the ones that overlap too.
+        preg_match_all('/\xFF[\xC0-\xC3\xC5-\xC7\xC9-\xCB\xCD-\xCF](?=(..).(....)(.))/s', $jpeg, $found, PREG_SET_ORDER);
+        $most = 0;
+
+        foreach ($found as [, $length, $size, $colors]) {
+            // In a real one the length fits the colors. The same bytes can turn up by
+            // accident, for example in a phone's color profile.
+            if (unpack('n', $length)[1] === 8 + 3 * ord($colors)) {
+                $most = max($most, array_product(unpack('n2', $size)));
+            }
+        }
+
+        return $most;
     }
 }

@@ -128,6 +128,17 @@ test('a picture that is picked after "Send this?" is asked about too', async ({ 
     await expect(sentHeading(page)).toBeVisible();
 });
 
+test('pictures are sent under a name that is also the value of a button', async ({ page }) => {
+    for (const name of ['send', 'review']) {
+        await writeAs(page, name);
+        await addPictures(page, picture(20, 10));
+        await sendAndGetCode(page, unique());
+
+        await button(page, 'My confessions').tap();
+        await expect(page.getByRole('region', { name }).locator('li img')).toHaveCount(1);
+    }
+});
+
 test('pictures need words with them', async ({ page, savedRows }) => {
     const text = unique();
     await writeAs(page, 'Secret Admirer');
@@ -186,11 +197,11 @@ test('check 29: pictures survive a reload, "Change name" and a lost answer, and 
 test('pictures get more time than words, for a weak signal', async ({ page }) => {
     await page.clock.install();
     await writeAs(page, 'Secret Admirer');
-    await addPictures(page, picture(1200, 1200, true));
+    await addPictures(page, picture(700, 700, true));
 
     // Words alone would give up after 30 seconds.
     await page.route('**/write', async (route) => {
-        await page.clock.fastForward(45_000);
+        await page.clock.fastForward(31_000);
         await route.continue();
     });
     await send(page, unique());

@@ -270,7 +270,7 @@ test('it plays only while at least half of it is on the screen', async ({ page }
 });
 
 test('with large text on a small screen, it plays while it fills half of that screen', async ({ page }) => {
-    await page.setViewportSize({ width: 320, height: 568 });
+    await page.setViewportSize({ width: 320, height: 440 });
     await page.goto('/');
     await page.evaluate(() => (document.documentElement.style.fontSize = '200%'));
 
@@ -283,7 +283,7 @@ test('with large text on a small screen, it plays while it fills half of that sc
         }, part);
 
     const { height } = await howTo(page).getByRole('list').boundingBox();
-    expect(height).toBeGreaterThan(2 * 568);
+    expect(height).toBeGreaterThan(2 * 440);
 
     await show(0.2);
     await expect(howTo(page)).not.toHaveClass(/is-playing/);

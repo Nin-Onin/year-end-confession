@@ -68,14 +68,14 @@ class ConfessionRoutesTest extends TestCase
             'POST /mine/hide',
             'POST /name',
             'POST /write',
-        ], $this->siteRoutes()
+        ], $this->routes()
             ->map(fn (Route $route): string => $route->methods()[0].' /'.ltrim($route->uri(), '/'))
             ->sort()->values()->all());
     }
 
     public function test_no_route_limits_how_often_it_is_used(): void
     {
-        foreach ($this->siteRoutes() as $route) {
+        foreach ($this->routes() as $route) {
             $this->assertStringNotContainsStringIgnoringCase(
                 'throttle',
                 implode(' ', Router::gatherRouteMiddleware($route)),
@@ -85,13 +85,10 @@ class ConfessionRoutesTest extends TestCase
     }
 
     /**
-     * Without the framework's own health check and file routes.
-     *
      * @return Collection<int, Route>
      */
-    private function siteRoutes(): Collection
+    private function routes(): Collection
     {
-        return collect(Router::getRoutes()->getRoutes())
-            ->reject(fn (Route $route): bool => $route->uri() === 'up' || str_starts_with($route->uri(), 'storage/'));
+        return collect(Router::getRoutes()->getRoutes());
     }
 }

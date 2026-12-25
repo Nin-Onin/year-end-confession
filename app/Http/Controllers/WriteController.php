@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Confessions\Confessions;
 use App\Confessions\Manila;
+use App\Confessions\MyName;
 use App\Confessions\MyNames;
 use App\Confessions\Picture;
 use App\Confessions\Text;
@@ -62,7 +63,7 @@ class WriteController extends Controller
         // People can't see this field, so only a bot fills it in. Answer as if it
         // worked, and save nothing (SPEC.md, section 11).
         if ($request->filled('subject')) {
-            return $this->sent($request, now());
+            return $this->sent($request, MyNames::from($request)->current(), now());
         }
 
         $confession = Text::confession($request->post('confession'));
@@ -120,7 +121,7 @@ class WriteController extends Controller
         // A retry gives back the row from the first try. If the sender changed names
         // in between, that row is under the old one.
         $sentAs = $names->withCodeHash($saved->code_hash) ?? $mine;
-        $response = $this->sent($request, $saved->confessed_at);
+        $response = $this->sent($request, $sentAs, $saved->confessed_at);
 
         if ($sentAs !== $names->current()) {
             $names->putFirst($sentAs);
@@ -165,9 +166,15 @@ class WriteController extends Controller
         return in_array(null, $pictures, true) ? self::BAD_PICTURE : $pictures;
     }
 
-    private function sent(Request $request, DateTimeInterface|string $at): JsonResponse|RedirectResponse
+    /**
+     * Remembers what the Sent page has to show, and sends the visitor there.
+     */
+    private function sent(Request $request, ?MyName $as, DateTimeInterface|string $at): JsonResponse|RedirectResponse
     {
-        $request->session()->put('sent_at', Manila::time($at)->toIso8601String());
+        $request->session()->put('sent', [
+            'code_hash' => $as?->code->hash(),
+            'at' => Manila::time($at)->toIso8601String(),
+        ]);
 
         return $request->expectsJson() ? response()->json(['saved' => true]) : redirect('/sent');
     }

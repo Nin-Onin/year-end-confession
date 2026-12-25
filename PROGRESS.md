@@ -89,8 +89,61 @@ The times are at the top of `resources/js/how-to.js`. What moves is at the end o
 
 ## Phase 6: Final checks
 
-- [ ] Checks 1 to 21 and 27 to 30 in section 15, on a built version (if `public/hot` is left over from `composer run dev`, delete it first, or pages will look for the dev server)
-- [ ] Review against the spec in each of the four roles from section 1, and fix what it finds
-- [ ] Text at twice its size on a small phone: long words still break, such as "Contin-ue" on a button and "Confessio-n" in the header
-- [ ] README
-- [ ] Onin checks the hotline numbers on ncmh.gov.ph, which refuses automated readers
+- [x] Checks 1 to 21 and 27 to 30 in section 15, on a built version. The results are below.
+- [x] Review against the spec in each of the four roles from section 1. What it found is fixed.
+- [x] Text at twice its size: no word breaks and nothing sticks out, from 320 px wide. The layout check now looks at this on every screen.
+- [x] README. A test runs its steps for removing a confession.
+- [ ] Onin checks the hotline numbers on ncmh.gov.ph, which refuses automated readers. [Find a Helpline](https://findahelpline.com) and a newspaper article of December 2025 list the same three numbers.
+- [ ] Onin decides about one sentence on Welcome. It says "Onin sees only the name you make up, your message and the time you sent it", but he sees pictures too.
+
+### Results of the checks, 25 December 2026
+
+All 195 PHP tests pass, and all 165 browser tests in Chromium and WebKit. Check 10 runs only in Chromium: any limit would be on the server, so one browser is enough.
+
+"B" is a browser test (`tests/Browser`) and "P" a PHP test (`tests/Feature`).
+
+| Check | Result | Evidence |
+|---|---|---|
+| 1. Four taps to send | Passed | B `sending`: on a 360 × 640 screen, with no account |
+| 2. Same name, two browsers | Passed | B `my-confessions`, P `MyConfessionsTest` |
+| 3. Codes, right and wrong | Passed | B `my-confessions`, P `WrongCodesTest`: after 10 wrong codes even a right one waits 10 minutes |
+| 4. Nothing of other senders | Passed | B `my-confessions` searches every address, header and page that the second browser gets |
+| 5. No edit or delete | Passed | P `ConfessionRoutesTest`, `ConfessionsTableTest`, `PicturesTableTest`. B `layout` looks for such a button on every screen. The triggers are on in the real tables too. |
+| 6. No network, then again | Passed | B `nothing-is-lost`: the text stays, and one row is saved |
+| 7. Back, and send again | Passed | B `sending`, `back-button`: both are saved |
+| 8. Shown exactly as typed | Passed | B `sending`, `admin`, P `SendingTest`, `AdminPageTest` |
+| 9. 5,000 characters | Passed | B `sending`, P `SendingTest`, `ConfessionsTableTest`: 5,001 are refused and stay in the box |
+| 10. 100 in a row | Passed | B `a-hundred-in-a-row`, only in Chromium: 100 rows, no warning, no wait |
+| 11. 2 January 2027 | Passed | B `sending`, P `WelcomePageTest` |
+| 12. Switched off | Passed | B `nothing-is-lost`, `admin`, P `SendingTest` |
+| 13. Hide from this device | Passed | B `my-confessions`, `back-button`, P `MyConfessionsTest` |
+| 14. Login needed, no register | Passed | B `admin`, `back-button`, P `LoginTest`, `ConfessionRoutesTest` |
+| 15. 1,000 confessions | Passed | P `AdminPageTest`: 25 on a page, newest first, Manila time, three columns |
+| 16. CSV in Excel | Passed | Opened in Excel 16: a heading and 11 confessions, and no formula ran. P `AdminPageTest` |
+| 17. Nothing sideways | Passed | B `screens`, `how-to`: every screen at 11 widths from 320 to 1440 px |
+| 18. Light and dark | Passed | B `theme`, P `ThemeTest`, and `screens` in both |
+| 19. The animation | Passed | B `how-to` |
+| 20. Size and speed | Passed | Lighthouse for phones: Welcome 100, Write 99 to 100, and accessibility 100 on both. The first load is 125 and 126 KB, and 250 is allowed. |
+| 21. No traces | Passed | P `NoTracesTest`. All tables and files were also searched after the browser tests: 561 confessions, 76 pictures and the logs of every test server, with no IP address, browser name or copied confession in them. In the real database, only the structure and counts were read, never a confession. Those are fine too. |
+| 27. Four photos | Passed | B `pictures`, `admin`, P `PicturesTest`, with a test photo that lies on its side. Not with a real phone; that is check 26. |
+| 28. Hidden details of a photo | Passed | B `pictures`, P `PicturesTest`: place, time and phone are gone |
+| 29. Pictures survive a failure | Passed | B `pictures`, P `PicturesTest`: saved once, each picture once |
+| 30. No room for pictures | Passed | B `pictures`, P `PicturesTest`: words can still be sent |
+
+Checks 22 to 26 wait for the live site: the link in Messenger, 100 people in one minute, the scheduled read of the database, https with secure cookies, and a real iPhone and Android phone.
+
+### What the review found
+
+Fixed. All but the last two have a test, and those two were tried by hand:
+
+- After a name change, the Sent page showed the new name with a code that opens nothing.
+- Under the name "send", pictures were left out without a word, and went along with the next confession.
+- A file made to do harm could open as a much bigger picture than allowed.
+- With `SESSION_LIFETIME` or `DB_SSLMODE` left empty in `.env`, nobody would have seen their code, and confessions could have traveled without encryption.
+- With confessions turned off, Sent still offered "Write another", and Name showed "Continue" again after an error.
+- Wide pictures were squeezed on Write.
+- Laravel's own page at `/up` loaded things from other sites. It's gone.
+- When the database didn't answer at all, visitors could wait 30 seconds and get no page. Now "Something went wrong" shows within 15.
+- `composer run setup` made a new `APP_KEY`. On a copied project that would have broken every code. Now it leaves `.env` alone.
+
+Left as it is: someone who sends many guesses at exactly the same moment gets a few more than 10. A code is 10 characters long, out of 31 different ones, so a few more guesses don't help.

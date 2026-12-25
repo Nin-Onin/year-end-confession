@@ -53,7 +53,7 @@ class MineController extends Controller
 
     public function hide(Request $request): RedirectResponse
     {
-        $request->session()->forget('sent_at');
+        $request->session()->forget('sent');
 
         return redirect('/mine')->withCookie(MyNames::forget());
     }

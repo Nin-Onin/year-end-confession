@@ -34,12 +34,12 @@
     <body>
         {{-- Onin's page has a top of its own. --}}
         @unless ($isAdmin)
-            <header class="frame flex items-center justify-between gap-4 py-2 tablet:py-4">
+            <header class="frame flex flex-wrap items-center gap-x-4 gap-y-2 py-2 tablet:py-4">
                 <a href="/" class="tap font-extrabold text-ink no-underline">
                     <span class="tablet:hidden">Confession to ONIN</span>
                     <span class="phone:hidden">Year End Confession to ONIN</span>
                 </a>
-                <div class="flex items-center gap-8">
+                <div class="ml-auto flex items-center gap-8">
                     {{-- On phones this link sits under the main button on Welcome. --}}
                     <a href="/mine" class="tap phone:hidden">My confessions</a>
                     <x-theme-switch />

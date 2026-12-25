@@ -97,6 +97,15 @@ class SecurityHeadersTest extends TestCase
     }
 
     /**
+     * People reach the site only by link, because of "noindex" above. But Messenger has
+     * to be let in, or a chat can't show the link preview.
+     */
+    public function test_robots_txt_keeps_nobody_out(): void
+    {
+        $this->assertSame(['User-agent: *', 'Disallow:'], file(public_path('robots.txt'), FILE_IGNORE_NEW_LINES));
+    }
+
+    /**
      * @return array<string, string>
      */
     private function policy(TestResponse $response): array

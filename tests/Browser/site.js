@@ -18,6 +18,18 @@ export const test = base.extend({
     // Every worker has a server of its own.
     baseURL: ({}, use, testInfo) => use(`http://127.0.0.1:${portFor(testInfo.parallelIndex)}`),
 
+    // Whatever a test does, its page never asks another site for anything (SPEC.md, section 5).
+    page: async ({ page, baseURL }, use) => {
+        const elsewhere = [];
+        page.on('request', (request) => {
+            if (/^(http|ws)/.test(request.url()) && !request.url().startsWith(baseURL)) {
+                elsewhere.push(request.url());
+            }
+        });
+        await use(page);
+        expect(elsewhere).toEqual([]);
+    },
+
     // Every test is on a network of its own, so its wrong codes don't count in another.
     extraHTTPHeaders: ({}, use) => use({ 'X-Test-Network': someNetwork() }),
 

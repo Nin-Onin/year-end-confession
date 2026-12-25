@@ -19,6 +19,16 @@
 
     html {
         @apply bg-wall;
+        /* The space at both sides of the page. Someone who sets very large text needs that
+           room for words, so spaces like this one never take more than a small part of the
+           screen. At the usual size, that makes no difference. */
+        --edge: min(1rem, 5vw);
+    }
+
+    @screen tablet {
+        html {
+            --edge: min(2rem, 5vw);
+        }
     }
 
     /* 17 px text, inputs included. iPhones zoom in on an input with less than 16. */
@@ -26,13 +36,13 @@
         @apply text-ink;
         font-size: 1.0625rem;
         line-height: 1.55;
-        /* Breaks a long word or link, so it can't push the page sideways. */
+        /* Breaks a long word or link, so it can't push the page sideways. Not "anywhere",
+           which also lets a box beside another one shrink to the width of one letter. */
         overflow-wrap: break-word;
-        overflow-wrap: anywhere;
     }
 
     h1 {
-        font-size: clamp(2rem, 6vw, 3.75rem);
+        font-size: clamp(min(2rem, 16vw), 6vw, 3.75rem);
         font-stretch: 78%;
         font-weight: 800;
         line-height: 1.05;
@@ -71,7 +81,7 @@
         max-width: 74rem;
         margin-inline: auto;
         /* Next to a notch when the phone is on its side. */
-        padding-inline: max(1rem, env(safe-area-inset-left)) max(1rem, env(safe-area-inset-right));
+        padding-inline: max(var(--edge), env(safe-area-inset-left)) max(var(--edge), env(safe-area-inset-right));
     }
 
     .centered {
@@ -85,7 +95,8 @@
     }
 
     .button {
-        @apply inline-flex min-h-11 items-center justify-center border-2 border-line px-4 py-1.5 text-center font-semibold text-ink no-underline;
+        @apply inline-flex min-h-11 items-center justify-center border-2 border-line py-1.5 text-center font-semibold text-ink no-underline;
+        padding-inline: min(1rem, 5vw);
     }
 
     .button[aria-pressed='true'] {
@@ -98,7 +109,8 @@
 
     /* One on each screen, for the main action. */
     .button-main {
-        @apply min-h-[3.25rem] border-red bg-red px-7 font-bold text-on-red;
+        @apply min-h-[3.25rem] border-red bg-red font-bold text-on-red;
+        padding-inline: min(1.75rem, 8.75vw);
     }
 
     @media (hover: hover) {
@@ -125,8 +137,9 @@
         margin-block: 0.75rem;
     }
 
+    /* Always on one line, so nobody misses the second half. */
     .code {
-        font-size: 1.375rem;
+        font-size: min(1.375rem, 10vw);
         font-weight: 800;
         letter-spacing: 0.02em;
         white-space: nowrap;
@@ -154,10 +167,6 @@
     }
 
     @screen tablet {
-        .frame {
-            padding-inline: max(2rem, env(safe-area-inset-left)) max(2rem, env(safe-area-inset-right));
-        }
-
         .themes button + button::before {
             position: absolute;
             left: -0.75rem;
@@ -171,7 +180,7 @@
 /* The calendar. */
 @layer components {
     .sheet {
-        --side: 1rem;
+        --side: min(1rem, 5vw);
     }
 
     /* The binding, and the bit of paper that stays in it when a page is torn off. */
@@ -199,7 +208,6 @@
     .month {
         flex-grow: 1;
         width: min-content;
-        overflow-wrap: break-word;
         font-size: clamp(1.25rem, 3vw, 1.75rem);
         font-stretch: 78%;
         font-weight: 800;
@@ -217,15 +225,28 @@
         line-height: 0.74;
     }
 
-    /* A page that was torn off, on My confessions. */
+    /* A page that was torn off, on My confessions. With very large text, the words go
+       under the date. */
     .torn {
-        display: grid;
-        grid-template-columns: 3.25rem 1fr;
+        display: flex;
+        flex-wrap: wrap;
         gap: 1rem;
-        padding: 1rem;
+        min-width: 0;
+        padding: 1rem min(1rem, 5vw);
         border: 1px solid var(--line);
         border-top: 2px dashed var(--line);
         background: var(--sheet);
+    }
+
+    .torn > :first-child {
+        flex: none;
+        width: min-content;
+        min-width: 3.25rem;
+    }
+
+    .torn > :last-child {
+        flex: 1 1 9rem;
+        min-width: 0;
     }
 
     .torn-day {
@@ -273,7 +294,7 @@
 
     @screen tablet {
         .sheet {
-            --side: 3rem;
+            --side: min(3rem, 7vw);
         }
 
         .page {
@@ -340,17 +361,10 @@
 
     @screen phone {
         .foot {
-            margin-inline: -1rem;
-            padding: 0.75rem 1rem max(0.75rem, env(safe-area-inset-bottom));
+            margin-inline: calc(-1 * var(--edge));
+            padding: 0.75rem var(--edge) max(0.75rem, env(safe-area-inset-bottom));
             background: var(--wall);
         }
-    }
-
-    .admin-top {
-        display: grid;
-        grid-template: 'heading theme' 'note note' 'switch switch' 'csv logout' / 1fr auto;
-        align-items: center;
-        gap: 0.5rem;
     }
 
     .confessions {
@@ -361,10 +375,15 @@
 
     .confessions th,
     .confessions td {
-        padding: 0.875rem 1rem;
+        padding: 0.875rem min(1rem, 2.5vw);
         border-bottom: 1px solid var(--line);
         text-align: left;
         vertical-align: top;
+    }
+
+    /* Very large headings wouldn't fit beside each other. */
+    .confessions th {
+        font-size: min(1em, 3vw);
     }
 
     /* Room for the space before "…". Without it, Safari cuts off the last dot. */
@@ -372,13 +391,14 @@
         padding-right: 0.25rem;
     }
 
-    /* Room for "Anonymous Name" and "Date Confessed" on one line. */
+    /* Room for "Anonymous Name" and "Date Confessed" on one line, and with very large text
+       still enough for the confessions between them. */
     .confessions th:first-child {
-        width: 11.5rem;
+        width: min(11.5rem, 28vw);
     }
 
     .confessions th:last-child {
-        width: 11rem;
+        width: min(11rem, 27vw);
     }
 
     @screen phone {
@@ -396,7 +416,7 @@
 
         .confessions tbody tr {
             margin-bottom: 1rem;
-            padding: 0.75rem 1rem;
+            padding: 0.75rem min(1rem, 5vw);
             border: 1px solid var(--line);
             background: var(--sheet);
         }
@@ -408,21 +428,18 @@
     }
 
     @screen tablet {
+        /* Three in a row, and two when very large text needs the room. */
         .starters {
             display: grid;
-            grid-template-columns: repeat(3, max-content);
-        }
-
-        .admin-top {
-            grid-template: 'heading theme logout' 'note note note' 'switch csv csv' / 1fr auto auto;
-            column-gap: 1.5rem;
+            grid-template-columns: repeat(auto-fill, minmax(6.5rem, max-content));
+            max-width: 26rem;
         }
     }
 
     @screen desktop {
         .welcome {
             grid-template-columns: 1.1fr 1fr;
-            gap: 4rem;
+            gap: min(4rem, 7.2vw);
         }
 
         .confessions th:first-child {
@@ -509,7 +526,7 @@
     /* Where a finger taps: on the corner, so the word on the button stays readable. */
     .tap-mark {
         position: absolute;
-        right: -0.75rem;
+        right: max(-0.75rem, calc(-1 * var(--side)));
         bottom: -1.25rem;
         width: 2.5rem;
         height: 2.5rem;
@@ -525,7 +542,7 @@
         }
 
         .picture {
-            font-size: 1.375rem;
+            font-size: min(1.375rem, 4vw);
         }
 
         .picture .button {
@@ -534,7 +551,7 @@
 
         /* This sheet is narrower than the others. */
         .picture .sheet {
-            --side: 2.5rem;
+            --side: min(2.5rem, 5.8vw);
         }
 
         .picture .day {
@@ -558,10 +575,9 @@
         /* The page that tears off gets a little room on both sides, up to the edge of a
            phone. */
         .how-to ol {
-            --room: 1rem;
             overflow: hidden;
-            margin-inline: calc(-1 * var(--room));
-            padding-inline: var(--room);
+            margin-inline: calc(-1 * var(--edge));
+            padding-inline: var(--edge);
         }
 
         /* Every picture is as tall as the tallest one, so nothing on the page moves. */
@@ -647,12 +663,6 @@
 
         [data-does] .is-current .torn {
             animation: land 500ms ease-out both var(--state);
-        }
-
-        @screen tablet {
-            .how-to ol {
-                --room: 2rem;
-            }
         }
     }
 }

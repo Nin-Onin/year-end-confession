@@ -30,7 +30,8 @@ function setUp(form) {
     const starters = form.querySelector('[data-starters]');
     const foot = form.querySelector('#send');
     const steps = foot.querySelectorAll('[data-step]');
-    const sendButton = form.querySelector('[value="send"]');
+    // "button", because a hidden field has the sender's name as its value. It could be "send".
+    const sendButton = form.querySelector('button[value="send"]');
     const sendLabel = sendButton?.querySelector('span');
     const max = Number(form.dataset.max);
     // Picking a picture goes back a step, so "Send this?" always means everything
@@ -322,7 +323,7 @@ function setUp(form) {
     }
 
     function onClick(step, action) {
-        form.querySelector(`[value="${step}"]`)?.addEventListener('click', (event) => {
+        form.querySelector(`button[value="${step}"]`)?.addEventListener('click', (event) => {
             event.preventDefault();
             action();
         });

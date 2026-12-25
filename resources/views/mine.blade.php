@@ -23,7 +23,7 @@
                                 <span @class(['torn-day', 'text-red' => Manila::isRed($time)])>{{ $time->day }}</span>
                                 <span class="torn-month">{{ $time->format('M Y') }}</span>
                             </time>
-                            <div class="min-w-0">
+                            <div>
                                 <p class="whitespace-pre-wrap" dir="auto">{{ $sent->confession }}</p>
                                 <x-pictures :pictures="$sent->pictures" size="max-h-80" class="mt-3" />
                                 <p class="mt-1 text-soft"><time datetime="{{ $time->toIso8601String() }}">{{ $time->format('g:i A') }}</time></p>
@@ -49,7 +49,7 @@
             <h2><label for="code">Have a code?</label></h2>
             <p id="code-help" class="mt-1">You get a code after you send a confession. Type it here to read what you sent.</p>
 
-            <div class="mt-3 flex gap-3">
+            <div class="mt-3 flex flex-wrap gap-3">
                 <input
                     type="text"
                     id="code"
@@ -59,7 +59,7 @@
                     autocapitalize="characters"
                     spellcheck="false"
                     aria-describedby="code-help code-error"
-                    class="box min-w-0 flex-1 tablet:max-w-xs"
+                    class="box min-w-0 flex-1 basis-32 tablet:max-w-xs"
                     @if ($error) aria-invalid="true" autofocus @endif
                 >
                 <button type="submit" class="button">Open</button>

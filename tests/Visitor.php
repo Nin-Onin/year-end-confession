@@ -13,6 +13,8 @@ use Illuminate\Testing\TestResponse;
  */
 final class Visitor
 {
+    public const BROWSER = 'TestBrowser/1.0 (SomePhone 15)';
+
     /** @var array<string, string> */
     public array $cookies = [];
 
@@ -54,7 +56,7 @@ final class Visitor
         app('cookie')->flushQueuedCookies();
         app('auth')->forgetGuards();
 
-        $server = ['REMOTE_ADDR' => $this->ip];
+        $server = ['REMOTE_ADDR' => $this->ip, 'HTTP_USER_AGENT' => self::BROWSER];
 
         foreach ($headers as $header => $value) {
             $server['HTTP_'.strtoupper(str_replace('-', '_', $header))] = $value;

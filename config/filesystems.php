@@ -33,7 +33,8 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            // The site has no files to give out, so no address for them either.
+            'serve' => false,
             'throw' => false,
             'report' => false,
         ],

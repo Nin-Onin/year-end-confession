@@ -97,7 +97,12 @@ return [
             'prefix_indexes' => true,
             // Not "public", because Supabase can expose that schema through its API.
             'search_path' => env('DB_SCHEMA', 'app'),
-            'sslmode' => env('DB_SSLMODE', 'prefer'),
+            // "prefer" would send confessions without encryption if the server has none.
+            'sslmode' => env('DB_SSLMODE') ?: 'require',
+            // Seconds to wait for an answer, for each of the three addresses that Supabase's
+            // host has. PHP itself gives up after 30, and then "Something went wrong"
+            // couldn't show anymore.
+            'options' => [PDO::ATTR_TIMEOUT => 5],
             // Keeps names, confessions and codes out of database error messages.
             'mask_bindings_in_exception_messages' => true,
         ],

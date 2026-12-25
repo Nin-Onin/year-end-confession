@@ -2,7 +2,8 @@ import { expect, test } from './site.js';
 
 /*
  * Looks for what a person would notice at once: text that is cut off or hard to read,
- * buttons that overlap or are hard to tap, and pages that scroll sideways.
+ * words that break in the middle, pictures that are squeezed, buttons that overlap or are
+ * hard to tap, and pages that scroll sideways.
  */
 
 /** The background of the page in each theme (SPEC.md, section 8). */
@@ -11,8 +12,13 @@ export const WALL = { light: 'rgb(221, 232, 228)', dark: 'rgb(17, 25, 38)' };
 // Check 17, and both sides of each width where the layout changes.
 export const WIDTHS = [320, 360, 390, 430, 699, 700, 768, 899, 900, 1024, 1440];
 const PICTURES = [360, 1440];
+// Where there's the least room for very large text.
+const WIDTHS_WITH_LARGE_TEXT = [320, 360, 700, 900];
 
-/** Checks the page at each of these widths, in light and in dark, and saves pictures of it. */
+/**
+ * Checks the page at each of these widths, in light and in dark, and with text at twice
+ * its size (WCAG 2.2, 1.4.4). Saves pictures of it.
+ */
 export async function check(page, name) {
     const browser = test.info().project.name;
 
@@ -30,10 +36,20 @@ export async function check(page, name) {
         }
     }
 
-    // The phone from playwright.config.js again.
     await page.emulateMedia({ colorScheme: 'light' });
+    await setTextSize(page, '200%');
+
+    for (const width of WIDTHS_WITH_LARGE_TEXT) {
+        await page.setViewportSize({ width, height: 640 });
+        expect(await page.evaluate(problems, WALL.light), `${name} at ${width} px with large text`).toEqual([]);
+    }
+
+    // The phone from playwright.config.js again.
+    await setTextSize(page, '');
     await page.setViewportSize({ width: 360, height: 640 });
 }
+
+const setTextSize = (page, size) => page.evaluate((size) => (document.documentElement.style.fontSize = size), size);
 
 /** Runs in the page. Returns everything that is wrong with it. */
 function problems(wall) {
@@ -47,6 +63,7 @@ function problems(wall) {
     const all = [...document.querySelectorAll('body *')].filter(isShown);
     const controls = all.filter((element) => element.matches('a, button, summary, input, textarea'));
     const texts = all.filter((element) => element.matches('h1, h2, p, li, label, th, td, form span'));
+    const pictures = all.filter((element) => element.matches('img'));
     const withWords = all.filter((element) => [...element.childNodes].some((node) => node.nodeType === 3 && /\S/.test(node.data)));
 
     // While someone writes, "Send to ONIN" floats above the page. At the end it's in its place.
@@ -73,12 +90,20 @@ function problems(wall) {
         }
     }
 
-    for (const number of all.filter((element) => element.matches('.day, .torn-day'))) {
-        const text = document.createRange();
-        text.selectNodeContents(number);
+    for (const picture of pictures) {
+        const { width, height } = picture.getBoundingClientRect();
 
-        if (new Set([...text.getClientRects()].map(({ top }) => top)).size > 1) {
-            found.push(`breaks in two: ${describe(number)}`);
+        // More than a pixel away from its own shape.
+        if (Math.abs(width - (height * picture.naturalWidth) / picture.naturalHeight) > 1) {
+            found.push(`squeezed: a picture of ${picture.naturalWidth} by ${picture.naturalHeight} shows as ${width} by ${height}`);
+        }
+    }
+
+    for (const element of withWords) {
+        const broken = wordsIn(element).filter(isBroken).map(String);
+
+        if (broken.length > 0) {
+            found.push(`breaks in the middle: ${broken.join(', ')} in ${describe(element)}`);
         }
     }
 
@@ -122,6 +147,33 @@ function problems(wall) {
     }
 
     return found;
+
+    /**
+     * The words and numbers in this element, up to the longest word of the site itself.
+     * Longer ones, links and the ids in the tests' own texts may break.
+     */
+    function wordsIn(element) {
+        const mustStayWhole = (word) =>
+            word.replace(/[.,:?!]+$/, '').length <= 'confessions'.length && !word.includes('/');
+
+        return [...element.childNodes]
+            .filter((node) => node.nodeType === 3)
+            .flatMap((node) =>
+                [...node.data.matchAll(/[^\s-]+/g)]
+                    .filter(([word]) => mustStayWhole(word))
+                    .map(({ 0: word, index }) => {
+                        const range = document.createRange();
+                        range.setStart(node, index);
+                        range.setEnd(node, index + word.length);
+
+                        return range;
+                    }),
+            );
+    }
+
+    function isBroken(word) {
+        return new Set([...word.getClientRects()].map(({ top }) => Math.round(top))).size > 1;
+    }
 
     function colorBehind(element) {
         const { backgroundColor } = getComputedStyle(element);

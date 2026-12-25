@@ -3,24 +3,22 @@
 <x-layout title="Confessions" :is-admin="true">
     {{-- In the order of a phone. On a wider screen, "Log out" moves up to the right and
          "Download CSV" goes beside the switch. --}}
-    <div class="admin-top tablet:pt-4">
-        <h1 class="[grid-area:heading]">Confessions: {{ number_format($page->total()) }}</h1>
+    <div class="flex flex-wrap items-center gap-2 tablet:gap-x-6 tablet:pt-4">
+        <h1 class="grow">Confessions: {{ number_format($page->total()) }}</h1>
 
-        <div class="justify-self-end [grid-area:theme]"><x-theme-switch /></div>
+        <div class="ml-auto"><x-theme-switch /></div>
 
-        <p class="[grid-area:note]">Senders make up their names. A real person's name here doesn't prove they wrote it.</p>
+        <p class="w-full tablet:order-1">Senders make up their names. A real person's name here doesn't prove they wrote it.</p>
 
-        <form method="post" action="/admin/switch" class="flex flex-wrap items-center gap-x-4 gap-y-2 [grid-area:switch]">
+        <form method="post" action="/admin/switch" class="flex grow flex-wrap items-center gap-x-4 gap-y-2 phone:w-full tablet:order-1">
             @csrf
             <span id="switch" class="font-bold">Accept new confessions: {{ $isOpen ? 'ON' : 'OFF' }}</span>
             <button type="submit" name="is_open" value="{{ $isOpen ? 0 : 1 }}" class="button" aria-describedby="switch">{{ $isOpen ? 'Turn off' : 'Turn on' }}</button>
         </form>
 
-        <div class="[grid-area:csv] tablet:justify-self-end">
-            <x-go to="/admin/csv">Download CSV</x-go>
-        </div>
+        <x-go to="/admin/csv" class="tablet:order-1">Download CSV</x-go>
 
-        <form method="post" action="/admin/logout" class="justify-self-end [grid-area:logout]" data-log-out>
+        <form method="post" action="/admin/logout" class="phone:ml-auto" data-log-out>
             @csrf
             <button type="submit" class="link">Log out</button>
         </form>

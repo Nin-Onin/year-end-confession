@@ -35,13 +35,15 @@ class PicturesTest extends TestCase
 
     public function test_pictures_are_saved_in_order_and_shown_to_the_sender(): void
     {
-        $this->visitor->send('Look', pictures: [self::picture(40, 30), self::picture(30, 50)])
+        $sizes = [[40, 30], [30, 50], [20, 60], [50, 20]];
+
+        $this->visitor->send('Look', pictures: array_map(fn (array $size): UploadedFile => self::picture(...$size), $sizes))
             ->assertExactJson(['saved' => true]);
 
         $page = $this->visitor->get('/mine')->assertSeeText('Look')->getContent();
         preg_match_all('~<img\s+src="(/pictures/[^"]+)"\s+width="(\d+)"\s+height="(\d+)"~', $page, $shown, PREG_SET_ORDER);
 
-        $this->assertSame([['40', '30'], ['30', '50']], array_map(fn (array $image): array => array_slice($image, 2), $shown));
+        $this->assertSame($sizes, array_map(fn (array $image): array => [(int) $image[2], (int) $image[3]], $shown));
 
         foreach ($shown as [, $address, $width, $height]) {
             $picture = $this->visitor->get($address)->assertOk()->assertHeader('Content-Type', 'image/jpeg');
@@ -157,6 +159,7 @@ class PicturesTest extends TestCase
             'more pixels than the page ever sends' => self::picture(1500, 1001)->getContent(),
             // It says it's 60,000 pixels wide and high. Opening it would crash the server.
             'a tiny file that unpacks into a huge picture' => preg_replace('/(\xFF\xC0...)..../s', "$1\xEA\x60\xEA\x60", $jpeg),
+            'a huge picture that says it is tiny' => self::lyingAboutItsSize(self::picture(1500, 1001)->getContent()),
             'a JPEG with nothing after its size' => substr($jpeg, 0, strpos($jpeg, "\xFF\xC0") + 19),
         ] as $case => $content) {
             yield $case => [
@@ -169,6 +172,20 @@ class PicturesTest extends TestCase
             [new UploadedFile(__FILE__, 'picture.jpg', 'image/jpeg', UPLOAD_ERR_INI_SIZE, true)],
             "That picture can't be opened. Try a JPG or PNG.",
         ];
+    }
+
+    /**
+     * A phone can put a color profile in a picture. In some of those, there are bytes that
+     * look like the size of a huge picture.
+     */
+    public function test_a_color_profile_that_seems_to_have_a_huge_size_in_it_is_fine(): void
+    {
+        $jpeg = self::picture()->getContent();
+        $profile = "ICC_PROFILE\0\x01\x01\xFF\xC3\x12\x34\x08\xFF\xF0\xFF\xF0\x07";
+        $withProfile = substr($jpeg, 0, 2)."\xFF\xE2".pack('n', strlen($profile) + 2).$profile.substr($jpeg, 2);
+
+        $this->visitor->send('Look', pictures: [UploadedFile::fake()->createWithContent('picture.jpg', $withProfile)])
+            ->assertExactJson(['saved' => true]);
     }
 
     /**
@@ -235,6 +252,22 @@ class PicturesTest extends TestCase
         } finally {
             unset($_SERVER['PICTURES_MAX']);
         }
+    }
+
+    /**
+     * PHP's getimagesize() reads "10 by 10 pixels" in this JPEG, but it opens at its real
+     * size. After the marker D0 comes no length. PHP expects one, so it skips 65,534 bytes
+     * and lands in the second comment, where the wrong size is.
+     */
+    private static function lyingAboutItsSize(string $jpeg): string
+    {
+        $comment = fn (string $text): string => "\xFF\xFE".pack('n', strlen($text) + 2).$text;
+        $wrongSize = "\xFF\xC0\x00\x0B\x08".pack('n2', 10, 10)."\x01\x01\x11\x00";
+
+        return "\xFF\xD8\xFF\xD0"
+            .$comment(str_repeat(' ', 65_000))
+            .$comment(str_repeat(' ', 1000).$wrongSize)
+            .substr($jpeg, 2);
     }
 
     private static function picture(int $width = 40, int $height = 30): UploadedFile

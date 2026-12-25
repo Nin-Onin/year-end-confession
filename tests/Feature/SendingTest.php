@@ -176,6 +176,19 @@ class SendingTest extends TestCase
             ]);
     }
 
+    /**
+     * The sender picks another name and goes back to the Sent page to copy the code.
+     */
+    public function test_the_sent_page_keeps_the_name_and_the_code_after_a_name_change(): void
+    {
+        $this->visitor->send('Hello');
+        $code = $this->visitor->code();
+        $this->visitor->writeAs('Seatmate');
+
+        $this->visitor->get('/sent')->assertSeeText('As Secret Admirer,')->assertDontSeeText('Seatmate');
+        $this->assertSame($code, $this->visitor->code());
+    }
+
     public function test_there_is_no_sent_page_before_anything_is_sent(): void
     {
         $this->visitor->get('/sent')->assertRedirect('/');

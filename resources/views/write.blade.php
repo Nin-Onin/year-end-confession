@@ -27,7 +27,7 @@
         </div>
 
         <p class="mb-1 flex flex-wrap items-center gap-x-4">
-            <span>Writing as <b><bdi>{{ $name }}</bdi></b></span>
+            <span class="min-w-0">Writing as <b><bdi>{{ $name }}</bdi></b></span>
             <a href="/name" class="tap">Change name</a>
         </p>
 
@@ -68,7 +68,7 @@
                     <ul class="mb-4 flex flex-wrap gap-4" data-picture-list></ul>
                     <template>
                         <li>
-                            <img alt="" class="mb-2 h-28 w-auto">
+                            <img alt="" class="mb-2 block h-auto max-h-28 w-auto max-w-full">
                             <button type="button" class="button">Remove</button>
                         </li>
                     </template>
@@ -90,7 +90,7 @@
 
                         <div data-step="confirm" @if (! $isConfirming) hidden @endif>
                             <p tabindex="-1" class="font-bold">Send this? You can't edit or delete it after.</p>
-                            <div class="mt-3 flex justify-center gap-3">
+                            <div class="mt-3 flex flex-wrap justify-center gap-3">
                                 <button type="submit" name="step" value="edit" class="button phone:flex-1 phone:px-2">Keep writing</button>
                                 <button type="submit" name="step" value="send" class="button button-main phone:flex-1 phone:px-2"><span aria-live="polite">Yes, send it</span></button>
                             </div>

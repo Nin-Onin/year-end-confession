@@ -66,9 +66,7 @@ class NothingIsLostTest extends TestCase
 
     public function test_the_text_comes_back_when_the_database_is_down(): void
     {
-        $this->app->forgetInstance(Confessions::class);
-        config(['database.connections.pgsql.sslmode' => 'broken, so connecting fails at once']);
-        DB::purge();
+        $this->breakTheDatabase();
 
         $page = $this->visitor->post('/write', $this->form())->assertServerError()->assertSeeText(self::NOT_SENT);
         $this->assertTextIsInTheBox($page->getContent());
@@ -76,6 +74,18 @@ class NothingIsLostTest extends TestCase
         $this->assertShows('confirm', $page->getContent());
 
         $this->visitor->send(self::TEXT)->assertServerError()->assertJsonMissing(['saved' => true])->assertJson(['again' => false]);
+    }
+
+    /**
+     * Nobody can recover a code, so nothing may keep the sender from seeing it.
+     */
+    public function test_the_code_still_shows_when_the_database_goes_down_after_sending(): void
+    {
+        // A bot's confession isn't saved, so this gets to the Sent page without a database.
+        $this->visitor->send(self::TEXT, ['subject' => 'x'])->assertExactJson(['saved' => true]);
+        $this->breakTheDatabase();
+
+        $this->visitor->get('/sent')->assertSeeText(['Your code:', $this->visitor->code(), 'Write another']);
     }
 
     /**
@@ -107,6 +117,13 @@ class NothingIsLostTest extends TestCase
         $this->assertTextIsInTheBox($page->getContent());
         $this->assertShows('confirm', $page->getContent());
         $this->visitor->get('/write')->assertSeeText('Writing as Secret Admirer');
+    }
+
+    private function breakTheDatabase(): void
+    {
+        $this->app->forgetInstance(Confessions::class);
+        config(['database.connections.pgsql.sslmode' => 'broken, so connecting fails at once']);
+        DB::purge();
     }
 
     /**
