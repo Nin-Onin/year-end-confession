@@ -29,23 +29,22 @@ class WelcomePageTest extends TestCase
             ->assertOk()
             ->assertSeeTextInOrder([
                 'Before 2026 ends, what do you want to say to ONIN?',
-                'A thought, a question, an opinion, admiration, displeasure, criticism. Say it honestly. Onin sees only the name you make up, your message and the time you sent it.',
+                'A thought, a question, an opinion, admiration, displeasure, criticism. Say it honestly. Onin sees only the name you make up, your message, any pictures you add and the time you sent it.',
                 'Message as Anonymous',
                 'My confessions',
                 '3 days left in 2026',
                 // The how-to animation, section 9.
                 '1 Pick a name',
                 'Your anonymous name',
-                'Secret Admirer',
+                'Friend',
                 'Continue',
                 '2 Write it',
                 'Salamat, Onin. You helped me more than you know.',
                 'Send to ONIN',
                 '3 Read it later',
                 'My confessions',
-                'Secret Admirer',
+                'Friend',
                 'Salamat, Onin. You helped me more than you know.',
-                'Pause',
                 'What Onin can see',
             ]);
     }

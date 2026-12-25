@@ -7,7 +7,7 @@
             {{-- As wide as "Before 2026 ends," so it breaks there. --}}
             <h1 class="max-w-[7.6em]">{{ Manila::welcomeHeading() }}</h1>
 
-            <p class="mt-5 max-w-[34rem]">A thought, a question, an opinion, admiration, displeasure, criticism. Say it honestly. Onin sees only the name you make up, your message and the time you sent it.</p>
+            <p class="mt-5 max-w-[34rem]">A thought, a question, an opinion, admiration, displeasure, criticism. Say it honestly. Onin sees only the name you make up, your message, any pictures you add and the time you sent it.</p>
 
             @if ($isOpen)
                 <x-go to="/name" class="button-main mt-7 phone:w-full">Message as Anonymous</x-go>

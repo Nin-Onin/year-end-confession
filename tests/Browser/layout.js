@@ -55,7 +55,11 @@ const setTextSize = (page, size) => page.evaluate((size) => (document.documentEl
 function problems(wall) {
     const found = [];
     const width = document.documentElement.clientWidth;
-    const describe = (element) => `<${element.localName}> ${(element.textContent.trim() || element.value || '').slice(0, 40)}`;
+    const describe = (element) => {
+        const words = element.textContent.trim() || element.value || element.getAttribute('aria-label') || '';
+
+        return `<${element.localName}> ${words.slice(0, 40)}`;
+    };
     // On a wide screen, the class "phone:sr-only" is switched off.
     const isForScreenReaders = (element) => element && getComputedStyle(element).position === 'absolute';
     const isShown = (element) =>

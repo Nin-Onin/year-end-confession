@@ -79,7 +79,7 @@ test('check 3: a code opens the same confessions elsewhere, and ten wrong ones m
 
 test('check 13: hiding empties the list, Back does not undo it, and the code does', async ({ page }) => {
     const text = unique();
-    // Not "Secret Admirer": the animation on Welcome shows that name to everyone.
+    // Not "Friend": the animation on Welcome shows that name to everyone.
     const name = 'Quiet Seatmate';
     await writeAs(page, name);
     const code = await sendAndGetCode(page, text);

@@ -286,14 +286,17 @@ test('the keyboard gets to every control, and a blue line shows where it is', as
             for (let i = await controls.count(); i > 0; i--) {
                 await page.keyboard.press('Tab');
                 lines.push(await page.evaluate(() => {
-                    const { outlineStyle, outlineWidth, outlineColor } = getComputedStyle(document.activeElement);
-                    const name = (document.activeElement.textContent.trim() || document.activeElement.name).slice(0, 30);
+                    const one = document.activeElement;
+                    const { outlineStyle, outlineWidth, outlineColor } = getComputedStyle(one);
+                    const name = (one.getAttribute('aria-label') ?? (one.textContent.trim() || one.name)).slice(0, 30);
 
                     return [name, `${outlineStyle} ${outlineWidth} ${outlineColor}`];
                 }));
             }
 
-            const names = await controls.evaluateAll((all) => all.map((one) => (one.textContent.trim() || one.name).slice(0, 30)));
+            const names = await controls.evaluateAll((all) =>
+                all.map((one) => (one.getAttribute('aria-label') ?? (one.textContent.trim() || one.name)).slice(0, 30)),
+            );
             expect(lines, `${path} in ${colorScheme}`).toEqual(names.map((name) => [name, LINE[colorScheme]]));
         }
     }

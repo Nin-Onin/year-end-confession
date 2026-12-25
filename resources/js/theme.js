@@ -1,7 +1,7 @@
 /*
- * "Light | Dark". The choice goes in a cookie, so the server sends every next page in
- * the right colors and nothing flashes (SPEC.md, section 8). Until someone chooses,
- * pages follow the phone's own setting.
+ * The sun and the moon: light or dark. The choice goes in a cookie, so the server sends
+ * every next page in the right colors and nothing flashes (SPEC.md, section 8). Until
+ * someone chooses, pages follow the phone's own setting.
  */
 
 const A_YEAR = 365 * 24 * 60 * 60;

@@ -14,7 +14,7 @@
             <div class="picture" aria-hidden="true">
                 <x-sheet>
                     <p class="font-bold">Your anonymous name</p>
-                    <p class="box mt-2"><span class="typed">Secret Admirer</span><span class="rest"></span></p>
+                    <p class="box mt-2"><span class="typed">Friend</span><span class="rest"></span></p>
                     <div class="mt-4 text-right"><span class="button">Continue<span class="tap-mark"></span></span></div>
                 </x-sheet>
             </div>
@@ -43,7 +43,7 @@
                         <span class="torn-month">{{ $today->format('M Y') }}</span>
                     </div>
                     <div>
-                        <p class="font-bold">Secret Admirer</p>
+                        <p class="font-bold">Friend</p>
                         <p>Salamat, Onin. You helped me more than you know.</p>
                     </div>
                 </div>
@@ -52,5 +52,8 @@
     </ol>
 
     {{-- Pausing needs the script, so the script shows this. --}}
-    <button type="button" class="button invisible min-w-24">Pause</button>
+    <button type="button" class="button invisible w-11 px-0" aria-label="Pause">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h2.5v14H7zM14.5 5H17v14h-2.5z" /></svg>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M8 5l11 7-11 7z" /></svg>
+    </button>
 </section>

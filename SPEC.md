@@ -138,12 +138,12 @@ Do not build sender accounts, a public wall, replies, reactions, edit or delete 
 
 ## 4. Screens and copy
 
-Use this copy as written. Every public screen has a header with the site name (it links to Welcome), a "My confessions" link and the light/dark switch. On phones the header keeps only the switch and the site name, shortened to "Confession to ONIN", and the "My confessions" link sits under the main button on Welcome.
+Use this copy as written. Every public screen has a header with the site name (it links to Welcome), a "My confessions" link and the light/dark switch, which is a sun and a moon. On phones the header keeps only the switch and the site name, shortened to "Confession to ONIN", and the "My confessions" link sits under the main button on Welcome.
 
 **Welcome** (`/`)
 
 - Heading: "Before 2026 ends, what do you want to say to ONIN?"
-- Text: "A thought, a question, an opinion, admiration, displeasure, criticism. Say it honestly. Onin sees only the name you make up, your message and the time you sent it."
+- Text: "A thought, a question, an opinion, admiration, displeasure, criticism. Say it honestly. Onin sees only the name you make up, your message, any pictures you add and the time you sent it."
 - Main button: "Message as Anonymous"
 - Countdown, by Manila date, until 31 December: "3 days left in 2026", then "1 day left in 2026" on 30 December and "Last day of 2026" on 31 December.
 - The how-to animation (section 9).
@@ -247,27 +247,27 @@ Each one shows its heading and text on the calendar sheet, with the button "Go t
 
 ## 7. Wireframes
 
-These set the layout and the order of things, as the site looks on 28 December 2026. Styling follows section 8. On a computer, Name, Sent and My confessions use the same centered sheet as Write. The captions under the animation are shortened here. Section 9 has the real ones.
+These set the layout and the order of things, as the site looks on 28 December 2026. Styling follows section 8. On a computer, Name, Sent and My confessions use the same centered sheet as Write. The captions under the animation are shortened here. Section 9 has the real ones. "Sun", "Moon" and "||" stand for icons.
 
 ### Computer: Welcome
 
 ```text
 ┌────────────────────────────────────────────────────────────────────────────┐
-│  Year End Confession to ONIN                My confessions   Light | Dark  │
+│  Year End Confession to ONIN                My confessions     Sun | Moon  │
 │                                                                            │
 │  Before 2026 ends,                     ┌──────────────────────────────┐    │
 │  what do you want                      │ - - - - - - - - - - - - - -  │    │
 │  to say to ONIN?                       │ DECEMBER 2026             28 │    │
 │                                        │                              │    │
 │  A thought, a question, an opinion,    │ Your anonymous name          │    │
-│  admiration, displeasure, criticism.   │ [ Secret Admirer|          ] │    │
+│  admiration, displeasure, criticism.   │ [ Friend|                  ] │    │
 │  Say it honestly. Onin sees only the   │                              │    │
-│  name you make up, your message and    │                 [ Continue ] │    │
-│  the time you sent it.                 │                              │    │
-│                                        └──────────────────────────────┘    │
+│  name you make up, your message, any   │                 [ Continue ] │    │
+│  pictures you add and the time you     │                              │    │
+│  sent it.                              └──────────────────────────────┘    │
 │  [ Message as Anonymous ]                                                  │
 │                                        (1) Pick a name  2 Write  3 Read    │
-│  3 days left in 2026                                          [ Pause ]    │
+│  3 days left in 2026                                             [ || ]    │
 │                                                                            │
 │  What Onin can see                                                         │
 └────────────────────────────────────────────────────────────────────────────┘
@@ -277,7 +277,7 @@ These set the layout and the order of things, as the site looks on 28 December 2
 
 ```text
 ┌────────────────────────────────────────────────────────────────────────────┐
-│  Year End Confession to ONIN                My confessions   Light | Dark  │
+│  Year End Confession to ONIN                My confessions     Sun | Moon  │
 │                                                                            │
 │        Writing as Secret Admirer   Change name                             │
 │        ┌──────────────────────────────────────────────────────────┐        │
@@ -307,7 +307,7 @@ These set the layout and the order of things, as the site looks on 28 December 2
 
 ```text
 ┌────────────────────────────────────────────────────────────────────────────┐
-│  Confessions: 128                                  Light | Dark   Log out  │
+│  Confessions: 128                                    Sun | Moon   Log out  │
 │  Senders make up their names. A real person's name here doesn't prove      │
 │  they wrote it.                                                            │
 │                                                                            │
@@ -330,7 +330,7 @@ These set the layout and the order of things, as the site looks on 28 December 2
 
 ```text
 ┌────────────────────────────────┐  ┌────────────────────────────────┐
-│ Confession to ONIN        Dark │  │ Confession to ONIN        Dark │
+│ Confession to ONIN        Moon │  │ Confession to ONIN        Moon │
 │                                │  │                                │
 │ Before 2026 ends,              │  │ ┌────────────────────────────┐ │
 │ what do you want               │  │ │ - - - - - - - - - - - - -  │ │
@@ -349,11 +349,11 @@ These set the layout and the order of things, as the site looks on 28 December 2
 │ │ - - - - - - - - - - - - -  │ │  │                                │
 │ │ DECEMBER 2026           28 │ │  │                                │
 │ │ Your anonymous name        │ │  │                                │
-│ │ [ Secret Admirer|       ]  │ │  │                                │
+│ │ [ Friend|               ]  │ │  │                                │
 │ │               [ Continue ] │ │  │                                │
 │ └────────────────────────────┘ │  │                                │
 │ (1) Name  2 Write  3 Read      │  │                                │
-│                      [ Pause ] │  │                                │
+│                         [ || ] │  │                                │
 │ What Onin can see              │  │                                │
 └────────────────────────────────┘  └────────────────────────────────┘
 ```
@@ -362,7 +362,7 @@ These set the layout and the order of things, as the site looks on 28 December 2
 
 ```text
 ┌────────────────────────────────┐  ┌────────────────────────────────┐
-│ Confession to ONIN        Dark │  │ Confession to ONIN        Dark │
+│ Confession to ONIN        Moon │  │ Confession to ONIN        Moon │
 │                                │  │                                │
 │ Writing as Secret Admirer      │  │ Sent to ONIN.                  │
 │ Change name                    │  │ As Secret Admirer              │
@@ -396,7 +396,7 @@ These set the layout and the order of things, as the site looks on 28 December 2
 
 ```text
 ┌────────────────────────────────┐  ┌────────────────────────────────┐
-│ Confession to ONIN        Dark │  │ Confessions: 128          Dark │
+│ Confession to ONIN        Moon │  │ Confessions: 128          Moon │
 │                                │  │ Senders make up their names.   │
 │ My confessions                 │  │ A real person's name here      │
 │ Each name has its own code...  │  │ doesn't prove they wrote it.   │
@@ -445,6 +445,7 @@ Every text color above passes WCAG AA contrast on both the wall and the sheet. R
 - **Buttons:** one red button per screen, for the main action. Every other action is a link or an outlined button.
 - **Motion:** two moments only, the how-to animation and the page tearing off after a confession is saved (600 ms). Animate only `transform` and `opacity`. Skip the tear when reduced motion is on.
 - **Theme:** follow the phone's light or dark setting on the first visit, then remember the visitor's choice. Store the choice in a cookie, so the server sends the right theme and nothing flashes.
+- **Icons:** only these four, which everyone knows: a sun and a moon for the light/dark switch, and the signs for Pause and Play on the animation. The sun or moon that's on is solid, and the other one is an outline. Phones show only the other one. Draw them as SVG in the colors above, and give each button its name for screen readers: "Light", "Dark", "Pause" or "Play".
 - **Avoid:** gradients, glass effects, fireworks, confetti, emoji as icons and stock illustrations.
 
 ## 9. How-to animation
@@ -456,8 +457,8 @@ It sits to the right of the main button on wide screens and under it on phones. 
 ┌──────────────────────┐  ┌──────────────────────┐  ┌──────────────────────┐
 │ - - - - - - - - - -  │  │ - - - - - - - - - -  │  │ My confessions       │
 │ DECEMBER 2026     28 │  │ DECEMBER 2026     28 │  │                      │
-│ Your anonymous name  │  │ Salamat, Onin. You   │  │ 28   Secret Admirer  │
-│ [ Secret Admirer| ]  │  │ helped me more than  │  │ DEC  Salamat, Onin.  │
+│ Your anonymous name  │  │ Salamat, Onin. You   │  │ 28   Friend          │
+│ [ Friend|         ]  │  │ helped me more than  │  │ DEC  Salamat, Onin.  │
 │                      │  │ you know.|           │  │      You helped me   │
 │         [ Continue ] │  │   [ Send to ONIN ]   │  │      more than you...│
 └──────────────────────┘  └──────────────────────┘  └──────────────────────┘
@@ -465,14 +466,14 @@ It sits to the right of the main button on wide screens and under it on phones. 
 
 | Time | Caption | What happens |
 |---|---|---|
-| 0 to 3.5 s | 1 Pick a name | "Secret Admirer" types itself into the name box. A tap mark presses Continue. |
+| 0 to 3.5 s | 1 Pick a name | "Friend" types itself into the name box. A tap mark presses Continue. |
 | 3.5 to 8.5 s | 2 Write it | The same sheet becomes the writing page. "Salamat, Onin. You helped me more than you know." types itself. The tap mark presses Send to ONIN, and the sheet tears off along the dashed line. |
 | 8.5 to 12 s | 3 Read it later | The torn sheet lands in My confessions with the date, name and text. |
 | 12 to 13 s | | Hold, then start again. |
 
 - Build it from the site's own HTML and CSS, so it follows the theme and loads fast. No video, GIF or Lottie file.
 - Show today's Manila date on the sheet.
-- Give it a Pause/Play button, and play it only while at least half of it is on screen. When it's taller than the screen, as with very large text on a phone, play it while it fills at least half of the screen.
+- Give it a Pause/Play button with an icon, and play it only while at least half of it is on screen. When it's taller than the screen, as with very large text on a phone, play it while it fills at least half of the screen.
 - The Continue and Send to ONIN buttons in it are outlined, so "Message as Anonymous" stays the only red button on Welcome.
 - When reduced motion is on, show the three steps as still pictures with their captions.
 - Hide the moving part from screen readers and give them the three steps as a short text list, named "How it works".

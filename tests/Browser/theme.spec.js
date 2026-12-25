@@ -94,6 +94,21 @@ test('check 18: a page back from memory gets the last choice', async ({ baseURL,
     await expect(button(page, 'Light')).toBeVisible();
 });
 
+test('on a wide screen, the one that is on is solid and the other one is an outline', async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 640 });
+    await page.goto('/');
+    const icon = (name) => button(page, name).locator('svg');
+
+    for (const [on, off] of [
+        ['Dark', 'Light'],
+        ['Light', 'Dark'],
+    ]) {
+        await button(page, on).tap();
+        await expect(icon(on)).not.toHaveCSS('fill', 'none');
+        await expect(icon(off)).toHaveCSS('fill', 'none');
+    }
+});
+
 test('the switch works with the keyboard and says which one is on', async ({ page }) => {
     await page.goto('/');
     await button(page, 'Dark').press('Enter');

@@ -101,9 +101,9 @@ test('check 19: each step shows what the spec says', async ({ page }) => {
     await expect(picture).toContainText('Your anonymous name');
     await expect(typed(page)).toHaveText('');
     await goTo(1.1);
-    await expect(typed(page)).toHaveText(/^Secre?t? ?A?$/);
+    await expect(typed(page)).toHaveText(/^Frie?$/);
     await goTo(2);
-    await expect(typed(page)).toHaveText('Secret Admirer');
+    await expect(typed(page)).toHaveText('Friend');
     expect(await moves(page)).toEqual([]);
     await goTo(2.7);
     expect(await moves(page)).toEqual(['press', 'tap']);
@@ -134,16 +134,23 @@ test('check 19: each step shows what the spec says', async ({ page }) => {
     await goTo(8.6);
     expect(await moves(page)).toEqual(['land']);
     await settle(page);
-    await expect(picture).toHaveText(`My confessions 28 Dec 2026 Secret Admirer ${MESSAGE}`);
+    await expect(picture).toHaveText(`My confessions 28 Dec 2026 Friend ${MESSAGE}`);
 });
 
 test('check 19: its button pauses it and plays it again', async ({ page }) => {
     const goTo = await open(page);
+    const pauseIcon = howTo(page).locator('button svg').first();
+    const playIcon = howTo(page).locator('button svg').last();
+    await expect(pauseIcon).toBeVisible();
+    await expect(playIcon).toBeHidden();
+
     // While the message is being typed, and while the page is falling.
     for (const second of [5, 8.1]) {
         await goTo(second);
         await button(page, 'Pause').tap();
         await expect(button(page, 'Pause')).toBeHidden();
+        await expect(pauseIcon).toBeHidden();
+        await expect(playIcon).toBeVisible();
 
         const words = await typed(page).textContent();
         const places = () =>
@@ -158,6 +165,8 @@ test('check 19: its button pauses it and plays it again', async ({ page }) => {
 
         await button(page, 'Play').tap();
         await expect(button(page, 'Pause')).toBeVisible();
+        await expect(pauseIcon).toBeVisible();
+        await expect(playIcon).toBeHidden();
     }
 
     // It goes on from the same moment.
@@ -194,9 +203,9 @@ test('check 19: with reduced motion on, it is three still pictures with their ca
 
     const expectStill = async () => {
         await expect(howTo(page).getByRole('listitem')).toHaveText([
-            `${PICK} December 2026 28 Your anonymous name Secret Admirer Continue`,
+            `${PICK} December 2026 28 Your anonymous name Friend Continue`,
             `${WRITE} December 2026 28 ${MESSAGE} Send to ONIN`,
-            `${READ} My confessions 28 Dec 2026 Secret Admirer ${MESSAGE}`,
+            `${READ} My confessions 28 Dec 2026 Friend ${MESSAGE}`,
         ]);
         await expect(pictures(page)).toHaveCount(3);
         await expect(button(page, 'Pause')).toBeHidden();
@@ -361,7 +370,7 @@ test('the main button works even if the script never loads', async ({ page }) =>
     await page.goto('/');
 
     // The first picture is there, with the three captions.
-    await expect(pictures(page)).toHaveText(/Your anonymous name\s+Secret Admirer\s+Continue/);
+    await expect(pictures(page)).toHaveText(/Your anonymous name\s+Friend\s+Continue/);
     await expect(howTo(page).getByRole('listitem')).toHaveText([PICK, WRITE, READ].map((caption) => new RegExp(`^\\s*${caption}`)));
     await expect(button(page, 'Pause')).toBeHidden();
     await button(page, 'Message as Anonymous').tap();

@@ -94,11 +94,11 @@ The times are at the top of `resources/js/how-to.js`. What moves is at the end o
 - [x] Text at twice its size: no word breaks and nothing sticks out, from 320 px wide. The layout check now looks at this on every screen.
 - [x] README. A test runs its steps for removing a confession.
 - [ ] Onin checks the hotline numbers on ncmh.gov.ph, which refuses automated readers. [Find a Helpline](https://findahelpline.com) and a newspaper article of December 2025 list the same three numbers.
-- [ ] Onin decides about one sentence on Welcome. It says "Onin sees only the name you make up, your message and the time you sent it", but he sees pictures too.
+- [x] Onin decided about one sentence on Welcome. It left out that he sees pictures too, and now it says so.
 
 ### Results of the checks, 25 December 2026
 
-All 196 PHP tests pass, and all 165 browser tests in Chromium and WebKit. Check 10 runs only in Chromium: any limit would be on the server, so one browser is enough.
+All 196 PHP tests pass, and all 167 browser tests in Chromium and WebKit. Check 10 runs only in Chromium: any limit would be on the server, so one browser is enough.
 
 "B" is a browser test (`tests/Browser`) and "P" a PHP test (`tests/Feature`).
 
@@ -123,7 +123,7 @@ All 196 PHP tests pass, and all 165 browser tests in Chromium and WebKit. Check 
 | 17. Nothing sideways | Passed | B `screens`, `how-to`: every screen at 11 widths from 320 to 1440 px |
 | 18. Light and dark | Passed | B `theme`, P `ThemeTest`, and `screens` in both |
 | 19. The animation | Passed | B `how-to` |
-| 20. Size and speed | Passed | Lighthouse for phones: Welcome 100, Write 99 to 100, and accessibility 100 on both. The first load is 125 and 126 KB, and 250 is allowed. |
+| 20. Size and speed | Passed | Lighthouse for phones: Welcome 100, Write 99 to 100, and accessibility 100 on both, also with the icons. The first load is 125 and 127 KB, and 250 is allowed. |
 | 21. No traces | Passed | P `NoTracesTest`. All tables and files were also searched after the browser tests: 561 confessions, 76 pictures and the logs of every test server, with no IP address, browser name or copied confession in them. In the real database, only the structure and counts were read, never a confession. Those are fine too. |
 | 27. Four photos | Passed | B `pictures`, `admin`, P `PicturesTest`, with a test photo that lies on its side. Not with a real phone; that is check 26. |
 | 28. Hidden details of a photo | Passed | B `pictures`, P `PicturesTest`: place, time and phone are gone |
@@ -149,3 +149,13 @@ Fixed. All but the last two have a test, and those two were tried by hand:
 Onin then opened the site on his Android phone, inside Messenger, and the pages had no design. When `composer run dev` was stopped with Ctrl+C, its file `public/hot` had stayed behind, and it sent the phone to a dev server that was gone. Other devices now always get the built version, and that has a test too.
 
 Left as it is: someone who sends many guesses at exactly the same moment gets a few more than 10. A code is 10 characters long, out of 31 different ones, so a few more guesses don't help.
+
+## Changes after Phase 6
+
+Onin asked for these on 25 December 2026, and they're in SPEC.md now:
+
+- [x] The light/dark switch is a sun and a moon instead of words. The one that's on is solid, and phones show only the other one.
+- [x] The button on the animation shows the signs for Pause and Play instead of words.
+- [x] The name in the animation is "Friend" instead of "Secret Admirer".
+
+Screen readers still say "Light", "Dark", "Pause" and "Play".

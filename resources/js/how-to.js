@@ -35,6 +35,7 @@ if (howTo) {
 function setUp(howTo) {
     const steps = [...howTo.querySelectorAll('li')];
     const button = howTo.querySelector('button');
+    const [pauseIcon, playIcon] = button.children;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const typing = TYPING.map(({ step, from, to }) => {
         const typed = steps[step - 1].querySelector('.typed');
@@ -52,7 +53,9 @@ function setUp(howTo) {
 
     button.addEventListener('click', () => {
         isPaused = !isPaused;
-        button.textContent = isPaused ? 'Play' : 'Pause';
+        button.setAttribute('aria-label', isPaused ? 'Play' : 'Pause');
+        pauseIcon.toggleAttribute('hidden', isPaused);
+        playIcon.toggleAttribute('hidden', !isPaused);
         playOrStop();
     });
 
