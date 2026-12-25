@@ -27,6 +27,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // Laravel removes the spaces and line breaks around every field. A confession
         // has to stay exactly as it was typed.
         $middleware->trimStrings(except: ['confession']);
+
+        $middleware->redirectTo(guests: '/admin/login', users: '/admin');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

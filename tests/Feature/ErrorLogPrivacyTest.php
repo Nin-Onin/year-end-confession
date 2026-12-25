@@ -79,6 +79,21 @@ class ErrorLogPrivacyTest extends TestCase
         }
     }
 
+    public function test_a_login_that_breaks_logs_no_email_or_password(): void
+    {
+        // Without this table, the login can't look up the email.
+        DB::statement('alter table users rename to users_gone');
+
+        DB::transaction(fn () => (new Visitor($this))
+            ->post('/admin/login', ['email' => 'onin@example.com', 'password' => 'a made-up password'])
+            ->assertServerError());
+
+        $log = file_get_contents($this->logFile);
+        $this->assertStringContainsString('SQLSTATE 42P01', $log);
+        $this->assertStringNotContainsString('onin@example.com', $log);
+        $this->assertStringNotContainsString('made-up', $log);
+    }
+
     public function test_an_error_trace_leaves_out_the_values_passed_to_functions(): void
     {
         Route::post('/_test/open', fn () => $this->openWithCode('K7QM2-XTA9B'));

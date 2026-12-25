@@ -1,4 +1,4 @@
-import { box, button, expect, send, sendAndGetCode, sentHeading, test, unique, writeAs } from './site.js';
+import { box, button, expect, logIn, send, sendAndGetCode, sentHeading, test, unique, writeAs } from './site.js';
 
 /*
  * On a real phone, Back can show a page straight from memory, exactly as it was
@@ -8,8 +8,13 @@ import { box, button, expect, send, sendAndGetCode, sentHeading, test, unique, w
 
 const NO_CONTENT = 204; // Tells the browser to stay where it is.
 
+/** Returns what is on the screen right after, before the server could answer. */
 const comeBackFromMemory = (page) =>
-    page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
+    page.evaluate(() => {
+        window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+
+        return document.documentElement.innerText;
+    });
 
 test('check 7: a Write page back from memory is empty and sends again', async ({ page, savedRows }) => {
     const mark = unique();
@@ -45,7 +50,26 @@ test('check 13: My confessions back from memory shows nothing after hiding', asy
     await hidden;
     await expect(page.getByText(text)).toBeVisible();
 
-    await comeBackFromMemory(page);
+    expect(await comeBackFromMemory(page)).toBe('');
     await expect(page.getByText('Nothing here yet.')).toBeVisible();
     await expect(page.getByText(text)).toHaveCount(0);
+});
+
+test('check 14: the admin page back from memory shows nothing after logging out', async ({ page, save }) => {
+    const text = unique();
+    await save([{ anonymous_name: 'Secret Admirer', confession: text }]);
+    await logIn(page, text);
+
+    // The server does log Onin out, but this page never hears back.
+    const loggedOut = page.waitForResponse('**/admin/logout');
+    await page.route('**/admin/logout', async (route) => {
+        await route.fetch({ maxRedirects: 0 });
+        await route.fulfill({ status: NO_CONTENT });
+    });
+    await button(page, 'Log out').tap();
+    await loggedOut;
+    await expect(page.getByText(text)).toBeVisible();
+
+    expect(await comeBackFromMemory(page)).toBe('');
+    await expect(page).toHaveURL('/admin/login');
 });

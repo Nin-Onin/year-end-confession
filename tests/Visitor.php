@@ -2,6 +2,7 @@
 
 namespace Tests;
 
+use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
@@ -51,6 +52,7 @@ final class Visitor
         // fresh, so clear what the last visitor left behind.
         app('session')->driver()->flush();
         app('cookie')->flushQueuedCookies();
+        app('auth')->forgetGuards();
 
         $server = ['REMOTE_ADDR' => $this->ip];
 
@@ -69,6 +71,17 @@ final class Visitor
         }
 
         return $response;
+    }
+
+    /**
+     * Logs in as Onin, with an account that was made up for the test.
+     */
+    public function logIn(?User $account = null, string $password = 'password'): self
+    {
+        $account ??= User::factory()->create();
+        $this->post('/admin/login', ['email' => $account->email, 'password' => $password])->assertRedirect('/admin');
+
+        return $this;
     }
 
     public function writeAs(string $name): self

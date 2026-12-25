@@ -1,3 +1,4 @@
+import { check } from './layout.js';
 import {
     added,
     addPictures,
@@ -6,6 +7,7 @@ import {
     button,
     CLOSED,
     expect,
+    logIn,
     NOT_SENT,
     openCode,
     picture,
@@ -13,6 +15,7 @@ import {
     sendAndGetCode,
     test,
     TOO_MANY,
+    typeLogin,
     unique,
     writeAs,
     WRONG_CODE,
@@ -146,65 +149,77 @@ test('switched off', async ({ page }) => {
     }
 });
 
-async function check(page, name) {
-    for (const width of [320, 360]) {
-        await page.setViewportSize({ width, height: 640 });
-        expect(await page.evaluate(problems), `${name} at ${width} px`).toEqual([]);
+const PHONES = [320, 360, 390, 430, 699];
+const COMPUTERS = [700, 768, 1440, 1024];
+
+test("Onin's login", async ({ page }) => {
+    await page.goto('/admin/login');
+    await check(page, 'login');
+    for (let i = 0; i < 5; i++) {
+        await typeLogin(page, `${'someone.with.a.long.name'.repeat(2)}@example.com`, 'another password');
+        await expect(alert(page)).toHaveText("That email or password isn't right. Try again.");
     }
+    await check(page, 'login-wrong');
+    await typeLogin(page, 'someone@example.com', 'another password');
+    await expect(alert(page)).toHaveText('Too many failed logins. Wait 15 minutes and try again.');
+    await check(page, 'login-too-many');
+});
 
-    // Check 5: nobody can edit or delete a confession. Pictures that aren't sent yet
-    // are the only thing that can still be removed.
-    for (const control of await page.locator(':is(a, button, summary, input):not([data-pictures] *)').all()) {
-        await expect(control).not.toContainText(/edit|delete|remove/i);
+test("Onin's page", async ({ page, save }) => {
+    const id = unique('').trim();
+    await logIn(page, id);
+    await check(page, 'admin-empty', [...PHONES, 360]);
+    await check(page, 'admin-empty-wide', COMPUTERS);
+
+    await save([
+        [LONGEST_NAME, LONG_TEXT],
+        ['Seatmate', 'It bothered me when you stopped replying. I thought I did something wrong. '.repeat(3)],
+        ['Secret Admirer', 'Salamat, Onin. You helped me more than you know.'],
+        ['Ñ 😀', `=1+1\n\n\n${'w'.repeat(300)}`],
+        ...Array.from({ length: 23 }, (_, i) => [`Sender ${i + 1}`, 'Salamat, Onin.']),
+    ].map(([anonymous_name, confession], i) => ({
+        anonymous_name,
+        confession: `${confession}\n${id}`,
+        confessed_at: new Date(Date.UTC(2026, 11, 28, 13, 14) - i * 3_600_000).toISOString(),
+    })));
+    await page.goto('/admin');
+    await expect(page.getByText('Page 1 of 2')).toBeVisible();
+    await check(page, 'admin', [...PHONES, 360]);
+    await check(page, 'admin-wide', COMPUTERS);
+
+    while ((await button(page, 'Read all').count()) > 0) {
+        await button(page, 'Read all').first().tap();
     }
+    await check(page, 'admin-read-all', [...PHONES, 360]);
+    await check(page, 'admin-read-all-wide', COMPUTERS);
 
-    const browser = test.info().project.name;
-    await page.screenshot({ path: `test-results/screens/${name}-${browser}.png`, fullPage: true });
-}
+    await page.getByRole('link', { name: 'Older' }).tap();
+    await expect(page.getByText('Page 2 of 2')).toBeVisible();
+    await check(page, 'admin-last-page', [...PHONES, 360]);
+});
 
-/** Runs in the page. Returns what sticks out, is cut off, overlaps, touches or is hard to tap. */
-function problems() {
-    const found = [];
-    const width = document.documentElement.clientWidth;
-    const describe = (element) => `<${element.localName}> ${(element.textContent.trim() || element.value || '').slice(0, 40)}`;
-    const isShown = (element) => element.getClientRects().length > 0 && !element.closest('.sr-only');
-    const controls = [...document.querySelectorAll('a, button, summary, input, textarea')].filter(isShown);
-    const texts = [...document.querySelectorAll('h1, h2, p, li, label')].filter(isShown);
+test("Onin's page with pictures, switched off", async ({ browser, page }) => {
+    const text = unique();
+    const sender = await (await browser.newContext()).newPage();
+    await writeAs(sender, 'Secret Admirer');
+    // Upright, wide, very tall and tiny.
+    await addPictures(sender, [picture(300, 400), picture(1200, 400), picture(100, 1500), picture(2, 2)]);
+    await sendAndGetCode(sender, text);
+    await button(sender, 'My confessions').tap();
+    await allLoaded(sender.locator('main li img'));
+    await check(sender, 'mine-four-pictures');
 
-    if (document.documentElement.scrollWidth > width) {
-        found.push(`the page scrolls sideways: ${document.documentElement.scrollWidth} px`);
+    await logIn(page, text, { 'X-Test-Switched-Off': '1' });
+    await expect(page.getByText('Accept new confessions: OFF')).toBeVisible();
+    await allLoaded(page.locator('td img'));
+    await check(page, 'admin-pictures', [...PHONES, 360]);
+    await check(page, 'admin-pictures-wide', COMPUTERS);
+});
+
+async function allLoaded(images) {
+    await expect(images).toHaveCount(4);
+    for (const image of await images.all()) {
+        await image.scrollIntoViewIfNeeded();
+        await expect(image).toHaveJSProperty('complete', true);
     }
-
-    for (const element of [...controls, ...texts]) {
-        const { left, right } = element.getBoundingClientRect();
-
-        if (left < 0 || right > width) {
-            found.push(`sticks out: ${describe(element)}`);
-        }
-        if (element.localName !== 'input' && element.scrollWidth > element.clientWidth + 1 && element.clientWidth > 0) {
-            found.push(`cut off: ${describe(element)}`);
-        }
-    }
-
-    for (const control of controls) {
-        const { left, right, top, bottom, height } = control.getBoundingClientRect();
-
-        if (height < 44) {
-            found.push(`only ${height} px high: ${describe(control)}`);
-        }
-
-        for (const other of [...controls, ...texts]) {
-            const area = other.getBoundingClientRect();
-            // Two controls also need 8 px between them, or a thumb hits the wrong one.
-            const gap = controls.includes(other) ? 7 : -1;
-            const isTooClose =
-                left < area.right + gap && right > area.left - gap && top < area.bottom + gap && bottom > area.top - gap;
-
-            if (isTooClose && !control.contains(other) && !other.contains(control)) {
-                found.push(`too close: ${describe(control)} and ${describe(other)}`);
-            }
-        }
-    }
-
-    return found;
 }

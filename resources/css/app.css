@@ -27,6 +27,11 @@ body {
     overflow-wrap: anywhere;
 }
 
+/* Onin's page needs room for three columns. */
+body.wide {
+    max-width: 64rem;
+}
+
 h1,
 h2 {
     line-height: 1.25;
@@ -60,6 +65,16 @@ button[aria-disabled='true'] {
     opacity: 0.6;
 }
 
+/* A button that does something small on the page, such as "Read all". */
+button.link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #0000ee;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
 /* Not an outline: that shows where the keyboard is. */
 button[aria-pressed='true'] {
     border-color: #000;
@@ -68,6 +83,8 @@ button[aria-pressed='true'] {
 
 /* 17 px text, because iPhones zoom in on anything under 16. */
 input[type='text'],
+input[type='email'],
+input[type='password'],
 textarea {
     display: block;
     width: 100%;
@@ -99,4 +116,49 @@ footer {
 /* Stays on the page when empty, so screen readers announce a new error. */
 .error:empty {
     margin: 0;
+}
+
+/* Onin's table. */
+.confessions {
+    width: 100%;
+    margin: 1rem 0;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+.confessions th,
+.confessions td {
+    padding: 0.75rem 1rem 0.75rem 0;
+    border-bottom: 1px solid #767676;
+    text-align: left;
+    vertical-align: top;
+}
+
+.confessions th:first-child {
+    width: 25%;
+}
+
+.confessions th:last-child {
+    width: 9rem;
+}
+
+/* On a phone, every row is a card (SPEC.md, section 6). */
+@media (max-width: 699.98px) {
+    .confessions,
+    .confessions tbody,
+    .confessions tr,
+    .confessions td {
+        display: block;
+    }
+
+    .confessions tbody tr {
+        margin-bottom: 1rem;
+        padding: 0.75rem 1rem;
+        border: 1px solid #767676;
+    }
+
+    .confessions td {
+        padding: 0;
+        border: 0;
+    }
 }

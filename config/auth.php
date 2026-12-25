@@ -114,4 +114,17 @@ return [
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Time For A Failed Login
+    |--------------------------------------------------------------------------
+    |
+    | Every failed login takes this many microseconds. Checking a password takes
+    | about a third of a second, and with an unknown email there's nothing to
+    | check. A quicker answer would tell strangers which email is Onin's.
+    |
+    */
+
+    'timebox_duration' => 1_000_000,
+
 ];

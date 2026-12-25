@@ -80,7 +80,7 @@ class WrongCodesTest extends TestCase
      * The privacy page: "it keeps a scrambled form of your IP address for up to a
      * day". Laravel's file cache would keep it for good.
      */
-    public function test_only_a_wrong_code_leaves_a_trace_and_it_is_scrambled_and_soon_deleted(): void
+    public function test_only_a_wrong_guess_leaves_a_trace_and_it_is_scrambled_and_soon_deleted(): void
     {
         $folder = $this->countInFiles();
 
@@ -91,11 +91,12 @@ class WrongCodesTest extends TestCase
         $this->assertCount(1, $note, 'Only the note of when old counts were last deleted');
 
         $visitor->post('/mine', ['code' => 'WRONG-CODE2']);
+        $visitor->post('/admin/login', ['email' => 'guess@example.com', 'password' => 'a guess']);
         $traces = array_diff_key($this->filesIn($folder), $note);
-        $this->assertCount(2, $traces, 'A count, and when it runs out');
+        $this->assertCount(4, $traces, 'A count of each, and when it runs out');
 
         foreach ($traces as $name => $content) {
-            foreach (['203.0.113', sha1('203.0.113.77'), md5('203.0.113.77'), 'WRONG'] as $private) {
+            foreach (['203.0.113', sha1('203.0.113.77'), md5('203.0.113.77'), 'WRONG', 'guess'] as $private) {
                 $this->assertStringNotContainsString($private, $name.$content);
             }
         }

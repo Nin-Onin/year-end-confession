@@ -19,20 +19,7 @@
                     @php($time = Manila::time($sent->confessed_at))
                     <li>
                         <p class="whitespace-pre-wrap" dir="auto">{{ $sent->confession }}</p>
-                        @if ($sent->pictures)
-                            <p class="flex flex-wrap gap-2">
-                                @foreach ($sent->pictures as $picture)
-                                    <a href="/pictures/{{ $picture->id }}" class="p-0"><img
-                                        src="/pictures/{{ $picture->id }}"
-                                        width="{{ $picture->width }}"
-                                        height="{{ $picture->height }}"
-                                        alt="Picture {{ $loop->iteration }}"
-                                        loading="lazy"
-                                        class="block h-auto max-h-80 w-auto max-w-full"
-                                    ></a>
-                                @endforeach
-                            </p>
-                        @endif
+                        <x-pictures :pictures="$sent->pictures" size="max-h-80" />
                         <p><time datetime="{{ $time->toIso8601String() }}">{{ $time->format('j M Y, g:i A') }}</time></p>
                     </li>
                 @endforeach

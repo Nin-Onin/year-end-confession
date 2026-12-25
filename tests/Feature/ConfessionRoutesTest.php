@@ -42,7 +42,7 @@ class ConfessionRoutesTest extends TestCase
     public static function requestsThatWouldChangeSomething(): iterable
     {
         foreach (['PUT', 'PATCH', 'DELETE'] as $method) {
-            foreach (['/write', '/sent', '/mine', '/name', '/pictures/00000000-0000-4000-8000-000000000000'] as $path) {
+            foreach (['/write', '/sent', '/mine', '/name', '/admin', '/admin/csv', '/pictures/00000000-0000-4000-8000-000000000000'] as $path) {
                 yield "{$method} {$path}" => [$method, $path];
             }
         }
@@ -52,12 +52,18 @@ class ConfessionRoutesTest extends TestCase
     {
         $this->assertSame([
             'GET /',
+            'GET /admin',
+            'GET /admin/csv',
+            'GET /admin/login',
             'GET /mine',
             'GET /name',
             'GET /pictures/{picture}',
             'GET /privacy',
             'GET /sent',
             'GET /write',
+            'POST /admin/login',
+            'POST /admin/logout',
+            'POST /admin/switch',
             'POST /mine',
             'POST /mine/hide',
             'POST /name',

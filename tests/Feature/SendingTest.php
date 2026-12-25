@@ -47,7 +47,7 @@ class SendingTest extends TestCase
     }
 
     /**
-     * Check 8, for the sender. Phase 3 covers what Onin sees.
+     * Check 8, for the sender. AdminPageTest covers what Onin sees.
      */
     public function test_text_is_kept_and_shown_exactly_as_typed(): void
     {

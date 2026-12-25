@@ -2,21 +2,27 @@
 
 namespace App\Confessions;
 
+use Illuminate\Database\Query\Builder;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\LazyCollection;
 use Ramsey\Uuid\Uuid;
 use stdClass;
 
 /**
- * Everything the public pages do with the database.
+ * Everything the site does with confessions in the database.
  *
- * Confessions are looked up by code, never by name, because two people can use
- * the same name (SPEC.md, section 5).
+ * For visitors, confessions are looked up by code, never by name, because two
+ * people can use the same name (SPEC.md, section 5). page(), all() and
+ * anyPicture() give everyone's, so they are only for Onin.
  */
 class Confessions
 {
     /** Shown in place of the main button while Onin has the site switched off. */
     public const CLOSED = "Onin isn't taking new confessions right now.";
+
+    private const PER_PAGE = 25;
 
     /**
      * Whether Onin is taking new confessions (SPEC.md, section 6).
@@ -24,6 +30,14 @@ class Confessions
     public function isOpen(): bool
     {
         return (bool) DB::table('site_settings')->value('is_open');
+    }
+
+    /**
+     * Turns "Accept new confessions" on or off, from the next request on.
+     */
+    public function setOpen(bool $isOpen): void
+    {
+        DB::table('site_settings')->update(['is_open' => $isOpen]);
     }
 
     /**
@@ -109,19 +123,34 @@ class Confessions
             return collect();
         }
 
-        return DB::table('confessions')
-            ->select(['confession', 'confessed_at', 'code_hash'])
-            ->selectSub(
-                "select json_agg(json_build_object('id', id, 'width', width, 'height', height) order by position)
-                 from pictures where confession_id = confessions.id",
-                'pictures',
-            )
+        return $this->withPictures($this->newestFirst())
+            ->addSelect('code_hash')
             ->whereIn('code_hash', $this->hashes($codes))
-            ->orderByDesc('confessed_at')
-            ->orderByDesc('id')
             ->get()
-            ->each(fn (stdClass $sent) => $sent->pictures = json_decode($sent->pictures ?? '[]'))
+            ->map($this->readPictures(...))
             ->groupBy('code_hash');
+    }
+
+    /**
+     * One page of Onin's table, with each confession's pictures.
+     *
+     * @return LengthAwarePaginator<int, stdClass>
+     */
+    public function page(): LengthAwarePaginator
+    {
+        return $this->withPictures($this->newestFirst())
+            ->paginate(self::PER_PAGE)
+            ->through($this->readPictures(...));
+    }
+
+    /**
+     * Every confession, newest first, without the pictures.
+     *
+     * @return LazyCollection<int, stdClass>
+     */
+    public function all(): LazyCollection
+    {
+        return $this->newestFirst()->cursor();
     }
 
     /**
@@ -131,11 +160,47 @@ class Confessions
      */
     public function picture(string $id, array $codes): ?string
     {
-        $jpeg = $codes === [] ? null : DB::table('pictures')
+        return $codes === [] ? null : $this->fileOf(DB::table('pictures')
             ->join('confessions', 'confessions.id', '=', 'pictures.confession_id')
             ->where('pictures.id', $id)
-            ->whereIn('code_hash', $this->hashes($codes))
-            ->value('jpeg');
+            ->whereIn('code_hash', $this->hashes($codes)));
+    }
+
+    /**
+     * Any picture's file.
+     */
+    public function anyPicture(string $id): ?string
+    {
+        return $this->fileOf(DB::table('pictures')->where('id', $id));
+    }
+
+    protected function newestFirst(): Builder
+    {
+        return DB::table('confessions')
+            ->select(['anonymous_name', 'confession', 'confessed_at'])
+            ->orderByDesc('confessed_at')
+            ->orderByDesc('id');
+    }
+
+    private function withPictures(Builder $confessions): Builder
+    {
+        return $confessions->selectSub(
+            "select json_agg(json_build_object('id', id, 'width', width, 'height', height) order by position)
+             from pictures where confession_id = confessions.id",
+            'pictures',
+        );
+    }
+
+    private function readPictures(stdClass $sent): stdClass
+    {
+        $sent->pictures = json_decode($sent->pictures ?? '[]');
+
+        return $sent;
+    }
+
+    private function fileOf(Builder $picture): ?string
+    {
+        $jpeg = $picture->value('jpeg');
 
         return $jpeg === null ? null : stream_get_contents($jpeg);
     }

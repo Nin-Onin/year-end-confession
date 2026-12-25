@@ -24,6 +24,10 @@ export const test = base.extend({
     // Looks in the database for confessions that contain the given words.
     savedRows: ({ request }, use) =>
         use(async (words) => (await request.post('/_test/rows', { data: { containing: words } })).json()),
+
+    // Puts confessions straight into the database.
+    save: ({ request }, use) =>
+        use(async (rows) => expect(await request.post('/_test/save', { data: rows })).toBeOK()),
 });
 
 export const someNetwork = () => `10.${randomInt(256)}.${randomInt(256)}.${randomInt(256)}`;
@@ -64,6 +68,21 @@ export async function sendAndGetCode(page, text) {
     await expect(sentHeading(page)).toBeVisible();
 
     return page.locator('strong').textContent();
+}
+
+/** Logs in as Onin, who then sees only confessions with these words in the name or the text. */
+export async function logIn(page, words, headers = {}) {
+    const email = await (await page.request.post('/_test/account')).text();
+    await page.setExtraHTTPHeaders({ 'X-Test-Only': words, ...headers });
+    await page.goto('/admin/login');
+    await typeLogin(page, email, 'password');
+    await expect(page.getByRole('heading', { name: /^Confessions: \d+$/ })).toBeVisible();
+}
+
+export async function typeLogin(page, email, password) {
+    await page.getByLabel('Email').fill(email);
+    await page.getByLabel('Password').fill(password);
+    await button(page, 'Log in').tap();
 }
 
 export async function openCode(page, code) {

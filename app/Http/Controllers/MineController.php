@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Confessions\Code;
 use App\Confessions\Confessions;
 use App\Confessions\MyNames;
-use App\Confessions\WrongCodes;
+use App\Confessions\WrongGuesses;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -23,14 +23,14 @@ class MineController extends Controller
         return $this->page($request);
     }
 
-    public function open(Request $request, WrongCodes $wrongCodes): Response|RedirectResponse
+    public function open(Request $request): Response|RedirectResponse
     {
         $typed = $request->post('code');
         $typed = is_string($typed) ? $typed : '';
 
         // Even a right code has to wait here, or guessing could simply go on.
-        if ($wrongCodes->areTooMany($request)) {
-            return $this->page($request, $typed, 'Too many wrong codes. Wait 10 minutes and try again.', 429);
+        if (WrongGuesses::Codes->areTooMany($request)) {
+            return $this->page($request, $typed, WrongGuesses::Codes->message(), 429);
         }
 
         $code = Code::read($typed);
@@ -38,7 +38,7 @@ class MineController extends Controller
 
         if ($name === null) {
             if ($typed !== '') {
-                $wrongCodes->add($request);
+                WrongGuesses::Codes->add($request);
             }
 
             return $this->page($request, $typed, "That code doesn't open anything. Check it and try again.", 422);

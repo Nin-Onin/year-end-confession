@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\AdminController;
+use App\Http\Controllers\LoginController;
 use App\Http\Controllers\MineController;
 use App\Http\Controllers\NameController;
 use App\Http\Controllers\PictureController;
@@ -26,4 +28,19 @@ Route::middleware(NeverStore::class)->group(function (): void {
     Route::post('/mine', [MineController::class, 'open']);
     Route::post('/mine/hide', [MineController::class, 'hide']);
     Route::get('/pictures/{picture}', PictureController::class)->whereUuid('picture');
+
+    // Onin's pages. There is no way to register or to reset a password.
+    Route::prefix('admin')->group(function (): void {
+        Route::middleware('guest')->group(function (): void {
+            Route::get('/login', [LoginController::class, 'show']);
+            Route::post('/login', [LoginController::class, 'store']);
+        });
+
+        Route::middleware('auth')->group(function (): void {
+            Route::get('/', [AdminController::class, 'show']);
+            Route::post('/switch', [AdminController::class, 'accept']);
+            Route::get('/csv', [AdminController::class, 'csv']);
+            Route::post('/logout', [LoginController::class, 'destroy']);
+        });
+    });
 });

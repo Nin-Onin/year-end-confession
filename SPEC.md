@@ -223,15 +223,17 @@ When Onin turns off "Accept new confessions" (section 6), replace the main butto
 
 ## 6. Admin page
 
-- `/admin/login` accepts one account. There's no registration and no public password reset. Onin creates the account, or changes its password, with `php artisan admin:create`, which asks for the email and password in the terminal and hides the password. Never put them in a prompt, the code or a log.
+- `/admin/login` accepts one account. There's no registration and no public password reset. Onin creates the account, or changes its password, with `php artisan admin:create`, which asks for the email and password in the terminal and hides the password. It asks for the password twice, because nobody can see a typing mistake, and wants at least 12 characters. The new login replaces the old one and logs out every browser. Never put them in a prompt, the code or a log.
+- The login page has the heading "Log in", the boxes "Email" and "Password", and the button "Log in". For a wrong login: "That email or password isn't right. Try again." After too many (section 11): "Too many failed logins. Wait 15 minutes and try again."
+- "Log out" ends the login in every browser, not only in this one. The login is kept in the browser's cookies (section 13), so a copy of them would still work otherwise.
 - `/admin` shows a table with exactly three columns: **Anonymous Name**, **Confession** and **Date Confessed**. Newest first, 25 per page, with the total at the top. Times are in Manila time.
 - Long confessions show three lines and a "Read all" link that opens the rest in place.
 - Pictures appear small under the text in the Confession column. Tapping one opens it in full.
 - Below 700 px, each row becomes a card.
 - The table is read-only: no edit, delete or hide.
 - Above the table: "Senders make up their names. A real person's name here doesn't prove they wrote it."
-- An "Accept new confessions" switch that works on the next request, without a redeploy.
-- "Download CSV" with every confession. Save it as UTF-8 with a BOM, so ñ and emoji open correctly in Excel. Put an apostrophe before any cell that starts with `=`, `+`, `-`, `@` or a tab, so a message can't run as a formula.
+- An "Accept new confessions" switch that works on the next request, without a redeploy. It shows "Accept new confessions: ON" with a "Turn off" button, or "OFF" with "Turn on".
+- "Download CSV" with every confession, newest first, in the same three columns. Write dates like `2026-12-28, 21:14`. They sort correctly, and without the comma Excel shows "########" until the column is made wider. Save the file as UTF-8 with a BOM, so ñ and emoji open correctly in Excel. Put an apostrophe before any cell that starts with `=`, `+`, `-`, `@` or a tab, so a message can't run as a formula.
 - When empty: "No confessions yet. Share your link to get the first one." with a "Copy link" button.
 - Light and dark mode, the same as the public pages.
 
@@ -301,7 +303,7 @@ These set the layout and the order of things, as the site looks on 28 December 2
 │  Senders make up their names. A real person's name here doesn't prove      │
 │  they wrote it.                                                            │
 │                                                                            │
-│  Accept new confessions: ON                              [ Download CSV ]  │
+│  Accept new confessions: ON  [ Turn off ]                [ Download CSV ]  │
 │                                                                            │
 │  Anonymous Name      Confession                          Date Confessed    │
 │  ────────────────────────────────────────────────────────────────────────  │
@@ -391,20 +393,21 @@ These set the layout and the order of things, as the site looks on 28 December 2
 │ My confessions                 │  │ A real person's name here      │
 │ Each name has its own code...  │  │ doesn't prove they wrote it.   │
 │                                │  │ Accept new confessions: ON     │
-│ Secret Admirer                 │  │ [ Download CSV ]       Log out │
-│ Code K7QM2-XTA9B      [ Copy ] │  │ ┌────────────────────────────┐ │
-│ ┌────────────────────────────┐ │  │ │ Secret Admirer             │ │
-│ │ 28   Salamat, Onin. You    │ │  │ │ Salamat, Onin. You helped  │ │
-│ │ DEC  helped me more than   │ │  │ │ me more than you know.     │ │
-│ │      you know.             │ │  │ │ 28 Dec 2026, 9:14 PM       │ │
-│ │      9:14 PM               │ │  │ └────────────────────────────┘ │
-│ └────────────────────────────┘ │  │ ┌────────────────────────────┐ │
-│                                │  │ │ Seatmate                   │ │
-│ Have a code?                   │  │ │ It bothered me when you    │ │
-│ You get a code after you...    │  │ │ stopped replying. I...     │ │
-│ [ _____-_____ ]       [ Open ] │  │ │ Read all                   │ │
-│                                │  │ │ 28 Dec 2026, 8:52 PM       │ │
-│ Hide from this device          │  │ └────────────────────────────┘ │
+│ Secret Admirer                 │  │ [ Turn off ]                   │
+│ Code K7QM2-XTA9B      [ Copy ] │  │ [ Download CSV ]       Log out │
+│ ┌────────────────────────────┐ │  │ ┌────────────────────────────┐ │
+│ │ 28   Salamat, Onin. You    │ │  │ │ Secret Admirer             │ │
+│ │ DEC  helped me more than   │ │  │ │ Salamat, Onin. You helped  │ │
+│ │      you know.             │ │  │ │ me more than you know.     │ │
+│ │      9:14 PM               │ │  │ │ 28 Dec 2026, 9:14 PM       │ │
+│ └────────────────────────────┘ │  │ └────────────────────────────┘ │
+│                                │  │ ┌────────────────────────────┐ │
+│ Have a code?                   │  │ │ Seatmate                   │ │
+│ You get a code after you...    │  │ │ It bothered me when you    │ │
+│ [ _____-_____ ]       [ Open ] │  │ │ stopped replying. I...     │ │
+│                                │  │ │ Read all                   │ │
+│ Hide from this device          │  │ │ 28 Dec 2026, 8:52 PM       │ │
+│                                │  │ └────────────────────────────┘ │
 │                                │  │ Page 1 of 6      Newer   Older │
 └────────────────────────────────┘  └────────────────────────────────┘
 ```
@@ -547,6 +550,7 @@ alter table app.pictures enable trigger pictures_are_final;
 - Sending confessions has no limit. If someone floods the site, Onin turns off "Accept new confessions".
 - Limit guessing only: 10 wrong codes in 10 minutes and 5 failed logins in 15 minutes for each network. Correct codes and logins don't count.
 - To count those, use an HMAC of the IP address with a key that changes daily. Keep it only in the rate limiter's store and delete it within a day.
+- Answer every failed login after the same time. With an unknown email there's no password to check, and a quicker answer would tell strangers which email is Onin's.
 - Add a hidden honeypot field. If it's filled in, answer as if it worked and save nothing.
 - Send a Content Security Policy that blocks inline scripts without a nonce, `frame-ancestors 'none'`, `X-Content-Type-Options: nosniff` and `Referrer-Policy: same-origin`. Loosen the policy only for Vite's dev server on localhost, and for a picture that is opened by itself, because the browser's own picture viewer needs inline styles. Send HSTS only over https.
 - Send `X-Robots-Tag: noindex` on every page, so people reach the site only by link. Don't block crawlers in `robots.txt`, or Messenger can't load the link preview.
@@ -653,8 +657,9 @@ Onin starts this stage himself. Do none of it before he asks, and leave the step
 
 - Create a new, empty Supabase project in Singapore for the live site, so no test confessions go with it. The [free plan allows two active projects](https://supabase.com/pricing).
 - Host on [Laravel Cloud](https://laravel.com/cloud/pricing), Starter plan, Singapore region. Set a spending limit, but agree the amount with Onin first, because reaching it can take the site offline.
-- Make the app trust the host's proxy, so it sees https and each visitor's real IP address. Without this, every visitor shares one wrong-code count.
+- Make the app trust the host's proxy, so it sees https and each visitor's real IP address. Without this, every visitor shares one count of wrong codes and one of failed logins, so a stranger could keep Onin out.
 - Check that the host's PHP has `gd` with JPEG support, and set its [HTTP timeout](https://laravel.com/cloud/docs/environments) to the longest it allows, so four pictures can get through on a weak signal.
 - Keep the database awake, because the site has no closing date. Turn on Laravel Cloud's scheduler and read `site_settings` every six hours. The scheduler [wakes a sleeping app](https://laravel.com/cloud/docs/scheduled-tasks) to do it. Supabase says [a few requests a day is usually enough](https://supabase.com/kb/faqs/platform/free-project-pausing), with no guarantee.
+- Add a way to download the pictures, because the CSV has none. Onin chose to leave this until now.
 - Run checks 22 to 26.
 - Write Onin a short note on keeping the site open: the monthly hosting cost after the free period, how to tell if the database has paused, and a reminder to download the CSV now and then. Daily backups come only with Supabase's paid plan, so on the free plan the CSV is his backup. It has no pictures in it.

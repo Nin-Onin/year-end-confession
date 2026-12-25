@@ -37,19 +37,25 @@ Onin asked for these on 25 December 2026. SPEC.md has the details, with checks 2
 
 - [x] Short, simple text that says what the code is for, on Sent and My confessions
 - [x] Up to 4 pictures with a confession, shown to the sender on My confessions
-- [x] Tests for checks 27 to 30, except that Onin can't see pictures until Phase 3
+- [x] Tests for checks 27 to 30
 
 `PICTURES_MAX=0` in `.env` turns pictures off. Restart `composer run dev` after changing `.env`.
 
 ## Phase 3: Admin
 
-- [ ] Login, and `php artisan admin:create`
-- [ ] Remove the starter test user from DatabaseSeeder, because its password is public
-- [ ] Table of confessions, with their pictures
-- [ ] "Accept new confessions" switch
-- [ ] CSV download
-- [ ] Ask Onin how he wants to back up pictures, because a CSV can't hold them
-- [ ] The admin half of checks 8 and 27
+- [x] Login, and `php artisan admin:create`
+- [x] The starter test user removed from DatabaseSeeder, because its password is public
+- [x] Table of confessions, with their pictures
+- [x] "Accept new confessions" switch
+- [x] CSV download, and the empty page with "Copy link"
+- [x] Tests for checks 14 to 16, and the admin half of checks 8 and 27
+- [x] Onin's pages looked at from 320 to 1440 px, with nothing cut off or overlapping
+
+Onin runs `php artisan admin:create` himself, in PowerShell. The tests run it only in `app_test`, with made-up answers.
+
+Check 16 was also done by hand on 25 December 2026. A downloaded file with names and confessions that start with `=`, `+`, `-`, `@` and a tab was opened in Excel. All of it was plain text, with ñ, emoji and line breaks in place.
+
+Onin decided to leave a download for pictures until the site goes live (SPEC.md, section 17). Until then, the only copy of the pictures is in the database.
 
 ## Phase 4: Design
 
@@ -58,6 +64,7 @@ Onin asked for these on 25 December 2026. SPEC.md has the details, with checks 2
 - [ ] Tear effect
 - [ ] Link preview image
 - [ ] Style the error pages (page not found, server error) to match the design
+- [ ] `resources/js/read-all.js` counts lines when the page opens. Count them again once the new font has loaded, because it changes where lines break
 
 ## Phase 5: How-to animation
 

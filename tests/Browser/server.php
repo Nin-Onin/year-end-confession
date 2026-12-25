@@ -10,11 +10,14 @@
  */
 
 use App\Confessions\Confessions;
+use App\Models\User;
 use Carbon\Carbon;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Vite;
+use Illuminate\Support\Str;
 use Pdo\Pgsql;
 use Tests\AppTestSchema;
 
@@ -69,19 +72,52 @@ $app->booted(function () use ($app, $storage): void {
         config(['database.connections.pgsql.sslmode' => 'broken, so connecting fails at once']);
     }
 
-    // The real switch is one row that every test would share, so tests/Feature
-    // covers that row and this covers what visitors see.
-    if (isset($_SERVER['HTTP_X_TEST_SWITCHED_OFF'])) {
-        $app->bind(Confessions::class, fn () => new class extends Confessions
+    // All tests share one switch, and one table that nothing can be deleted from. So a
+    // test can ask for a switch of its own, and for Onin to see only its confessions.
+    // tests/Feature covers the real switch and the whole table.
+    $app->bind(Confessions::class, fn () => new class($storage) extends Confessions
+    {
+        public function __construct(private readonly string $storage) {}
+
+        public function isOpen(): bool
         {
-            public function isOpen(): bool
-            {
-                return false;
-            }
-        });
-    }
+            return match (true) {
+                isset($_SERVER['HTTP_X_TEST_SWITCHED_OFF']) => false,
+                isset($_SERVER['HTTP_X_TEST_OWN_SWITCH']) => ! is_file($this->switchedOff()),
+                default => parent::isOpen(),
+            };
+        }
+
+        public function setOpen(bool $isOpen): void
+        {
+            $isOpen ? @unlink($this->switchedOff()) : touch($this->switchedOff());
+        }
+
+        protected function newestFirst(): Builder
+        {
+            $words = $_SERVER['HTTP_X_TEST_ONLY'] ?? null;
+
+            return $words === null
+                ? parent::newestFirst()
+                : parent::newestFirst()->whereRaw('strpos(anonymous_name || confession, ?) > 0', [$words]);
+        }
+
+        private function switchedOff(): string
+        {
+            return $this->storage.'/switched-off-'.sha1($_SERVER['HTTP_X_TEST_OWN_SWITCH']);
+        }
+    });
 
     Route::get('/_test/ready', fn () => DB::table('site_settings')->count() === 1 ? 'ready' : abort(500));
+
+    // An account for one test, so logging out in one can't log out another.
+    Route::post('/_test/account', fn () => User::factory()->create(['email' => Str::uuid().'@example.com'])->email);
+
+    // Saves these confessions as they are, with any name and time.
+    Route::post('/_test/save', fn (Request $request) => DB::table('confessions')->insert(array_map(
+        fn (array $row): array => $row + ['code_hash' => str_repeat('0', 64), 'submit_key' => (string) Str::uuid()],
+        $request->json()->all(),
+    )));
 
     // The saved rows whose confession contains this text.
     Route::post('/_test/rows', fn (Request $request) => DB::select(

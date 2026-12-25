@@ -10,25 +10,31 @@ use Illuminate\Support\Facades\File;
 use Symfony\Component\HttpFoundation\IpUtils;
 
 /**
- * Counts the wrong codes typed on each network, so nobody can guess their way
- * into someone else's confessions (SPEC.md, section 11). Sending is never counted.
+ * Counts the wrong codes and failed logins on each network, so nobody can guess
+ * their way in (SPEC.md, section 11). Right ones don't count, and sending is never
+ * counted.
  */
-final class WrongCodes
+enum WrongGuesses: string
 {
-    private const ALLOWED = 10;
-
-    private const SECONDS = 10 * 60;
-
-    public function __construct(private readonly RateLimiter $limiter) {}
+    case Codes = 'wrong codes';
+    case Logins = 'failed logins';
 
     public function areTooMany(Request $request): bool
     {
-        return $this->limiter->tooManyAttempts($this->key($request), self::ALLOWED);
+        return $this->limiter()->tooManyAttempts($this->key($request), $this->allowed());
     }
 
     public function add(Request $request): void
     {
-        $this->limiter->increment($this->key($request), self::SECONDS);
+        $this->limiter()->increment($this->key($request), $this->minutes() * 60);
+    }
+
+    /**
+     * What to say when there were too many.
+     */
+    public function message(): string
+    {
+        return "Too many {$this->value}. Wait {$this->minutes()} minutes and try again.";
     }
 
     /**
@@ -36,7 +42,7 @@ final class WrongCodes
      * key is read again, and these keys change every day, so the scrambled IP
      * addresses would stay on disk. The privacy page says they're gone in a day.
      */
-    public function deleteOld(): void
+    public static function deleteOld(): void
     {
         $counts = Cache::store(config('cache.limiter'));
 
@@ -53,18 +59,39 @@ final class WrongCodes
         }
     }
 
+    private function allowed(): int
+    {
+        return match ($this) {
+            self::Codes => 10,
+            self::Logins => 5,
+        };
+    }
+
+    private function minutes(): int
+    {
+        return match ($this) {
+            self::Codes => 10,
+            self::Logins => 15,
+        };
+    }
+
     /**
      * A scrambled form of the visitor's network. It can't be turned back into an
      * IP address without APP_KEY, and it's different every day.
      */
     private function key(Request $request): string
     {
-        $keyForToday = hash_hmac('sha256', 'wrong codes on '.now()->toDateString(), config('app.key'));
+        $keyForToday = hash_hmac('sha256', $this->value.' on '.now()->toDateString(), config('app.key'));
 
         // One IPv6 connection owns billions of addresses that share their first
         // half, so count that half. An IPv4 address is counted whole.
         $network = IpUtils::anonymize($request->ip(), v4Bytes: 0, v6Bytes: 8);
 
         return hash_hmac('sha256', $network, $keyForToday);
+    }
+
+    private function limiter(): RateLimiter
+    {
+        return app(RateLimiter::class);
     }
 }

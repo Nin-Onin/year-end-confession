@@ -41,7 +41,7 @@ export function forgetDraft() {
     attempt(() => sessionStorage.removeItem(PICTURES));
 }
 
-/** Remembers when "Hide from this device" was used in this tab. */
+/** Remembers when "Hide from this device" or "Log out" was used in this tab. */
 export function rememberHiding() {
     attempt(() => sessionStorage.setItem(HIDDEN_AT, String(Date.now())));
 }

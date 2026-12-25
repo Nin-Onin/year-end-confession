@@ -46,6 +46,8 @@ class SecurityHeadersTest extends TestCase
         return [
             'the welcome page' => ['/', 200],
             'My confessions' => ['/mine', 200],
+            'the login page' => ['/admin/login', 200],
+            'a page that needs a login' => ['/admin', 302],
             'a page that is not found' => ['/no-such-page', 404],
             'a server error' => ['/_test/error', 500],
         ];

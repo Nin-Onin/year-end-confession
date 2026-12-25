@@ -1,9 +1,10 @@
 /*
- * The "Copy" buttons beside codes.
+ * The "Copy" buttons beside codes, and Onin's "Copy link".
  */
 
 for (const button of document.querySelectorAll('[data-copy]')) {
     const label = button.querySelector('span');
+    const usual = label.textContent;
     let timer;
 
     button.hidden = false;
@@ -11,7 +12,7 @@ for (const button of document.querySelectorAll('[data-copy]')) {
         if (await copy(button.dataset.copy)) {
             label.textContent = 'Copied';
             clearTimeout(timer);
-            timer = setTimeout(() => (label.textContent = 'Copy'), 2000);
+            timer = setTimeout(() => (label.textContent = usual), 2000);
         }
 
         button.focus();

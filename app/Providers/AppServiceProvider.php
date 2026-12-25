@@ -2,7 +2,7 @@
 
 namespace App\Providers;
 
-use App\Confessions\WrongCodes;
+use App\Confessions\WrongGuesses;
 use Illuminate\Foundation\DevCommands;
 use Illuminate\Support\ServiceProvider;
 
@@ -24,10 +24,10 @@ class AppServiceProvider extends ServiceProvider
         // The site has no queued jobs, so "composer run dev" doesn't need a worker.
         DevCommands::except('queue');
 
-        // After a page is sent, delete the counts of wrong codes that have run out. If
+        // After a page is sent, delete the counts of wrong guesses that have run out. If
         // that fails, it's logged, and the page that was just sent stays as it is.
-        $this->app->terminating(function (WrongCodes $wrongCodes): void {
-            rescue(fn () => $wrongCodes->deleteOld());
+        $this->app->terminating(function (): void {
+            rescue(WrongGuesses::deleteOld(...));
         });
     }
 }
