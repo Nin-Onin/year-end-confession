@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Confessions\WrongGuesses;
+use Illuminate\Foundation\Console\ServeCommand;
 use Illuminate\Foundation\DevCommands;
 use Illuminate\Support\ServiceProvider;
 
@@ -23,6 +24,10 @@ class AppServiceProvider extends ServiceProvider
     {
         // The site has no queued jobs, so "composer run dev" doesn't need a worker.
         DevCommands::except('queue');
+
+        // On Windows, these say where temporary files go. "php artisan serve" leaves them
+        // out, and then "Download CSV" fails once the file is bigger than 2 MB.
+        array_push(ServeCommand::$passthroughVariables, 'TEMP', 'TMP');
 
         // After a page is sent, delete the counts of wrong guesses that have run out. If
         // that fails, it's logged, and the page that was just sent stays as it is.
