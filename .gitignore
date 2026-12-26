@@ -13,6 +13,7 @@
 /.vscode
 /.zed
 /auth.json
+/design/built
 /node_modules
 /playwright-report
 /public/build

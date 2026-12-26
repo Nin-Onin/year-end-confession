@@ -7,8 +7,6 @@ import { button, expect, logIn, sendAndWait, test, unique, writeAs } from './sit
  */
 
 const wall = (page) => page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor);
-/** The logo that shows. There's one with black letters and one with light letters. */
-const logo = (page) => page.locator('.logo img').filter({ visible: true });
 
 for (const [phone, choice] of [
     ['light', 'Dark'],
@@ -130,19 +128,15 @@ test('the light/dark button works with the keyboard and keeps its place', async 
 
 test('the logo can be seen in both themes', async ({ page }) => {
     await page.goto('/');
+    const logo = page.locator('.logo img');
 
+    // One logo, with white letters, on a bar that is red in both.
     for (const phone of ['dark', 'light']) {
         await page.emulateMedia({ colorScheme: phone });
-        await expect(logo(page)).toHaveAttribute('src', `/logo-for-${phone}.webp`);
+        await expect(logo).toBeVisible();
+        await expect(page.getByRole('banner')).toHaveCSS('background-color', 'rgb(207, 16, 32)');
     }
 
-    // The other way around from the phone, once someone chooses.
-    await button(page, 'Dark').tap();
-    await expect(logo(page)).toHaveAttribute('src', '/logo-for-dark.webp');
-    await page.emulateMedia({ colorScheme: 'dark' });
-    await button(page, 'Light').tap();
-    await expect(logo(page)).toHaveAttribute('src', '/logo-for-light.webp');
-
-    // Both have arrived, so the change shows at once.
-    expect(await page.locator('.logo img').evaluateAll((images) => images.map((image) => image.naturalWidth))).toEqual([480, 480]);
+    await expect(logo).toHaveAttribute('src', '/logo/logo.svg');
+    expect(await logo.evaluate((image) => image.naturalWidth)).toBeGreaterThan(0);
 });

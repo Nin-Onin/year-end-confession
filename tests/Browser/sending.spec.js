@@ -99,7 +99,7 @@ test('check 11: after New Year the year is gone, and sending still works', async
     await page.setExtraHTTPHeaders({ 'X-Test-Clock': '2027-01-02 09:00' });
 
     await page.goto('/');
-    await expect(page.getByRole('heading')).toHaveText('What do you want to say to ONIN?');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('What do you want to say to ONIN?');
     await expect(page.locator('main')).not.toContainText(/2026|left in|Last day/);
 
     await button(page, 'Message to Onin').tap();

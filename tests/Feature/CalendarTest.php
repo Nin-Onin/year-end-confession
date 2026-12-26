@@ -10,12 +10,13 @@ use Tests\TestCase;
 use Tests\Visitor;
 
 /**
- * SPEC.md, section 8: the date on the calendar, and which days are red.
+ * SPEC.md, section 8: the date on the slip, and on the pages that still have the calendar the
+ * date and which days are red.
  */
 class CalendarTest extends TestCase
 {
     #[DataProvider('days')]
-    public function test_the_sheet_shows_todays_date_in_manila(string $utcTime, string $month, int $day, bool $isRed): void
+    public function test_every_page_shows_todays_date_in_manila(string $utcTime, string $month, int $day, bool $isRed): void
     {
         $this->instance(Confessions::class, new FakeConfessions);
         $this->travelTo(Carbon::parse($utcTime, 'UTC'));
@@ -23,16 +24,15 @@ class CalendarTest extends TestCase
         $loginPage = $visitor->get('/');
         $visitor->logInWithGoogle('maria@gmail.com');
 
-        foreach ([$loginPage, ...array_map($visitor->get(...), ['/', '/name', '/privacy', '/no-such-page'])] as $page) {
+        foreach ([$loginPage, $visitor->get('/')] as $page) {
+            $page->assertSeeTextInOrder(['Date', "{$day} ".substr($month, 0, 3).' '.substr($month, -4), 'Confession'])
+                ->assertDontSee('class="month"', false);
+        }
+
+        foreach (array_map($visitor->get(...), ['/name', '/privacy', '/no-such-page']) as $page) {
             $page->assertSee("<span class=\"month\">{$month}</span>", false)
                 ->assertSee('<span class="'.($isRed ? 'day text-red' : 'day')."\">{$day}</span>", false);
         }
-
-        // The page that is torn off in the how-to animation (section 9).
-        $visitor->get('/')->assertSeeInOrder([
-            '<span class="'.($isRed ? 'torn-day text-red' : 'torn-day')."\">{$day}</span>",
-            '<span class="torn-month">'.substr($month, 0, 3).' '.substr($month, -4).'</span>',
-        ], false);
     }
 
     /**

@@ -306,11 +306,12 @@ test('every public screen starts with the logo and the way to My confessions', a
     await checkTop('the login page');
 });
 
-test('the keyboard gets to every control, and a blue line shows where it is', async ({ page, browserName }) => {
+test('the keyboard gets to every control, and a line shows where it is', async ({ page, browserName }) => {
     // Safari skips links, unless someone turns that off in its settings. A test can't.
     const reachable = (browserName === 'webkit' ? '' : 'a, ') + 'button, summary, input, textarea';
-    // The blue of links. check() measures how well those stand out.
-    const LINE = { light: 'solid 3px rgb(27, 75, 155)', dark: 'solid 3px rgb(147, 184, 255)' };
+    // The color of the text, and white on the red bar. check() measures how well those stand out.
+    const LINE = { light: 'solid 3px rgb(20, 20, 20)', dark: 'solid 3px rgb(244, 244, 242)' };
+    const LINE_ON_RED = 'solid 3px rgb(255, 255, 255)';
     const tabThrough = async (paths) => {
         for (const [path, colorScheme] of paths.flatMap((path) => [[path, 'light'], [path, 'dark']])) {
             await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
@@ -330,9 +331,14 @@ test('the keyboard gets to every control, and a blue line shows where it is', as
             }
 
             const names = await controls.evaluateAll((all) =>
-                all.map((one) => (one.getAttribute('aria-label') ?? (one.textContent.trim() || one.name)).slice(0, 30)),
+                all.map((one) => [
+                    (one.getAttribute('aria-label') ?? (one.textContent.trim() || one.name)).slice(0, 30),
+                    one.closest('.bar') !== null,
+                ]),
             );
-            expect(lines, `${path} in ${colorScheme}`).toEqual(names.map((name) => [name, LINE[colorScheme]]));
+            expect(lines, `${path} in ${colorScheme}`).toEqual(
+                names.map(([name, isOnRed]) => [name, isOnRed ? LINE_ON_RED : LINE[colorScheme]]),
+            );
         }
     };
 
@@ -362,7 +368,7 @@ test('check 17: from 900 px the button is left of the animation, and below that 
         const [start, animation] = await areas();
         expect(start.x + start.width, `at ${width} px`).toBeLessThan(animation.x);
         expect(start.y, `at ${width} px`).toBeGreaterThan(animation.y);
-        expect(start.y + start.height, `at ${width} px`).toBeLessThan(animation.y + animation.height);
+        expect(start.y + start.height, `at ${width} px`).toBeLessThan(640);
     }
 });
 

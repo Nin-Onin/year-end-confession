@@ -69,7 +69,7 @@ On an iPhone with the keyboard open, people may have to scroll a little to reach
 
 After changing the colors in `tailwind.config.js`, restart `composer run dev`. Until then it keeps the old ones, and pages can lose their design.
 
-`resources/link-preview.html` makes the link preview image. The command is at the top of that file.
+The link preview image from this phase was replaced with the new look, and so was the page that made it.
 
 ## Phase 5: How-to animation
 
@@ -127,7 +127,7 @@ Onin asked for these, and they're in SPEC.md now:
 
 The database still refuses every other delete. The migration `let_onin_delete_a_confession` makes the one exception (SPEC.md, section 10).
 
-`php resources/logo.php` makes the small logos again after a change of `assets/logo/logo_2300by832.png`.
+The logo files from this phase were replaced with the new look. They're still in the git history.
 
 "Download CSV" used to fail on Windows once the file was bigger than 2 MB. That's fixed too, with a test (`DevServerTest`).
 
@@ -202,3 +202,40 @@ On a built version, after everything above. All 221 PHP tests pass, and all 173 
 An accessibility check (axe-core) found no mistakes in 23 pages and states, in light and dark, at 360 and 1440 px.
 
 Checks 22 to 26 wait for the live site: the link in Messenger, 100 people in one minute, the scheduled read of the database, https with secure cookies, and a real iPhone and Android phone with Google's real login.
+
+## New look, stage 1: the shared parts, the login page and Welcome
+
+Onin's brief is in `design/BRIEF.md`: a printed message slip in two copies instead of the calendar. It's done in three stages, and nothing on the site works differently. The results above are from before it.
+
+Onin decided on 26 December 2026:
+
+- The Google login stays, and so does the button "Message to Onin". "Never asked for" lists only what's true: phone number, location, contacts and files.
+- The pink strip of the slip says "Your copy" and "My confessions", because the private codes are gone.
+- The countdown is back with its old words. The crisis hotline comes back with stage 2.
+
+- [x] New colors, a second font (Courier Prime) for what people type or receive, the red bar with the new logo, buttons, boxes and icons
+- [x] One slip for all pages, `resources/views/components/slip.blade.php`. Each page shows it at another moment.
+- [x] Welcome with the countdown and the row "What you can send", "What Onin sees" and "Never asked for"
+- [x] The how-to animation with the slip: the name and the message type themselves, the white copy goes to Onin in a red envelope, and the pink one stays.
+- [x] The login page in the same look, with the slip still empty
+- [x] New tab icon, home screen icons and link preview image, all from `design/logo`
+- [x] The old logo files, and the two scripts that made them and the link preview, are gone.
+- [ ] Stage 2: all the other pages. Until then they have the old layout in the new colors.
+- [ ] Stage 3: the last checks, and new sections 7, 8 and 9 in SPEC.md
+
+Results on a built version: all 227 PHP tests and all 173 browser tests in Chromium and WebKit pass. The first visit loads 151 KB, and 250 is allowed. An accessibility check (axe-core) found no mistakes on the login page and Welcome, at 390 and 1366 px, in light and dark. Impeccable's design checker had one note, that the heading on Welcome is large. The brief sets that size.
+
+After this change, `composer run dev` has to be restarted, because the colors in `tailwind.config.js` are new.
+
+No test was deleted. These changed ("B" and "P" as in the table above):
+
+| Test | Why |
+|---|---|
+| B `how-to` | The drawing is new: the slip, the envelope and the pink copy. The three steps, their times, Pause, the still pictures and the list for screen readers are checked as before. |
+| B `layout` | The background has new colors. Text under 15 px counts as a mistake now, and not only under 14. |
+| B `theme` | There's one logo on a red bar, and not one for each theme. |
+| B `screens` | The line around the control in use is black or white, and not blue. On a computer, the button on Welcome has to be in sight without scrolling. Before, it had to end above the end of the animation. |
+| B `sending` | Welcome has four headings now, so the test for 2027 names the main one. |
+| P `WelcomePageTest` | The texts are in a new order. The tests of the countdown are back, and a new one checks that "What Onin sees" shows the visitor's own Google account. |
+| P `CalendarTest` | The login page and Welcome show the date on the slip. The other pages still have the calendar. |
+| P `SecurityHeadersTest` | Its made-up build has the second font too. |

@@ -2,24 +2,29 @@ import plugin from 'tailwindcss/plugin';
 
 /*
  * The colors from SPEC.md, section 8, each as [light, dark]. Every text color has to be
- * easy to read on both the wall and the sheet. The browser tests check that.
+ * easy to read on "page", "fill" and "copy". The browser tests check that.
  */
 const colors = {
-    wall: ['#DDE8E4', '#111926'],
-    sheet: ['#FFFFFF', '#1C2737'],
-    ink: ['#17202E', '#F1F4F7'],
-    soft: ['#475467', '#B3BECC'],
-    red: ['#C0141C', '#FF7D76'],
-    'on-red': ['#FFFFFF', '#1B0B0B'],
-    blue: ['#1B4B9B', '#93B8FF'],
-    line: ['#6F7F7B', '#6B7C94'],
-    // Google's own, only for "Continue with Google".
-    google: ['#FFFFFF', '#131314'],
-    'google-ink': ['#1F1F1F', '#E3E3E3'],
-    'google-line': ['#747775', '#8E918F'],
+    page: ['#FFFFFF', '#131313'],
+    fill: ['#EEF0EF', '#1F1F1E'],
+    copy: ['#FDE4E7', '#3A1C21'],
+    ink: ['#141414', '#F4F4F2'],
+    soft: ['#4D4D4D', '#BDBDBA'],
+    rule: ['#141414', '#8C8C89'],
+    thin: ['#B4B8B6', '#4B4B49'],
+    red: ['#CF1020', '#CF1020'],
+    // While a mouse is over something red, or a finger on it.
+    'red-touched': ['#B00C1A', '#B00C1A'],
+    'on-red': ['#FFFFFF', '#FFFFFF'],
+    error: ['#B50D1B', '#FF8F8F'],
+    // Only for "Continue with Google". Google has a dark and a light version of its button.
+    // Each page gets the one that stands out on it.
+    google: ['#131314', '#FFFFFF'],
+    'google-ink': ['#E3E3E3', '#1F1F1F'],
+    'google-line': ['#8E918F', '#747775'],
 };
 
-/** One theme, as CSS variables such as "--wall". */
+/** One theme, as CSS variables such as "--page". */
 const variables = (name, place) => ({
     'color-scheme': name,
     ...Object.fromEntries(Object.entries(colors).map(([color, themes]) => [`--${color}`, themes[place]])),
@@ -33,11 +38,17 @@ export default {
     content: ['./resources/**/*.blade.php', './resources/**/*.js'],
     theme: {
         colors: Object.fromEntries(Object.keys(colors).map((color) => [color, `var(--${color})`])),
-        fontFamily: { sans: ['"Archivo Variable"', 'system-ui', 'sans-serif'] },
+        fontFamily: {
+            // Everything the site says.
+            sans: ['"Archivo Variable"', 'system-ui', 'sans-serif'],
+            // Everything people type or receive. Until the font is there, a letter of the
+            // others is just as wide, so no line breaks in another place.
+            typed: ['"Courier Prime"', '"Courier New"', 'Courier', 'monospace'],
+        },
         screens: {
             phone: { max: '699.98px' },
             tablet: '700px',
-            // Welcome has room for two columns.
+            // The question and the slip have room beside each other.
             desktop: '900px',
         },
         extend: {},

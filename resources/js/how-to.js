@@ -8,11 +8,12 @@
 const LENGTH = 13;
 const MOMENTS = [
     { at: 0, step: 1 },
-    { at: 2.6, step: 1, does: 'tap' },
     { at: 3.5, step: 2 },
-    { at: 7, step: 2, does: 'tap' },
-    { at: 7.9, step: 2, does: 'tear' },
-    { at: 8.5, step: 3 },
+    // The envelope comes, the white copy slides into it, and the envelope goes.
+    { at: 7, step: 2, does: 'come' },
+    { at: 7.8, step: 2, does: 'slide' },
+    { at: 8.5, step: 3, does: 'go' },
+    { at: 9.2, step: 3 },
 ];
 const TYPING = [
     { step: 1, from: 0.4, to: 1.8 },
@@ -33,13 +34,14 @@ if (howTo) {
 }
 
 function setUp(howTo) {
-    const steps = [...howTo.querySelectorAll('li')];
+    const slip = howTo.querySelector('.how-to-slip');
+    const pictures = howTo.querySelectorAll('.picture');
     const button = howTo.querySelector('button');
     const [pauseIcon, playIcon] = button.children;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const typing = TYPING.map(({ step, from, to }) => {
-        const typed = steps[step - 1].querySelector('.typed');
-        const rest = steps[step - 1].querySelector('.rest');
+        const typed = pictures[step - 1].querySelector('.typed');
+        const rest = pictures[step - 1].querySelector('.rest');
 
         return { typed, rest, words: typed.textContent, from, to };
     });
@@ -69,7 +71,7 @@ function setUp(howTo) {
             playOrStop();
         },
         { threshold: LOOK_AGAIN_AT },
-    ).observe(howTo.querySelector('ol'));
+    ).observe(slip);
 
     show();
     button.classList.remove('invisible');
@@ -102,7 +104,7 @@ function setUp(howTo) {
 
         if (moment !== current) {
             moment = current;
-            steps.forEach((step, i) => step.classList.toggle('is-current', i === current.step - 1));
+            howTo.dataset.step = current.step;
             howTo.dataset.does = current.does ?? '';
         }
 

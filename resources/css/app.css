@@ -1,6 +1,6 @@
 /*
- * The look of the site: the last page of a wall calendar (SPEC.md, section 8). The
- * colors of both themes are in tailwind.config.js.
+ * The look of the site: a printed message slip with a white copy and a pink one (SPEC.md,
+ * section 8). The colors of both themes are in tailwind.config.js.
  */
 
 /* Pages load the file with the Latin letters. The other two load only when someone
@@ -11,6 +11,15 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Everything people type or receive. The package has this rule too, but without the quotes
+   around "woff2", and older browsers skip a font that is written like that. */
+@font-face {
+    font-family: 'Courier Prime';
+    font-weight: 400;
+    font-display: swap;
+    src: url('@fontsource/courier-prime/files/courier-prime-latin-400-normal.woff2') format('woff2');
+}
+
 @layer base {
     /* A class like "flex" would otherwise show something that should be hidden. */
     [hidden] {
@@ -18,22 +27,19 @@
     }
 
     html {
-        @apply bg-wall;
+        @apply bg-page;
         /* The space at both sides of the page. Someone who sets very large text needs that
            room for words, so spaces like this one never take more than a small part of the
            screen. At the usual size, that makes no difference. */
         --edge: min(1rem, 5vw);
     }
 
-    @screen tablet {
-        html {
-            --edge: min(2rem, 5vw);
-        }
-    }
-
     /* 17 px text, inputs included. iPhones zoom in on an input with less than 16. */
     body {
-        @apply text-ink;
+        @apply flex flex-col text-ink;
+        /* So the end of a short page is at the end of the screen. */
+        min-height: 100vh;
+        min-height: 100svh;
         font-size: 1.0625rem;
         line-height: 1.55;
         /* Breaks a long word or link, so it can't push the page sideways. Not "anywhere",
@@ -41,24 +47,50 @@
         overflow-wrap: break-word;
     }
 
+    main {
+        flex: 1 0 auto;
+        padding-block: 2rem 3rem;
+    }
+
     h1 {
-        font-size: clamp(min(2rem, 16vw), 6vw, 3.75rem);
-        font-stretch: 78%;
+        font-size: clamp(min(2.1rem, 13vw), 4.4vw, 3.7rem);
+        font-stretch: 94%;
         font-weight: 800;
-        line-height: 1.05;
+        line-height: 1;
+        letter-spacing: -0.022em;
         /* So the last line isn't a single word. Older browsers skip this. */
         text-wrap: balance;
     }
 
     h2 {
-        font-size: 1.25rem;
-        font-weight: 800;
-        line-height: 1.3;
+        font-size: 1.4375rem;
+        font-weight: 750;
+        line-height: 1.2;
+        letter-spacing: -0.01em;
+    }
+
+    p {
+        text-wrap: pretty;
     }
 
     a,
     summary {
-        @apply text-blue underline underline-offset-4;
+        color: inherit;
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 0.25em;
+    }
+
+    @media (hover: hover) {
+        a:hover,
+        summary:hover {
+            text-decoration-thickness: 2px;
+        }
+    }
+
+    input,
+    textarea {
+        caret-color: var(--ink);
     }
 
     input::placeholder,
@@ -67,26 +99,144 @@
         opacity: 1;
     }
 
+    ::selection {
+        background: var(--ink);
+        color: var(--page);
+    }
+
     /* A rule of its own, because early iOS 15 doesn't know it and drops the whole rule.
        Its own ring shows there. */
     :focus-visible {
-        outline: 3px solid var(--blue);
+        outline: 3px solid var(--ink);
         outline-offset: 3px;
+    }
+
+    @screen tablet {
+        body {
+            font-size: 1.125rem;
+        }
+    }
+
+    @screen desktop {
+        html {
+            --edge: min(2rem, 5vw);
+        }
+
+        main {
+            padding-block: 4.5rem 5rem;
+        }
+
+        /* Very large words have less room here, beside the slip. */
+        h1 {
+            font-size: clamp(min(2.1rem, 6vw), 4.4vw, 3.7rem);
+        }
     }
 }
 
 /* What every page uses. */
 @layer components {
     .frame {
-        max-width: 74rem;
+        width: 100%;
+        max-width: calc(72.5rem + 2 * var(--edge));
         margin-inline: auto;
         /* Next to a notch when the phone is on its side. */
         padding-inline: max(var(--edge), env(safe-area-inset-left)) max(var(--edge), env(safe-area-inset-right));
     }
 
-    .centered {
-        max-width: 48rem;
-        margin-inline: auto;
+    /* The question on the left and the slip on the right, or under it on a phone. Without
+       the zeros, a long email address would make its column wider than the screen. */
+    .sides {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2.25rem min(4.5rem, 8vw);
+        align-items: start;
+    }
+
+    @screen desktop {
+        .sides {
+            grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+        }
+
+        .sides > .slip .slip-confession {
+            min-height: 10.5rem;
+        }
+    }
+
+    /* On the two pages that people see first. */
+    .first-heading {
+        font-size: clamp(min(2.6rem, 13vw), 5.5vw, 4.6rem);
+    }
+
+    @screen desktop {
+        .first-heading {
+            font-size: clamp(min(2.6rem, 8vw), 5.5vw, 4.6rem);
+        }
+    }
+
+    /* The red bar at the top. */
+    .bar {
+        padding-top: env(safe-area-inset-top);
+        background: var(--red);
+        color: var(--on-red);
+    }
+
+    .bar .frame {
+        display: flex;
+        align-items: center;
+        gap: min(1.75rem, 5vw);
+        min-height: 3.75rem;
+    }
+
+    .bar a {
+        font-size: 1.0625rem;
+        font-weight: 600;
+        text-decoration-line: none;
+    }
+
+    @media (hover: hover) {
+        .bar a:hover {
+            text-decoration-line: underline;
+        }
+    }
+
+    .bar :focus-visible {
+        outline-color: var(--on-red);
+    }
+
+    .logo {
+        @apply tap;
+        margin-right: auto;
+    }
+
+    .logo img {
+        width: auto;
+        height: min(1.875rem, 9vw);
+    }
+
+    @screen tablet {
+        .bar .frame {
+            min-height: 4.25rem;
+        }
+
+        .logo img {
+            height: min(2.25rem, 5vw);
+        }
+    }
+
+    /* The end of a page. */
+    .end {
+        border-top: 2px solid var(--rule);
+        font-size: 1rem;
+    }
+
+    .end .frame {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        column-gap: 1.5rem;
+        min-height: 4.5rem;
+        padding-block: 0.5rem max(0.5rem, env(safe-area-inset-bottom));
     }
 
     /* Easy to tap: at least 44 px high. */
@@ -94,29 +244,45 @@
         @apply inline-flex min-h-11 items-center;
     }
 
+    /* The second button of a page has only an outline. */
     .button {
-        @apply inline-flex min-h-11 items-center justify-center border-2 border-line py-1.5 text-center font-semibold text-ink no-underline;
+        @apply inline-flex min-h-11 items-center justify-center border-2 border-rule py-1.5 text-center font-semibold no-underline;
         padding-inline: min(1rem, 5vw);
     }
 
-    .button[aria-pressed='true'] {
-        @apply border-ink bg-ink text-sheet;
+    .button[aria-pressed='true'],
+    .button-ink {
+        @apply border-ink bg-ink text-page;
     }
 
     .button[aria-disabled='true'] {
         opacity: 0.7;
     }
 
-    /* One on each screen, for the main action. */
+    /* One on each page: the way to send, or to the next step. The arrow is the one from
+       the logo. */
     .button-main {
-        @apply min-h-[3.25rem] border-red bg-red font-bold text-on-red;
-        padding-inline: min(1.75rem, 8.75vw);
+        @apply min-h-[3.75rem] justify-between border-red bg-red text-left font-bold text-on-red;
+        gap: min(1.125rem, 4vw);
+        padding-inline: min(1.375rem, 6vw);
+        font-size: 1.1875rem;
+        line-height: 1.3;
+    }
+
+    .button-main::after {
+        content: '';
+        flex: none;
+        width: 1.5625rem;
+        aspect-ratio: 755 / 500;
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 755 500'%3E%3Cpath fill='%23fff' d='M0 182.5h390V0l365 250-365 250V317.5H0z'/%3E%3C/svg%3E") center / contain no-repeat;
     }
 
     /* The main action where someone still has to log in, the way Google wants it to look. */
     .button-google {
-        @apply min-h-[3.25rem] gap-3 border border-google-line bg-google text-google-ink;
-        padding-inline: min(1.25rem, 6vw);
+        @apply min-h-[3.75rem] gap-3 border border-google-line bg-google text-google-ink;
+        padding-inline: min(1.5rem, 6vw);
+        font-size: 1.1875rem;
+        line-height: 1.3;
     }
 
     .button-google img {
@@ -127,80 +293,542 @@
         .button:hover {
             border-color: var(--ink);
         }
+
+        .button-main:hover {
+            @apply border-red-touched bg-red-touched;
+        }
+    }
+
+    .button-main:active {
+        @apply border-red-touched bg-red-touched;
     }
 
     /* A button that does something small on the page, such as "Read all". */
     .link {
-        @apply tap text-blue underline underline-offset-4;
+        @apply tap underline underline-offset-4;
+        text-decoration-thickness: 1px;
     }
 
-    .box {
-        @apply block min-h-12 w-full appearance-none rounded-none border-2 border-line bg-sheet px-3 py-2;
-    }
-
-    /* Stays on the page when empty, so screen readers announce a new error. */
+    /* Stays on the page when empty, so screen readers announce a new error. The icon says
+       "error" to someone who can't see the color. */
     .error {
-        @apply font-semibold text-red;
+        @apply font-semibold text-error;
     }
 
     .error:not(:empty) {
         margin-block: 0.75rem;
     }
 
-    /* In the color of its button. */
+    .error:not(:empty)::before {
+        content: '';
+        display: inline-block;
+        width: 1.25em;
+        height: 1.25em;
+        margin-right: 0.5em;
+        background: currentColor;
+        vertical-align: -0.27em;
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4'%3E%3Cpath d='M2.2 2.2h19.6v19.6H2.2zM12 6.4v7.2M12 15.8v2.4'/%3E%3C/svg%3E") center / contain no-repeat;
+    }
+
+    /* All in one style, and in the color of their button. */
     .icon {
         width: 1.5rem;
         height: 1.5rem;
-        fill: currentColor;
+        fill: none;
         stroke: currentColor;
-        stroke-width: 2;
+        stroke-width: 2.4;
     }
 
     /* The moon or the sun: dark or light. */
     .theme-switch {
-        @apply tap w-11 justify-center text-blue;
-        /* The button is wider than its icon. This way the icon ends where the page ends. */
-        margin-right: calc(-1 * min(0.625rem, 0.6 * var(--edge)));
+        @apply inline-flex h-11 w-11 flex-none items-center justify-center;
+        border: 2px solid currentColor;
+    }
+}
+
+/*
+ * The slip. Its boxes lie on a dark ground with a gap of one pixel between them, so every
+ * line between two boxes is there by itself, however the boxes wrap.
+ */
+@layer components {
+    .slip {
+        display: grid;
+        gap: 1px;
+        border: 2px solid var(--rule);
+        background: var(--rule);
     }
 
-    .theme-switch .icon,
-    .eye .icon {
+    .slip-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1px;
+    }
+
+    .slip-box {
+        min-width: 0;
+        padding: 0.75rem min(1rem, 4vw) 1rem;
+        background: var(--page);
+    }
+
+    /* "From" lies beside "To" and "Date" when there's room for a whole name, or else above
+       them. */
+    .slip-from {
+        flex: 5 1 13rem;
+    }
+
+    .slip-pair {
+        flex: 7 1 17.5rem;
+    }
+
+    .slip-to {
+        flex: 3 1 5.5rem;
+    }
+
+    .slip-date {
+        flex: 2 1 10.75rem;
+    }
+
+    .is-copy .slip-box {
+        background: var(--copy);
+    }
+
+    .slip-box.is-waiting {
+        background: var(--fill);
+    }
+
+    /* Inside the box, so nothing moves when the next one opens. */
+    .slip-box.is-open {
+        outline: 4px solid var(--ink);
+        outline-offset: -4px;
+    }
+
+    .slip-label {
+        margin-bottom: 0.1875rem;
+        color: var(--soft);
+        font-size: 0.9375rem;
+        font-weight: 600;
+        line-height: 1.375rem;
+    }
+
+    .slip-text {
+        @apply font-typed;
+        min-height: 1.8125rem;
+        font-size: 1.3125rem;
+        line-height: 1.8125rem;
+        /* Lines end where a typewriter would end them, on both copies. */
+        text-wrap: wrap;
+    }
+
+    .your-copy {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 0 1rem;
+        /* With the gap above it, a line of two pixels. */
+        margin-top: 1px;
+        padding: 0.8125rem min(1rem, 4vw);
+        background: var(--copy);
+        font-weight: 600;
+    }
+
+    .your-copy b {
+        font-weight: 700;
+    }
+
+    /* The white copy slides in between the two parts. */
+    .envelope {
+        position: relative;
+        aspect-ratio: 593 / 211;
+    }
+
+    .envelope,
+    .envelope-back {
+        background: var(--red);
+    }
+
+    .envelope-back,
+    .envelope-front {
+        position: absolute;
+        inset: 0;
+    }
+
+    .envelope svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+    }
+
+    .pocket {
+        fill: var(--red);
+    }
+
+    .fold {
         fill: none;
+        stroke: var(--page);
+        stroke-width: 8;
+        vector-effect: non-scaling-stroke;
     }
 
-    .logo {
-        @apply tap;
+    .envelope p {
+        position: absolute;
+        inset: auto 0 11%;
+        color: var(--on-red);
+        font-size: clamp(2.5rem, 11.8vw, 4.75rem);
+        font-weight: 800;
+        line-height: 1;
+        text-align: center;
+    }
+}
+
+/* Welcome. */
+@layer components {
+    /* The main button with the countdown beside it. On a phone, the countdown is under it,
+       with the way to My confessions. */
+    .start {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 1.5rem;
+        margin-top: 1.75rem;
     }
 
-    .logo img {
-        width: min(9.5rem, 45vw);
+    .facts {
+        display: grid;
+        margin-top: 3.5rem;
+        border-top: 2px solid var(--rule);
     }
 
-    @screen tablet {
-        .logo img {
-            width: min(11rem, 45vw);
+    .facts section {
+        min-width: 0;
+        padding-block: 1.75rem 2.25rem;
+    }
+
+    .facts section + section {
+        border-top: 1px solid var(--rule);
+    }
+
+    /* Down the first column, and then down the second one. Very large text gets one. */
+    .kinds {
+        columns: 2 7rem;
+        column-gap: 1rem;
+        margin-top: 0.875rem;
+    }
+
+    .kinds li {
+        padding-block: 0.25rem;
+        break-inside: avoid;
+    }
+
+    .rows {
+        margin-top: 0.875rem;
+        border-top: 2px solid var(--rule);
+    }
+
+    .rows > * {
+        padding-block: 0.625rem;
+        border-bottom: 1px solid var(--thin);
+    }
+
+    /* The answer goes under its question when there's too little room beside it. */
+    .rows > div {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 1rem;
+    }
+
+    .rows dt {
+        flex: 0 0 8.5rem;
+        font-weight: 650;
+    }
+
+    .rows dd {
+        @apply font-typed;
+        flex: 1 1 12rem;
+        min-width: 0;
+    }
+
+    .never span {
+        color: var(--soft);
+        text-decoration-line: line-through;
+        text-decoration-color: var(--red);
+        text-decoration-thickness: 2px;
+    }
+
+    @screen desktop {
+        .start {
+            margin-top: 2.25rem;
+        }
+
+        .facts {
+            grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) minmax(0, 3fr);
+            margin-top: 5.5rem;
+        }
+
+        .facts section {
+            padding: 2rem min(2rem, 2.8vw) 2.75rem;
+        }
+
+        .facts section:first-child {
+            padding-left: 0;
+        }
+
+        .facts section:last-child {
+            padding-right: 0;
+        }
+
+        .facts section + section {
+            border-top: 0;
+            border-left: 1px solid var(--rule);
         }
     }
+}
 
-    /* The black letters of the first logo would disappear on a dark page. These follow the
-       theme in the same way as the colors in tailwind.config.js. */
-    .logo img:last-child,
-    [data-theme='dark'] .logo img:first-child {
+/*
+ * The how-to animation on Welcome (SPEC.md, section 9). Without motion, it's three still
+ * pictures under each other, each with its caption.
+ */
+@layer components {
+    .pictures {
+        display: grid;
+        gap: 1.75rem;
+        /* Nothing in a picture reacts to a finger or a mouse. */
+        pointer-events: none;
+    }
+
+    .caption {
+        margin-bottom: 0.5rem;
+        font-weight: 700;
+    }
+
+    .pictures .envelope {
+        margin-bottom: 1rem;
+    }
+
+    /* The end of the last picture. */
+    .how-to .your-copy {
+        margin-top: 0;
+        border: 2px solid var(--rule);
+        border-top: 0;
+        pointer-events: none;
+    }
+
+    .steps button {
         display: none;
     }
 
-    [data-theme='dark'] .logo img:last-child {
-        display: block;
+    .how-to-title {
+        margin-top: 0.75rem;
+        color: var(--soft);
+        font-size: 1rem;
     }
+}
 
-    @media (prefers-color-scheme: dark) {
-        :root:not([data-theme]) .logo img:first-child {
+/* With motion, it's one slip that fills itself in, with the three captions in a row under
+   it. how-to.js says which step it is, what is typed and what moves. */
+@layer components {
+    @media (prefers-reduced-motion: no-preference) {
+        .how-to {
+            --state: paused;
+        }
+
+        .how-to.is-playing {
+            --state: running;
+        }
+
+        .how-to-slip {
+            display: grid;
+            gap: 1px;
+            border: 2px solid var(--rule);
+            background: var(--rule);
+        }
+
+        /* The pictures lie on top of each other, and each one is as tall as the tallest, so
+           nothing on the page moves. */
+        .pictures {
+            position: relative;
+            z-index: 0;
+            gap: 0;
+            overflow: hidden;
+        }
+
+        .picture {
+            display: grid;
+            grid-area: 1 / 1;
+            visibility: hidden;
+        }
+
+        [data-step='1'] .picture:nth-child(1),
+        [data-step='2'] .picture:nth-child(2),
+        [data-step='3'] .picture:nth-child(3),
+        [data-does='slide'] .picture:nth-child(3) {
+            visibility: visible;
+        }
+
+        .picture .caption {
             display: none;
         }
 
-        :root:not([data-theme]) .logo img:last-child {
-            display: block;
+        /* The pink copy lies under everything, the white one inside the envelope. */
+        .picture .slip {
+            position: relative;
+            z-index: 2;
+            grid-template-rows: auto 1fr;
+            border: 0;
         }
+
+        .picture .slip.is-copy {
+            z-index: 0;
+        }
+
+        .picture .slip-confession {
+            min-height: 10.5rem;
+        }
+
+        .pictures .envelope {
+            position: static;
+            aspect-ratio: auto;
+            margin: 0;
+        }
+
+        .envelope-back,
+        .envelope-front {
+            /* One pixel lower, so no line shows between it and the row under it. */
+            inset: auto 0 -1px;
+            height: 62%;
+            visibility: hidden;
+        }
+
+        .envelope-back {
+            z-index: 1;
+        }
+
+        .envelope-front {
+            z-index: 3;
+        }
+
+        .pictures .envelope p {
+            font-size: min(3.5rem, 11.8vw);
+        }
+
+        [data-does='come'] .envelope > *,
+        [data-does='slide'] .envelope > *,
+        [data-does='go'] .envelope > * {
+            visibility: visible;
+        }
+
+        /* The envelope comes, the white copy slides into it, and the envelope goes to Onin.
+           What stays is the pink copy that was under it. */
+        [data-does='come'] .envelope > * {
+            animation: envelope-comes 500ms cubic-bezier(0.16, 1, 0.3, 1) both var(--state);
+        }
+
+        [data-does='slide'] .picture:nth-child(2) .slip {
+            animation: copy-slides-in 600ms cubic-bezier(0.5, 0, 0.2, 1) both var(--state);
+        }
+
+        [data-does='go'] .envelope > * {
+            animation: envelope-goes 600ms cubic-bezier(0.6, 0, 0.8, 0.2) both var(--state);
+        }
+
+        .steps {
+            display: flex;
+            background: var(--page);
+        }
+
+        .steps ol {
+            display: flex;
+            flex: 1;
+            flex-wrap: wrap;
+            gap: 1px;
+            min-width: 0;
+            background: var(--rule);
+        }
+
+        .steps li {
+            display: flex;
+            align-items: center;
+            flex: 1 1 4.25rem;
+            min-width: 0;
+            padding: 0.5rem min(1rem, 2.4vw);
+            background: var(--page);
+            color: var(--soft);
+            font-size: 1rem;
+            font-weight: 600;
+            line-height: 1.3;
+        }
+
+        [data-step='1'] .steps li:nth-child(1),
+        [data-step='2'] .steps li:nth-child(2),
+        [data-step='3'] .steps li:nth-child(3) {
+            background: var(--ink);
+            color: var(--page);
+        }
+
+        .steps button {
+            display: flex;
+            flex: none;
+            align-items: center;
+            justify-content: center;
+            width: max(2.75rem, min(3.25rem, 13vw));
+            min-height: 2.875rem;
+            border-left: 1px solid var(--rule);
+        }
+
+        /* Inside the button, because its neighbors touch it. */
+        .steps button:focus-visible {
+            outline-offset: -5px;
+        }
+
+        .how-to .your-copy {
+            margin-top: 1px;
+            border: 0;
+        }
+
+        /* The open box of the last step. */
+        [data-step='3'] .your-copy {
+            outline: 4px solid var(--ink);
+            outline-offset: -4px;
+        }
+
+        /* The letters that are still to come keep their place. */
+        .rest {
+            opacity: 0;
+        }
+    }
+}
+
+@keyframes envelope-comes {
+    0% {
+        transform: translateY(100%);
+    }
+}
+
+@keyframes copy-slides-in {
+    100% {
+        transform: translateY(100%);
+    }
+}
+
+@keyframes envelope-goes {
+    100% {
+        transform: translateX(100%);
+    }
+}
+
+/*
+ * From here on: the calendar from before the slip. Name, Write, Sent, My confessions, What
+ * Onin can see, the error pages and Onin's two pages still use it. It goes when they get
+ * their slip (design/BRIEF.md, section 12, stage 2).
+ */
+/* An input, and a page that is narrower than the others. */
+@layer components {
+    .centered {
+        max-width: 48rem;
+        margin-inline: auto;
+    }
+
+    .box {
+        @apply block min-h-12 w-full appearance-none rounded-none border-2 border-rule bg-page px-3 py-2;
     }
 }
 
@@ -213,14 +841,14 @@
     /* The binding, and the bit of paper that stays in it when a page is torn off. */
     .strip {
         height: 1.5rem;
-        border-top: 0.75rem solid var(--line);
-        border-bottom: 2px dashed var(--line);
-        background: var(--sheet);
+        border-top: 0.75rem solid var(--rule);
+        border-bottom: 2px dashed var(--rule);
+        background: var(--page);
     }
 
     .page {
         padding: 0 var(--side) 1.5rem;
-        background: var(--sheet);
+        background: var(--page);
     }
 
     /* When there's little room, the month takes two lines. With very large text, the day
@@ -260,9 +888,9 @@
         gap: 1rem;
         min-width: 0;
         padding: 1rem min(1rem, 5vw);
-        border: 1px solid var(--line);
-        border-top: 2px dashed var(--line);
-        background: var(--sheet);
+        border: 1px solid var(--rule);
+        border-top: 2px dashed var(--rule);
+        background: var(--page);
     }
 
     .torn > :first-child {
@@ -287,7 +915,7 @@
     .torn-month {
         display: block;
         margin-top: 0.375rem;
-        font-size: 0.875rem;
+        font-size: 0.9375rem;
         font-stretch: 78%;
         font-weight: 700;
         line-height: 1.2;
@@ -350,14 +978,6 @@
 
 /* Single screens. */
 @layer components {
-    /* Phones show the animation under the button (SPEC.md, section 7). Without the zeros, a
-       long email address would make its column wider than the screen. */
-    .welcome {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr);
-        gap: 1.5rem;
-    }
-
     .starters {
         display: flex;
         flex-wrap: wrap;
@@ -373,7 +993,7 @@
         border: 0;
         border-radius: 0;
         appearance: none;
-        background: repeating-linear-gradient(transparent 0 calc(var(--row) - 1px), var(--line) 0 var(--row)) 0 -0.3125rem local;
+        background: repeating-linear-gradient(transparent 0 calc(var(--row) - 1px), var(--rule) 0 var(--row)) 0 -0.3125rem local;
         line-height: var(--row);
         resize: none;
     }
@@ -383,7 +1003,7 @@
         /* Keeps the space around an error inside. */
         display: flow-root;
         padding: 0 var(--side) 2.5rem;
-        background: var(--sheet);
+        background: var(--page);
         /* So the last line isn't a single word, as in h1. */
         text-wrap: balance;
     }
@@ -392,20 +1012,21 @@
         .foot {
             margin-inline: calc(-1 * var(--edge));
             padding: 0.75rem var(--edge) max(0.75rem, env(safe-area-inset-bottom));
-            background: var(--wall);
+            background: var(--page);
         }
     }
 
     .confessions {
         width: 100%;
-        background: var(--sheet);
+        background: var(--page);
+        font-size: 1.0625rem;
         table-layout: fixed;
     }
 
     .confessions th,
     .confessions td {
         padding: 0.875rem min(1rem, 2.5vw);
-        border-bottom: 1px solid var(--line);
+        border-bottom: 1px solid var(--rule);
         text-align: left;
         vertical-align: top;
     }
@@ -455,7 +1076,7 @@
     }
 
     .eye {
-        @apply ml-auto flex h-11 w-11 flex-none items-center justify-end text-blue;
+        @apply ml-auto flex h-11 w-11 flex-none items-center justify-end text-ink;
     }
 
     /* As wide for "Cancel" as for "Delete". */
@@ -477,7 +1098,7 @@
         margin-top: 0.5rem;
         padding: 1rem;
         border: 2px solid var(--ink);
-        background: var(--sheet);
+        background: var(--page);
     }
 
     @screen phone {
@@ -496,8 +1117,8 @@
         .confessions tbody tr {
             margin-bottom: 1rem;
             padding: 0.75rem min(1rem, 5vw);
-            border: 1px solid var(--line);
-            background: var(--sheet);
+            border: 1px solid var(--rule);
+            background: var(--page);
         }
 
         .confessions td {
@@ -527,11 +1148,6 @@
     }
 
     @screen desktop {
-        .welcome {
-            grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-            gap: min(4rem, 7.2vw);
-        }
-
         .confessions th:first-child {
             width: 25%;
         }
@@ -554,255 +1170,5 @@
     .is-writing .foot {
         position: sticky;
         bottom: 0;
-    }
-}
-
-/*
- * The how-to animation on Welcome (SPEC.md, section 9). Without motion, it's three still
- * pictures under each other, each with its caption.
- */
-@layer components {
-    .how-to {
-        max-width: 32rem;
-    }
-
-    .how-to ol {
-        display: grid;
-        gap: 2rem;
-    }
-
-    .how-to > button {
-        display: none;
-    }
-
-    .caption {
-        margin-bottom: 0.5rem;
-        font-size: 0.9375rem;
-        font-stretch: 78%;
-        font-weight: 700;
-        line-height: 1.5rem;
-    }
-
-    .number {
-        display: inline-block;
-        width: 1.5rem;
-        margin-right: 0.125rem;
-        border-radius: 50%;
-        background: var(--ink);
-        color: var(--wall);
-        text-align: center;
-    }
-
-    .picture {
-        font-size: 1.125rem;
-        /* Nothing in a picture reacts to a finger or a mouse. */
-        pointer-events: none;
-    }
-
-    .picture .button {
-        position: relative;
-    }
-
-    .picture .ruled {
-        min-height: calc(3 * var(--row));
-    }
-
-    .picture-title {
-        /* Above the torn page while that lands. */
-        position: relative;
-        z-index: 1;
-        margin-bottom: 1rem;
-        font-size: 1.75rem;
-        font-stretch: 78%;
-        line-height: 1.05;
-        text-decoration: underline;
-        text-underline-offset: 0.25em;
-        opacity: 0.8;
-    }
-
-    /* Where a finger taps: on the corner, so the word on the button stays readable. */
-    .tap-mark {
-        position: absolute;
-        right: max(-0.75rem, calc(-1 * var(--side)));
-        bottom: -1.25rem;
-        width: 2.5rem;
-        height: 2.5rem;
-        border-radius: 50%;
-        background: var(--red);
-        opacity: 0;
-    }
-
-    @screen tablet {
-        .caption {
-            font-size: 1.0625rem;
-            font-stretch: normal;
-        }
-
-        .picture {
-            font-size: min(1.375rem, 4vw);
-        }
-
-        .picture .button {
-            font-size: 1.0625rem;
-        }
-
-        /* This sheet is narrower than the others. */
-        .picture .sheet {
-            --side: min(2.5rem, 5.8vw);
-        }
-
-        .picture .day {
-            font-size: clamp(5rem, 10vw, 9rem);
-        }
-    }
-}
-
-/* With motion, the pictures lie on top of each other, with their captions in a row under
-   them. how-to.js says which one is on top and what happens in it. */
-@layer components {
-    @media (prefers-reduced-motion: no-preference) {
-        .how-to {
-            --state: paused;
-        }
-
-        .how-to.is-playing {
-            --state: running;
-        }
-
-        /* The page that tears off gets a little room on both sides, up to the edge of a
-           phone. */
-        .how-to ol {
-            overflow: hidden;
-            margin-inline: calc(-1 * var(--edge));
-            padding-inline: var(--edge);
-        }
-
-        /* Every picture is as tall as the tallest one, so nothing on the page moves. */
-        .how-to li {
-            display: grid;
-            grid-area: 1 / 1;
-            grid-template-rows: 1fr auto;
-        }
-
-        .how-to li:not(.is-current) .picture {
-            visibility: hidden;
-        }
-
-        .how-to li:not(.is-current) .number {
-            background: none;
-            color: inherit;
-        }
-
-        /* With very large text, each one keeps to its own part of the row, and one that
-           takes more lines than the others isn't covered by the picture. */
-        .caption {
-            position: relative;
-            z-index: 1;
-            grid-row: 2;
-            justify-self: start;
-            max-width: 36%;
-            margin: 0.75rem 0 0;
-        }
-
-        li:nth-child(2) > .caption {
-            justify-self: center;
-            max-width: 26%;
-        }
-
-        li:nth-child(3) > .caption {
-            justify-self: end;
-        }
-
-        /* The falling page disappears behind the captions. */
-        .picture {
-            display: grid;
-            grid-template-rows: auto 1fr;
-            clip-path: inset(0 -2rem);
-        }
-
-        .picture .sheet {
-            display: grid;
-            grid-row: 1 / -1;
-            grid-template-rows: auto 1fr;
-        }
-
-        .picture .leaf {
-            background: var(--sheet);
-        }
-
-        .how-to > button {
-            display: flex;
-            margin: 0.5rem 0 0 auto;
-        }
-
-        /* The line where the next letter comes. It takes up no room. */
-        .typed {
-            margin-right: -2px;
-            border-right: 2px solid var(--ink);
-        }
-
-        .rest {
-            opacity: 0;
-        }
-
-        [data-does='tap'] .is-current .tap-mark {
-            animation: tap 800ms both var(--state);
-        }
-
-        [data-does='tap'] .is-current .button {
-            animation: press 800ms both var(--state);
-        }
-
-        [data-does='tear'] .is-current .leaf {
-            animation: tear 600ms both var(--state);
-            transform-origin: 0 0;
-        }
-
-        [data-does] .is-current .torn {
-            animation: land 500ms ease-out both var(--state);
-        }
-    }
-}
-
-/* The finger comes, presses and goes. */
-@keyframes tap {
-    0% {
-        opacity: 0;
-        transform: translate(1rem, 1.5rem);
-    }
-
-    45%,
-    75% {
-        opacity: 0.6;
-        transform: none;
-    }
-
-    60% {
-        opacity: 0.6;
-        transform: scale(0.75);
-    }
-
-    100% {
-        opacity: 0;
-        transform: scale(1.25);
-    }
-}
-
-@keyframes press {
-    45%,
-    75% {
-        transform: none;
-    }
-
-    60% {
-        transform: scale(0.94);
-    }
-}
-
-/* The torn page lands in My confessions. */
-@keyframes land {
-    0% {
-        opacity: 0;
-        transform: translateY(-4rem) rotate(-4deg);
     }
 }

@@ -7,7 +7,7 @@ import { expect, test } from './site.js';
  */
 
 /** The background of the page in each theme (SPEC.md, section 8). */
-export const WALL = { light: 'rgb(221, 232, 228)', dark: 'rgb(17, 25, 38)' };
+export const WALL = { light: 'rgb(255, 255, 255)', dark: 'rgb(19, 19, 19)' };
 
 // Check 17, and both sides of each width where the layout changes.
 export const WIDTHS = [320, 360, 390, 430, 699, 700, 768, 899, 900, 1024, 1440];
@@ -127,7 +127,7 @@ function problems(wall) {
     for (const element of new Set([...withWords, ...controls])) {
         const { color, fontSize } = getComputedStyle(element);
         // iPhones zoom in on a box with smaller text.
-        const smallest = element.matches('input, textarea') ? 16 : 14;
+        const smallest = element.matches('input, textarea') ? 16 : 15;
         const contrast = contrastBetween(color, colorBehind(element));
 
         if (parseFloat(fontSize) < smallest) {

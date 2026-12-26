@@ -34,6 +34,24 @@ final class Manila
             : 'What do you want to say to ONIN before 2026 ends?';
     }
 
+    /**
+     * "3 days left in 2026", or null once the year is over.
+     */
+    public static function countdown(): ?string
+    {
+        if (self::isAfterNewYear()) {
+            return null;
+        }
+
+        $daysLeft = (int) self::today()->diffInDays(self::lastDay());
+
+        return match ($daysLeft) {
+            0 => 'Last day of 2026',
+            1 => '1 day left in 2026',
+            default => "{$daysLeft} days left in 2026",
+        };
+    }
+
     public static function today(): CarbonImmutable
     {
         return self::time(now())->startOfDay();

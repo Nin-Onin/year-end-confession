@@ -3,7 +3,9 @@
 namespace Tests\Feature;
 
 use App\Confessions\Confessions;
+use App\Confessions\Sender;
 use Illuminate\Support\Carbon;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\FakeConfessions;
 use Tests\TestCase;
 use Tests\Visitor;
@@ -29,15 +31,17 @@ class WelcomePageTest extends TestCase
             ->assertOk()
             ->assertSee('<title>Log in | Say It to Onin</title>', false)
             ->assertSeeTextInOrder([
-                'December 2026', '28',
                 'Log in to message Onin',
                 'Here you can tell Onin something honest: a thank-you, a question, a secret, even something that hurt.',
                 'When you send a message, Onin sees your Google name and email, and may contact you about it.',
                 'Continue with Google',
+                // The slip, still empty.
+                'From', 'To', 'Onin', 'Date', '28 Dec 2026', 'Confession',
+                'Your copy', 'My confessions',
                 'What Onin can see',
             ])
-            // Welcome comes after it.
-            ->assertDontSeeText(['Before 2026 ends', 'Message to Onin', 'Pick a name', 'Log out']);
+            // Welcome comes after it, and the calendar is gone.
+            ->assertDontSeeText(['Before 2026 ends', 'Message to Onin', 'Pick a name', 'Log out', 'days left', 'December']);
     }
 
     public function test_after_the_login_welcome_shows_the_text_from_the_spec_in_order(): void
@@ -52,23 +56,72 @@ class WelcomePageTest extends TestCase
                 'Before 2026 ends, say what you never said.',
                 'A thank-you, a question, a secret, even something that hurt. You pick the name Onin calls you. Onin also sees your Google name and email, and may contact you about your message.',
                 'Message to Onin',
+                '3 days left in 2026',
+                'My confessions',
                 'Logged in as maria@gmail.com',
                 'Log out',
-                'My confessions',
-                // The how-to animation, section 9.
+                // The how-to animation, section 9: the slip at each of its three steps.
                 '1 Pick a name',
-                'What should Onin call you?',
-                'Friend',
-                'Continue',
+                'From', 'Friend', 'To', 'Onin', 'Date', '28 Dec 2026', 'Confession',
                 '2 Write it',
-                'Salamat, Onin. You helped me more than you know.',
-                'Send to ONIN',
+                'From', 'Friend', 'To', 'Onin', 'Date', '28 Dec 2026',
+                'Confession', 'Salamat, Onin. You helped me more than you know.',
                 '3 Read it later',
+                'From', 'Friend', 'To', 'Onin', 'Date', '28 Dec 2026',
+                'Confession', 'Salamat, Onin. You helped me more than you know.',
+                'Your copy', 'My confessions',
                 'How to use',
-                'Friend',
-                'Salamat, Onin. You helped me more than you know.',
+                'What you can send',
+                'Thought', 'Question', 'Opinion', 'Admiration', 'Displeasure', 'Criticism',
+                'What Onin sees',
+                'Preferred Name', 'Friend',
+                'Google account', 'Maria', 'maria@gmail.com',
+                'Confession', 'Your message',
+                'Date Confessed', '28 Dec 2026, 9:14 PM',
+                'Never asked for',
+                'Phone number', 'Location', 'Contacts', 'Files',
                 'What Onin can see',
             ]);
+    }
+
+    /**
+     * What it says about someone's Google account is what Onin really gets: not every account
+     * has a name, and a name can be anything.
+     */
+    public function test_it_shows_the_visitors_own_google_account(): void
+    {
+        $page = function (?string $googleName) {
+            $cookie = Sender::loggedIn('1234567890', $googleName, 'maria@gmail.com')->cookie();
+
+            return $this->withCookie($cookie->getName(), $cookie->getValue())->get('/')->assertOk();
+        };
+
+        $page('<b>Ma. Clara</b> O\'Hara 😀')->assertSeeTextInOrder(["<b>Ma. Clara</b> O'Hara 😀", 'maria@gmail.com', 'Your message']);
+        $page(null)->assertSeeTextInOrder(['Google account', 'maria@gmail.com', 'Your message']);
+        $this->assertStringNotContainsString('<bdi class="block">', $page(null)->content());
+    }
+
+    #[DataProvider('countdowns')]
+    public function test_it_counts_down_by_manila_date(string $manilaTime, string $countdown): void
+    {
+        $visitor = (new Visitor($this))->logInWithGoogle('maria@gmail.com');
+        $this->travelTo(Carbon::parse($manilaTime, 'Asia/Manila'));
+
+        $visitor->get('/')->assertSeeText($countdown);
+    }
+
+    /**
+     * @return array<string, array{string, string}>
+     */
+    public static function countdowns(): array
+    {
+        return [
+            'today' => ['2026-12-25 12:00', '6 days left in 2026'],
+            'just after midnight in Manila, still the 27th in UTC' => ['2026-12-28 00:01', '3 days left in 2026'],
+            'the 29th' => ['2026-12-29 23:59', '2 days left in 2026'],
+            'the 30th' => ['2026-12-30 00:00', '1 day left in 2026'],
+            'the last minute of the year' => ['2026-12-31 23:59', 'Last day of 2026'],
+        ];
     }
 
     public function test_the_wording_changes_at_midnight_in_manila(): void
@@ -77,7 +130,7 @@ class WelcomePageTest extends TestCase
 
         // 2027 starts in Manila at 16:00 UTC on 31 December.
         $this->travelTo(Carbon::parse('2026-12-31 15:59:59', 'UTC'));
-        $visitor->get('/')->assertSeeText('Before 2026 ends, say what you never said.');
+        $visitor->get('/')->assertSeeText('Before 2026 ends, say what you never said.')->assertSeeText('Last day of 2026');
         $visitor->get('/write')->assertSeeText('What do you want to say to ONIN before 2026 ends?');
 
         $this->travelTo(Carbon::parse('2026-12-31 16:00:00', 'UTC'));
@@ -102,7 +155,7 @@ class WelcomePageTest extends TestCase
                 '<meta property="og:url" content="https://example.com">',
                 '<meta property="og:title" content="Say It to Onin">',
                 '<meta property="og:description" content="'.$heading.'">',
-                '<meta property="og:image" content="https://example.com/link-preview.png">',
+                '<meta property="og:image" content="https://example.com/logo/link-preview.png">',
                 '<meta property="og:image:width" content="1200">',
                 '<meta property="og:image:height" content="630">',
             ], false);
@@ -111,7 +164,7 @@ class WelcomePageTest extends TestCase
         // Every page has the address of the first one, so no other ends up in a chat.
         $this->get('https://example.com/no-such-page')->assertSee('<meta property="og:url" content="https://example.com">', false);
 
-        $picture = getimagesize(public_path('link-preview.png'));
+        $picture = getimagesize(public_path('logo/link-preview.png'));
         $this->assertSame([1200, 630, 'image/png'], [$picture[0], $picture[1], $picture['mime']]);
     }
 

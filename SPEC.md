@@ -156,7 +156,8 @@ Use this copy as written. Every public screen has a header with the logo (it lin
 - Text: "Here you can tell Onin something honest: a thank-you, a question, a secret, even something that hurt."
 - Under it: "When you send a message, Onin sees your Google name and email, and may contact you about it."
 - Main button: "Continue with Google", in Google's own look (section 8). It leads through Google's login to Welcome.
-- After "Log out", above the sheet: "You're logged out. If this isn't your phone, log out of Google too."
+- Beside this, or under it on a phone: the slip, still empty, with "Onin" and today's date in it. At its bottom, on the pink strip: "Your copy" and "My confessions".
+- After "Log out", at the top: "You're logged out. If this isn't your phone, log out of Google too."
 - Footer link: "What Onin can see"
 
 **Welcome** (`/`, for someone who is logged in)
@@ -164,8 +165,13 @@ Use this copy as written. Every public screen has a header with the logo (it lin
 - Heading: "Before 2026 ends, say what you never said."
 - Text: "A thank-you, a question, a secret, even something that hurt. You pick the name Onin calls you. Onin also sees your Google name and email, and may contact you about your message."
 - Main button: "Message to Onin". It leads to Name.
+- Countdown, by Manila date, until 31 December: "3 days left in 2026", then "1 day left in 2026" on 30 December and "Last day of 2026" on 31 December.
 - Under it: "Logged in as maria@gmail.com", with a "Log out" link.
 - The how-to animation (section 9).
+- Under all of this, one row with three parts:
+  - "What you can send": Thought, Question, Opinion, Admiration, Displeasure, Criticism
+  - "What Onin sees", a small table with what Onin's own page shows: Preferred Name ("Friend"), Google account (the visitor's own Google name and email), Confession ("Your message") and Date Confessed (this moment, like "28 Dec 2026, 9:14 PM")
+  - "Never asked for", each one crossed out: Phone number, Location, Contacts, Files
 - Footer link: "What Onin can see"
 
 **The Google button**, wherever it is
@@ -215,7 +221,7 @@ Use this copy as written. Every public screen has a header with the logo (it lin
 
 **After New Year**
 
-The site stays open. From 1 January 2027, Manila time, the headings on Welcome and Write both become "What do you want to say to ONIN?" Everything else stays the same.
+The site stays open. From 1 January 2027, Manila time, the headings on Welcome and Write both become "What do you want to say to ONIN?" and the countdown disappears. Everything else stays the same.
 
 **Switched off by Onin**
 
@@ -265,6 +271,8 @@ Each one shows its heading and text on the calendar sheet, with the button "Go t
 - Light and dark mode, with the same button as the public pages.
 
 ## 7. Wireframes
+
+> **A new look is replacing sections 7, 8 and 9.** Since 26 December 2026, `design/BRIEF.md` sets the look: a printed message slip in two copies instead of the calendar. Where these three sections say something else, the brief wins. The login page and Welcome with its animation have the new look already. The other pages get it in stage 2 of the brief, and stage 3 rewrites these sections.
 
 These set the layout and the order of things, as the site looks on 28 December 2026. Styling follows section 8. On a computer, the login page, Name, Sent and My confessions use the same centered sheet as Write. The captions under the animation are shortened here. Section 9 has the real ones. "Say It [Onin]" stands for the logo, "G" for Google's sign, and "Moon", "Eye" and "||" for icons.
 
@@ -489,10 +497,10 @@ Every text color above passes WCAG AA contrast on both the wall and the sheet. R
 
 - **Type:** one family, Archivo, self-hosted from `@fontsource-variable/archivo` (the Latin file with the width axis is about 90 KB). Date numbers use its narrowest width and heaviest weight. Main heading `clamp(2rem, 6vw, 3.75rem)`, body 17 px with 1.55 line height, inputs at least 16 px so iPhones don't zoom in, nothing under 14 px.
 - **Buttons:** one red button per screen, for the main action. Every other action is a link or an outlined button.
-- **"Continue with Google":** the main button where someone still has to log in. It follows [Google's own rules](https://developers.google.com/identity/branding-guidelines): white with a `#747775` border and `#1F1F1F` text on light pages, `#131314` with `#8E918F` and `#E3E3E3` on dark ones, and Google's colored G in front of the text. The G in `public/google-g.webp` comes from Google's own files. Never recolor or redraw it.
+- **"Continue with Google":** the main button where someone still has to log in. It follows [Google's own rules](https://developers.google.com/identity/branding-guidelines), which have a dark and a light version. Each page gets the one that stands out on it: `#131314` with a `#8E918F` border and `#E3E3E3` text on light pages, white with `#747775` and `#1F1F1F` on dark ones, and Google's colored G in front of the text. The G in `public/google-g.webp` comes from Google's own files. Never recolor or redraw it.
 - **Motion:** two moments only, the how-to animation and the page tearing off after a confession is saved (600 ms). Animate only `transform` and `opacity`. Skip the tear when reduced motion is on.
 - **Theme:** follow the phone's light or dark setting on the first visit, then remember the visitor's choice. Store the choice in a cookie, so the server sends the right theme and nothing flashes.
-- **Logo:** "Say It" and an envelope with "Onin" on it, from `assets/logo/logo_2300by832.png`. `php resources/logo.php` makes the two small ones for the pages: Onin's own black one for light pages, and the same one with light letters for dark pages, where black can't be seen.
+- **Logo:** `public/logo/logo.svg`, "Say It" and an envelope with "Onin" on it. It has white letters and sits only on the red bar, which is the same on light and dark pages. The icons and the link preview are in the same folder.
 - **Icons:** only these six, which everyone knows: a sun and a moon for light and dark, the signs for Pause and Play on the animation, and an eye and a crossed-out eye for showing and hiding a Google account on Onin's page. There's a single light/dark button. It shows a moon on a light page and a sun on a dark one, and tapping it switches to the other. Draw the icons as SVG in the colors above, and give each button its name for screen readers: "Light", "Dark", "Pause", "Play" or "Google account".
 - **Avoid:** gradients, glass effects, fireworks, confetti, emoji as icons and stock illustrations.
 
@@ -636,7 +644,7 @@ commit;
 - Handle at least 100 people at the same time once the site is live. There's no cap on people or confessions.
 - Keep the first load under 250 KB, font included, with a Lighthouse mobile performance score of 90 or more.
 - Meet WCAG 2.2 AA: real labels, visible focus, errors announced to screen readers, everything usable by keyboard.
-- Add a link preview: Open Graph title, description and a 1200 × 630 image of the calendar sheet with the logo. The title is the site name, and the description is the heading from Welcome.
+- Add a link preview: Open Graph title, description and a 1200 × 630 image, `public/logo/link-preview.png`. The title is the site name, and the description is the heading from Welcome.
 
 ## 13. Tech stack
 
@@ -650,7 +658,7 @@ Check the current docs before installing or configuring anything.
 - A confession is too big for a cookie session, so never flash the text back through the session. Return errors as JSON, or render the page again with the text in it.
 - Google's login with [Laravel Socialite](https://laravel.com/docs/13.x/socialite), Laravel's official package for it.
 - Admin login with Laravel's session auth and one user, created by `php artisan admin:create`.
-- Test the server rules with PHPUnit, which comes with Laravel. Its default test database is SQLite, which can't run the migration in section 10, so point `phpunit.xml` at Postgres and `app_test`. Test the screens with Playwright in Chromium and WebKit, on a separate test server that also uses `app_test`. No test talks to Google: a stand-in plays its part. The tests and `resources/logo.php` need PHP's `gd` extension. The site doesn't.
+- Test the server rules with PHPUnit, which comes with Laravel. Its default test database is SQLite, which can't run the migration in section 10, so point `phpunit.xml` at Postgres and `app_test`. Test the screens with Playwright in Chromium and WebKit, on a separate test server that also uses `app_test`. No test talks to Google: a stand-in plays its part. The tests need PHP's `gd` extension. The site doesn't.
 
 ## 14. Build order
 
@@ -663,6 +671,7 @@ Everything runs on localhost. Do one phase, then stop and wait for Onin. At the 
 5. **How-to animation.** Section 9.
 6. **Final checks.** Checks 1 to 21, 27 and 28 on a built version, a review against this spec in each of the four roles from section 1, fixes, and the README.
 7. **Google login.** Sections 5, 6 and 11: everyone logs in with Google, every confession says which account it came from, and Onin sees it with the eye button. Nothing anonymous stays, in the design, the texts or the code. Then all checks again, with 29 and 30. The login page came after this phase, with check 31.
+8. **New look.** The printed message slip from `design/BRIEF.md` replaces the calendar, in the three stages of its section 12. Nothing works differently.
 
 Going live is a separate stage (section 17), and Onin starts it himself. When you need an account, a key or a password, write him the exact steps and carry on with whatever isn't blocked.
 
@@ -682,7 +691,7 @@ Run every check. Never mark one as passed if you didn't run it.
 8. `<script>alert(1)</script>`, emoji, ñ and ten line breaks show exactly as typed, for the sender and for Onin.
 9. A 5,000-character confession with line breaks is accepted. One with 5,001 is refused with a clear message, and the text stays in the box.
 10. One browser sends 100 confessions in a row. Every one is saved, with no warning and no wait.
-11. With the clock set to 2 January 2027, the headings no longer mention 2026, and sending still works.
+11. With the clock set to 2 January 2027, the headings no longer mention 2026, the countdown is gone, and sending still works.
 12. With the switch off, a direct POST saves nothing and My confessions still works.
 13. After "Log out", no page shows the confessions, the name or the email anymore, not even with the Back button. Logging in with the same account brings them back.
 

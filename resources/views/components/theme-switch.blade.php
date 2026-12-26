@@ -2,10 +2,10 @@
      so the script shows this. The label is for screen readers. --}}
 <button type="button" class="theme-switch invisible" aria-label="Dark" data-theme-switch>
     <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" hidden>
-        <circle cx="12" cy="12" r="4.5" />
-        <path d="M12 1v3M12 20v3M1 12h3M20 12h3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1" />
+        <circle cx="12" cy="12" r="4.1" />
+        <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12" />
     </svg>
     <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M20.9 13.6A9 9 0 1 1 10.4 3.1a7.5 7.5 0 0 0 10.5 10.5z" />
+        <path d="M20.4 14.1A8.6 8.6 0 1 1 9.9 3.6a7 7 0 0 0 10.5 10.5z" />
     </svg>
 </button>

@@ -1,59 +1,51 @@
-@use('App\Confessions\Manila')
+@php($message = 'Salamat, Onin. You helped me more than you know.')
 
-@php($today = Manila::today())
-
-{{-- The how-to animation (SPEC.md, section 9). how-to.js plays it. With reduced motion on,
-     its steps are three still pictures. What looks like a box or a button in a picture
-     isn't one, so nobody can tap it or get stuck in it. --}}
-<section class="how-to" aria-label="How it works" data-how-to>
-    {{-- Safari calls a list without markers a list only when it has this role. --}}
-    <ol role="list">
-        <li class="is-current">
-            <p class="caption"><span class="number">1</span> Pick a name</p>
-
-            <div class="picture" aria-hidden="true">
-                <x-sheet>
-                    <p class="font-bold">What should Onin call you?</p>
-                    <p class="box mt-2"><span class="typed">Friend</span><span class="rest"></span></p>
-                    <div class="mt-4 text-right"><span class="button">Continue<span class="tap-mark"></span></span></div>
-                </x-sheet>
+{{-- The how-to animation (SPEC.md, section 9). how-to.js plays it, and app.css shows what
+     belongs to each moment. With reduced motion on, its steps are three still pictures.
+     Nothing in a picture reacts to a finger, so nobody can get stuck in it. --}}
+<section class="how-to" aria-label="How it works" data-how-to data-step="1">
+    <div class="how-to-slip">
+        <div class="pictures" aria-hidden="true">
+            <div class="picture">
+                <p class="caption">1 Pick a name</p>
+                <x-slip open="from">
+                    <x-slot:from><span class="typed">Friend</span><span class="rest"></span></x-slot>
+                </x-slip>
             </div>
-        </li>
 
-        <li>
-            <p class="caption"><span class="number">2</span> Write it</p>
-
-            <div class="picture" aria-hidden="true">
-                <x-sheet>
-                    <p class="ruled"><span class="typed">Salamat, Onin. You helped me more than you know.</span><span class="rest"></span></p>
-                    <div class="mt-4 text-center"><span class="button">Send to ONIN<span class="tap-mark"></span></span></div>
-                </x-sheet>
+            <div class="picture">
+                <p class="caption">2 Write it</p>
+                <x-slip from="Friend" open="confession">
+                    <x-slot:confession><span class="typed">{{ $message }}</span><span class="rest"></span></x-slot>
+                </x-slip>
             </div>
-        </li>
 
-        <li>
-            <p class="caption"><span class="number">3</span> Read it later</p>
-
-            <div class="picture" aria-hidden="true">
-                <p class="picture-title">How to use</p>
-
-                <div class="torn">
-                    <div>
-                        <span @class(['torn-day', 'text-red' => Manila::isRed($today)])>{{ $today->day }}</span>
-                        <span class="torn-month">{{ $today->format('M Y') }}</span>
-                    </div>
-                    <div>
-                        <p class="font-bold">Friend</p>
-                        <p>Salamat, Onin. You helped me more than you know.</p>
-                    </div>
-                </div>
+            <div class="picture">
+                <p class="caption">3 Read it later</p>
+                <x-envelope />
+                <x-slip from="Friend" :confession="$message" is-copy />
             </div>
-        </li>
-    </ol>
+        </div>
 
-    {{-- Pausing needs the script, so the script shows this. --}}
-    <button type="button" class="button invisible w-11 px-0" aria-label="Pause">
-        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h2.5v14H7zM14.5 5H17v14h-2.5z" /></svg>
-        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M8 5l11 7-11 7z" /></svg>
-    </button>
+        {{-- Under still pictures with captions of their own, this list is only for screen
+             readers. --}}
+        <div class="steps sr-only motion-safe:not-sr-only">
+            {{-- Safari calls a list without markers a list only when it has this role. --}}
+            <ol role="list">
+                <li>1 Pick a name</li>
+                <li>2 Write it</li>
+                <li>3 Read it later</li>
+            </ol>
+
+            {{-- Pausing needs the script, so the script shows this. --}}
+            <button type="button" class="invisible" aria-label="Pause">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.7 6.2h1.6v11.6H7.7zM14.7 6.2h1.6v11.6h-1.6z" /></svg>
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M7.7 6.2L17.6 12l-9.9 5.8z" /></svg>
+            </button>
+        </div>
+
+        <x-your-copy />
+    </div>
+
+    <p class="how-to-title">How to use</p>
 </section>

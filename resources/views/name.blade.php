@@ -1,6 +1,6 @@
 @use('App\Confessions\Confessions')
 
-<x-layout title="What should Onin call you?">
+<x-layout title="What should Onin call you?" has-footer>
     <x-account :email="$sender->email" class="centered mb-1" />
 
     <x-sheet class="centered">
@@ -34,8 +34,4 @@
             </div>
         </form>
     </x-sheet>
-
-    <x-slot:footer>
-        <div class="centered"><x-what-onin-can-see /></div>
-    </x-slot>
 </x-layout>
