@@ -179,6 +179,7 @@ Use this copy as written. Every public screen has a header with the logo (it lin
 **The Google button**, wherever it is
 
 - Google doesn't allow its login in a browser inside another app, such as Messenger, Facebook or Instagram. There, this takes the place of the button: "To log in, open this page in Chrome or Safari. Google doesn't let people log in inside this app. Use the app's menu to open the page there, or copy the link." with a "Copy link" button, which copies the link to the site.
+- In Messenger, Facebook and Instagram on Android, an "Open in Chrome" button comes right after the first of those sentences. It opens the same page in Chrome. An iPhone has nothing like it, and in other apps a tap on it can end on an error page, so there it isn't shown.
 - If Google sends someone back without a login: "Google didn't log you in. Try again, or use another Google account."
 - If the site is open at another address than `APP_URL`, such as on a phone over Wi-Fi: "Google login works only at http://localhost:8000."
 
@@ -349,6 +350,24 @@ These show the layout and the order of things, as the site looks on 28 December 
                                             ├────────────────────────────────────────┤
                                             │ What Onin can see       Say It to Onin │
                                             └────────────────────────────────────────┘
+```
+
+### Phone: In place of the Google button, inside another app
+
+```text
+Messenger, Facebook or Instagram            Any other app, and every app
+on Android                                  on an iPhone
+┌────────────────────────────────────────┐  ┌────────────────────────────────────────┐
+│ To log in, open this page in Chrome or │  │ To log in, open this page in Chrome or │
+│ Safari.                                │  │ Safari.                                │
+│                                        │  │ Google doesn't let people log in       │
+│ [ Open in Chrome                  -> ] │  │ inside this app. Use the app's...      │
+│                                        │  │                                        │
+│ Google doesn't let people log in       │  │ [             Copy link              ] │
+│ inside this app. Use the app's...      │  └────────────────────────────────────────┘
+│                                        │
+│ [ Copy link                          ] │
+└────────────────────────────────────────┘
 ```
 
 ### Phone: Name and Write
@@ -637,12 +656,12 @@ It's one shared part of the code (`x-slip`) with all of these states. Never draw
 - Square corners. A 2 px line around a slip, 1 px lines inside it, and a line of 2 px above its last row.
 - The open box has a 4 px ink line inside it. It gets thicker while someone types. A box that waits has the fill color.
 - The page is 1,160 px wide. From 900 px up: the heading on the left (5 parts), a gap of 72 px and the slip on the right (6 parts), both starting at the same height. Below that: the heading and then the slip, with 16 px at both sides.
-- On a phone of 360 × 640 px, people see these without scrolling: "Continue with Google", "Message to Onin", "Continue" on Name (with an email address that fits on one line) and the start of the box "Confession" on Write. That's why the box that waits on Name is closed there, and why Write hides "To".
+- On a phone of 360 × 640 px, people see these without scrolling: "Continue with Google", "Open in Chrome" (also at 560 px, because the app around it has bars of its own), "Message to Onin", "Continue" on Name (with an email address that fits on one line) and the start of the box "Confession" on Write. That's why the box that waits on Name is closed there, and why Write hides "To".
 
 **Buttons**
 
 - **Main button:** red and 60 px high, with the words on the left and the arrow from the logo on the right. One per page. On Name, Write and Onin's login it's the last row of the slip, from edge to edge.
-- **Second button:** a 2 px outline. **Small buttons,** such as "Copy link" and "Turn off": ink. "Delete" is small and has an outline. Everything else is a link with a line under it.
+- **Second button:** a 2 px outline. "Copy link" is one when it's under "Open in Chrome". **Small buttons,** such as "Copy link" and "Turn off": ink. "Delete" is small and has an outline. Everything else is a link with a line under it.
 - Buttons that belong together share their lines, like the boxes of a slip.
 - A mouse makes the red darker. The focus is an ink line of 3 px, 3 px away from the button, and white on red. While it sends, the button says "Sending…", keeps its place and can't be pressed twice.
 - **"Continue with Google":** the main button where someone still has to log in. It follows [Google's own rules](https://developers.google.com/identity/branding-guidelines), which have a dark and a light version. Each page gets the one that stands out on it: `#131314` with a `#8E918F` border and `#E3E3E3` text on light pages, white with `#747775` and `#1F1F1F` on dark ones, and Google's colored G in front of the text. The G in `public/google-g.webp` comes from Google's own files. Never recolor or redraw it.
@@ -813,7 +832,7 @@ commit;
 
 ## 12. Devices, speed and accessibility
 
-- Support iOS 15 and newer (Safari), Android 8 and newer (Chrome 100 or later, Samsung Internet), and current desktop Chrome, Edge, Firefox and Safari. Every page also opens in the browsers inside Messenger, Facebook and Instagram, but Google [refuses its login there](https://support.google.com/accounts/answer/16668185?hl=en), so the site says how to go on (section 4).
+- Support iOS 15 and newer (Safari), Android 8 and newer (Chrome 100 or later, Samsung Internet), and current desktop Chrome, Edge, Firefox and Safari. Every page also opens in the browsers inside Messenger, Facebook and Instagram, but Google [refuses its login there](https://support.google.com/accounts/answer/16668185?hl=en), so the site says how to go on (section 4). "Open in Chrome" is a plain link in [the form that Android understands](https://developer.chrome.com/docs/android/intents), so it needs no script. It leaves out what Facebook adds after the "?".
 - Work from 320 px to 1440 px wide. The side-by-side Welcome layout starts at 900 px.
 - On phones, keep Send to ONIN reachable while the keyboard is open, respect the notch with `env(safe-area-inset-*)`, make tap targets at least 44 px, and give every `dvh` or `svh` height a `vh` fallback.
 - Onin tests from his phone over plain http on his Wi-Fi, so don't depend on browser features that need https. The "Copy link" buttons need a fallback for this. Google's login doesn't work there: Google accepts plain http only for `localhost`, and [no IP addresses](https://support.google.com/cloud/answer/15549257?hl=en).
@@ -892,7 +911,7 @@ Run every check. Never mark one as passed if you didn't run it.
 
 27. Senders can't add a picture, and one that is sent anyway isn't saved. The pictures from before still show to Onin, and anyone else who has a picture's address gets "page not found".
 28. "Delete" on `/admin` asks first. "Yes, delete it" removes only that confession, with its pictures, from the table, the CSV and the sender's list. Signed out, the same request does nothing.
-29. Nobody gets to Welcome, Name, Write or Sent without Google's login. A login that is cancelled, forged, or without a confirmed email logs nobody in. In a browser inside another app, the site says how to open it in Chrome or Safari. Someone who was logged out while writing, or whose browser now has another account, keeps their text, and nothing is saved until they log in again.
+29. Nobody gets to Welcome, Name, Write or Sent without Google's login. A login that is cancelled, forged, or without a confirmed email logs nobody in. In a browser inside another app, the site says how to open it in Chrome or Safari, and in Messenger, Facebook and Instagram on Android, "Open in Chrome" leads to the same page. Someone who was logged out while writing, or whose browser now has another account, keeps their text, and nothing is saved until they log in again.
 30. The eye on `/admin` shows the Google name and email of that confession and hides them again, also without the script. A confession from before the Google login has no eye.
 31. The link opens the login page, which says that Onin sees the Google name and email. After Google's login, Welcome opens with "Message to Onin". Someone who is still logged in gets Welcome right away. With the switch off, people can still log in to read what they sent.
 32. On a 360 × 640 phone screen, people find the main button of the login page, Welcome and Name without scrolling, and the start of the box "Confession" on Write. Right after sending, the white copy slides into the envelope once, and the pink copy stays. With reduced motion on, the envelope is closed right away. Nothing from the list "Never bring back" in section 8 is on any page.
@@ -903,7 +922,7 @@ Run every check. Never mark one as passed if you didn't run it.
 23. 100 people send within the same minute, all from one network: every confession is saved once.
 24. The scheduled read of `site_settings` has run at least twice.
 25. The site opens only over https, its cookies are `Secure`, and HSTS is on. Failed logins are counted by each visitor's real IP address, not the host's.
-26. On a real iPhone and a real Android phone, the whole flow works in Safari and in Chrome, with Google's real login. Opened from a chat in Messenger, Facebook or Instagram, the site says how to get there.
+26. On a real iPhone and a real Android phone, the whole flow works in Safari and in Chrome, with Google's real login. Opened from a chat in Messenger, Facebook or Instagram, the site says how to get there, and on Android "Open in Chrome" really opens Chrome.
 
 ## 16. When the phases are done
 

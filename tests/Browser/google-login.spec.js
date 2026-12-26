@@ -7,6 +7,7 @@ import {
     LOGGED_OUT,
     logInWithGoogle,
     LOGIN_FAILED,
+    MESSENGER_ON_ANDROID,
     nameBox,
     passGoogle,
     send,
@@ -232,12 +233,38 @@ test.describe('in the browser inside Messenger', () => {
                 await page.goto(path);
                 await expect(page.getByText('To log in, open this page in Chrome or Safari.')).toBeVisible();
                 await expect(button(page, 'Continue with Google')).toHaveCount(0);
+                await expect(button(page, 'Open in Chrome')).toHaveCount(0);
 
                 await button(page, 'Copy link').tap();
                 await expect(button(page, 'Copied')).toBeVisible();
                 expect(await page.evaluate(() => window.copied)).toBe(isOverHttps ? baseURL : `copy: ${baseURL}`);
                 await expect(button(page, 'Copy link')).toBeVisible();
             }
+        });
+    }
+});
+
+test.describe('in the browser inside Messenger on Android', () => {
+    test.use({ userAgent: MESSENGER_ON_ANDROID });
+
+    for (const javaScriptEnabled of [true, false]) {
+        test.describe(javaScriptEnabled ? 'with the script' : 'without the script', () => {
+            test.use({ javaScriptEnabled });
+
+            test('"Open in Chrome" leads to the same page, in Chrome', async ({ baseURL, page }) => {
+                const { host } = new URL(baseURL);
+
+                for (const path of ['/', '/mine']) {
+                    await page.goto(path);
+                    await expect(button(page, 'Continue with Google')).toHaveCount(0);
+                    // Only a real Android phone can follow this link.
+                    await expect(button(page, 'Open in Chrome')).toHaveAttribute(
+                        'href',
+                        `intent://${host}${path}#Intent;scheme=http;package=com.android.chrome;end`,
+                    );
+                    await expect(button(page, 'Copy link')).toBeVisible({ visible: javaScriptEnabled });
+                }
+            });
         });
     }
 });

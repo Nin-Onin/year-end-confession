@@ -159,7 +159,7 @@ Square corners everywhere. A slip has a line of 2 px around it, 1 px between its
 
 - **The slip** (`x-slip`, `x-slip-box`): From, To, Date and Confession. A box is filled in, open or waiting. The same part of the code draws it on every page.
 - **Main button:** the words on the left and the arrow from the logo on the right. On Name, Write and Onin's login it's the last row of the slip. Darker red under a mouse or a finger. While it sends, it says so and keeps its place.
-- **Second button:** a 2 px outline. **Small buttons:** ink. **Cells:** buttons that share their lines, like the boxes of a slip.
+- **Second button:** a 2 px outline, also "Copy link" when it's under "Open in Chrome". **Small buttons:** ink. **Cells:** buttons that share their lines, like the boxes of a slip.
 - **Continue with Google:** in Google's own look. Never recolor it.
 - **Envelope** (`x-envelope`): the red envelope that the white copy slides into.
 - **Focus:** an ink line of 3 px, 3 px away. White on red.

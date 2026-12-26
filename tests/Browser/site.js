@@ -60,6 +60,9 @@ export const button = (page, name) =>
     page
         .getByRole('button', { name, exact: true })
         .or(page.getByRole('link', { name, exact: true }).and(page.locator('.button')));
+/** What the browser inside Messenger says about itself on Android. */
+export const MESSENGER_ON_ANDROID =
+    'Mozilla/5.0 (Linux; Android 14; SM-A546E Build/UP1A.231005.007; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0.6778.135 Mobile Safari/537.36 [FB_IAB/Orca-Android;FBAV/487.0.0.42.109;]';
 /** The error on the page. An error that isn't there yet is an empty line. */
 export const alert = (page) => page.getByRole('alert').filter({ hasText: /\S/ });
 export const nameBox = (page) => page.getByLabel('What should Onin call you?');

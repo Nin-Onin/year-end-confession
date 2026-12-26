@@ -376,12 +376,45 @@ class GoogleLoginTest extends TestCase
         ];
     }
 
+    public function test_on_android_these_apps_get_a_button_that_opens_the_same_page_in_chrome(): void
+    {
+        $browsers = self::browsersInsideOtherApps();
+
+        foreach (['Messenger on Android', 'Facebook on Android', 'Instagram on Android'] as $app) {
+            foreach ([
+                'http://localhost:8000/' => 'intent://localhost:8000/#Intent;scheme=http;package=com.android.chrome;end',
+                'http://localhost:8000/mine' => 'intent://localhost:8000/mine#Intent;scheme=http;package=com.android.chrome;end',
+                // Facebook adds this to every link. Chrome doesn't need it.
+                'https://say-it.example/?fbclid=abc' => 'intent://say-it.example/#Intent;scheme=https;package=com.android.chrome;end',
+            ] as $page => $link) {
+                $this->visitor->get($page, ['User-Agent' => $browsers[$app][0]])
+                    ->assertSeeTextInOrder(['To log in, open this page in Chrome or Safari.', 'Open in Chrome', 'Copy link'])
+                    ->assertSee('href="'.$link.'"', false);
+            }
+        }
+    }
+
+    public function test_an_iphone_and_other_apps_get_no_button_for_chrome(): void
+    {
+        $browsers = self::browsersInsideOtherApps();
+
+        foreach (['Messenger on an iPhone', 'Instagram on an iPhone', 'any other app on an iPhone', 'any other app on Android'] as $app) {
+            foreach (['/', '/mine'] as $page) {
+                $this->visitor->get($page, ['User-Agent' => $browsers[$app][0]])
+                    ->assertSeeText('Copy link')
+                    ->assertDontSeeText('Open in Chrome')
+                    ->assertDontSee('intent:', false);
+            }
+        }
+    }
+
     #[DataProvider('realBrowsers')]
     public function test_a_real_browser_gets_the_button(string $browser): void
     {
         $this->visitor->get('/', ['User-Agent' => $browser])
             ->assertSeeText('Continue with Google')
-            ->assertDontSeeText('open this page in Chrome or Safari');
+            ->assertDontSeeText('open this page in Chrome or Safari')
+            ->assertDontSeeText('Open in Chrome');
     }
 
     /**

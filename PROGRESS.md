@@ -317,3 +317,22 @@ No test was deleted or made easier in this stage. These changed:
 | B `screens` | A new test: on a phone, the box for the name and "Continue" are on the first screen (360 and 390 by 640 px). |
 
 Not checked, because it needs the real thing: a real phone with its keyboard, Messenger's own browser, Google's real login, an iPhone with iOS 15 and Chrome 100. The high contrast mode of Windows was only imitated in Chromium.
+
+## After the new look: "Open in Chrome" on Android
+
+Google refuses its login inside Messenger. Until now people had to copy the link and open Chrome themselves, and a nervous sender may give up there. Onin said yes to a button for it.
+
+- [x] In Messenger, Facebook and Instagram on Android, a red "Open in Chrome" button opens the same page in Chrome. It's a plain link, so it works without the script too.
+- [x] The text and "Copy link" are still there as the other way. "Copy link" has an outline there, because a page has only one main button.
+- [x] iPhones and other apps keep the page they had. An iPhone has nothing like this link, and in an app that doesn't know it, a tap ends on "Webpage not available".
+
+| Check | Result |
+|---|---|
+| Android 14, in an emulator on this computer | Messenger itself wasn't on it, because that needs an account. The page was opened in a small test app that says it's Messenger and passes such links on to Android. A tap opened the same page in Chrome, from the login page and from My confessions. Back led to the app again, and "Copy link" worked too. |
+| PHP tests | All 226 passed. New: the right link in each of the three apps, and no button on iPhones, in other apps and in real browsers. |
+| Browser tests | All 185 passed in Chromium and WebKit. New: the link in Messenger on Android, with and without the script. `screens` also checks that the button is on the first screen, 560 px high at 320, 360, 390 and 768 px wide. |
+| Accessibility and design checker | No mistakes and no notes on the login page and My confessions, at 390 and 1366 px |
+
+No test was deleted or made easier.
+
+Not checked: Messenger, Facebook and Instagram themselves. [A table of tests](https://github.com/shalanah/inapp-debugger) from 2024 says that such a link works in all three, and [daily.dev](https://github.com/dailydotdev/apps/pull/7486) has used it in Facebook and Instagram since November 2026. [A guide](https://plugwith.me/blog/what-escapes-instagram-in-app-browser-in-2026/) says that Facebook asks first. The apps can change, so try it on a real Android phone before the link goes out. The README says how, under "Try it on your phone".

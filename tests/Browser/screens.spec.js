@@ -58,7 +58,15 @@ test('the login page', async ({ browser, page }) => {
     const inside = await instagram.newPage();
     await inside.goto('/');
     await expect(button(inside, 'Copy link')).toBeVisible();
+    await expect(button(inside, 'Open in Chrome')).toBeVisible();
     await check(inside, 'google-login-in-instagram');
+
+    // The app's own bars take a part of the screen, so this one is less high.
+    for (const width of [320, 360, 390, 768]) {
+        await inside.setViewportSize({ width, height: 560 });
+        const { y, height } = await button(inside, 'Open in Chrome').boundingBox();
+        expect(y + height, `"Open in Chrome" at ${width} px`).toBeLessThan(560);
+    }
 });
 
 test('Welcome', async ({ page }) => {
