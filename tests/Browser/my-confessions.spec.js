@@ -10,6 +10,7 @@ import {
     sentHeading,
     someEmail,
     test,
+    typeName,
     unique,
     writeAs,
 } from './site.js';
@@ -33,7 +34,8 @@ test('checks 2 and 4: two people with the same name get only their own', async (
     await ben.goto('/');
     await button(ben, 'Continue with Google').tap();
     await passGoogle(ben, someEmail('ben.cruz'));
-    await writeAs(ben, 'Secret Admirer');
+    await button(ben, 'Message to Onin').tap();
+    await typeName(ben, 'Secret Admirer');
     await sendAndWait(ben, fromBen);
     await button(ben, 'My confessions').tap();
     await expect(ben.getByText(fromBen)).toBeVisible();

@@ -8,14 +8,16 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 
 /**
- * The Welcome page (SPEC.md, section 4).
+ * The first page: the login page, or Welcome for someone who is logged in (SPEC.md, section 4).
  */
 class WelcomeController extends Controller
 {
     public function __invoke(Request $request, Confessions $confessions): View
     {
-        return view('welcome', [
-            'sender' => Sender::from($request),
+        $sender = Sender::from($request);
+
+        return view($sender === null ? 'google-login' : 'welcome', [
+            'sender' => $sender,
             'isOpen' => $confessions->isOpen(),
         ]);
     }

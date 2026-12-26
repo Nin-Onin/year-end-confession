@@ -44,10 +44,10 @@ class ThemeTest extends TestCase
     public static function pages(): array
     {
         return [
-            'Welcome' => ['/'],
+            'the login page' => ['/'],
             'My confessions' => ['/mine'],
             'What Onin can see' => ['/privacy'],
-            'the login page' => ['/admin/login'],
+            "Onin's own login page" => ['/admin/login'],
             'a page that is not found' => ['/no-such-page'],
         ];
     }

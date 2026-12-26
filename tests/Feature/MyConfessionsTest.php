@@ -31,7 +31,7 @@ class MyConfessionsTest extends TestCase
 
         // Someone new types the same name and sends nothing.
         (new Visitor($this))->writeAs('Secret Admirer')->get('/mine')
-            ->assertSeeTextInOrder(['Nothing sent with this account yet.', 'Message Onin'])
+            ->assertSeeTextInOrder(['Nothing sent with this account yet.', 'Message to Onin'])
             ->assertDontSee(['From Ana', 'From Ben']);
     }
 

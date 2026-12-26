@@ -32,7 +32,7 @@
                 <p class="mt-4">Nothing sent with this account yet.</p>
 
                 @if ($isOpen)
-                    <x-go to="/name" class="button-main mt-5 phone:w-full">Message Onin</x-go>
+                    <x-go to="/name" class="button-main mt-5 phone:w-full">Message to Onin</x-go>
                 @else
                     <p class="mt-5 font-bold">{{ Confessions::CLOSED }}</p>
                 @endif

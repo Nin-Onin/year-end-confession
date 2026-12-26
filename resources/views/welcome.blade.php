@@ -9,21 +9,13 @@
 
             <p class="mt-5 max-w-[34rem]">A thank-you, a question, a secret, even something that hurt. You pick the name Onin calls you. Onin also sees your Google name and email, and may contact you about your message.</p>
 
-            @if (session('logged_out'))
-                <p class="mt-5 font-bold" role="status">You're logged out. If this isn't your phone, log out of Google too.</p>
-            @endif
-
-            @if (! $isOpen)
-                <p class="mt-7 font-bold">{{ Confessions::CLOSED }}</p>
-            @elseif ($sender === null)
-                <x-google-button to="name" class="mt-7" />
+            @if ($isOpen)
+                <x-go to="/name" class="button-main mt-7 phone:w-full">Message to Onin</x-go>
             @else
-                <x-go to="/name" class="button-main mt-7 phone:w-full">Message Onin</x-go>
+                <p class="mt-7 font-bold">{{ Confessions::CLOSED }}</p>
             @endif
 
-            @if ($sender !== null)
-                <x-account :email="$sender->email" class="mt-3" />
-            @endif
+            <x-account :email="$sender->email" class="mt-3" />
 
             <p class="mt-3 tablet:hidden"><a href="/mine" class="tap">My confessions</a></p>
         </div>

@@ -44,6 +44,8 @@ for (const [phone, choice] of [
             await noScript.close();
         };
 
+        // The login page, and then everything behind it.
+        await look(['/']);
         await writeAs(page, 'Secret Admirer');
         await sendAndWait(page, text);
         await look(['/', '/name', '/write', '/sent', '/mine', '/privacy', '/no-such-page', '/admin/login']);

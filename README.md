@@ -155,7 +155,7 @@ You can do this for [up to one year after the pause](https://supabase.com/docs/g
 
 **Over Wi-Fi, to see how it looks**
 
-Google doesn't allow its login at an address like `http://192.168.1.23:8000`. So this way you can look at the pages and open your own page, but not send anything. The phone and the computer must be on the same Wi-Fi.
+Google doesn't allow its login at an address like `http://192.168.1.23:8000`. So this way you can look at the login page and open your own page, but not go further. The phone and the computer must be on the same Wi-Fi.
 
 1. Stop `composer run dev`, because it only answers this computer.
 2. Type these:

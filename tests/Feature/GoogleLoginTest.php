@@ -59,7 +59,7 @@ class GoogleLoginTest extends TestCase
 
     public function test_the_button_leads_to_google_and_asks_only_for_what_the_site_needs(): void
     {
-        $this->visitor->get('/')->assertSee('href="/login/google?to=name"', false);
+        $this->visitor->get('/')->assertSee('href="/login/google?to=welcome"', false);
         $this->visitor->get('/mine')->assertSee('href="/login/google?to=mine"', false);
 
         $first = $this->start();
@@ -83,7 +83,7 @@ class GoogleLoginTest extends TestCase
 
     public function test_after_googles_page_someone_is_logged_in(): void
     {
-        $this->logIn(self::MARIA)->assertRedirect('/name');
+        $this->logIn(self::MARIA)->assertRedirect('/');
 
         // Google gets its code back, with the secret and the answer to the challenge.
         [$token, $account] = array_column($this->asked, 'request');
@@ -124,7 +124,7 @@ class GoogleLoginTest extends TestCase
     {
         $account += Arr::except(self::MARIA, 'name');
 
-        $this->logIn($account)->assertRedirect('/name');
+        $this->logIn($account)->assertRedirect('/');
 
         $this->visitor->get('/name')->assertSeeText("Logged in as {$account['email']}");
         $this->assertSame($name, $this->inTheCookie()[1]);
@@ -133,13 +133,14 @@ class GoogleLoginTest extends TestCase
     public function test_the_login_goes_on_where_it_started_and_never_to_another_site(): void
     {
         foreach ([
-            'name' => '/name',
+            'welcome' => '/',
             'write' => '/write',
             'mine' => '/mine',
-            'admin' => '/name',
-            'https://example.com' => '/name',
-            '//example.com' => '/name',
-            '' => '/name',
+            'admin' => '/',
+            '/admin' => '/',
+            'https://example.com' => '/',
+            '//example.com' => '/',
+            '' => '/',
         ] as $to => $page) {
             $this->logIn(self::MARIA, $to)->assertRedirect(url($page));
         }
@@ -410,7 +411,7 @@ class GoogleLoginTest extends TestCase
      *
      * @return array<string, string>
      */
-    private function start(string $to = 'name'): array
+    private function start(string $to = 'welcome'): array
     {
         $loginPage = $this->visitor->get('/login/google?'.http_build_query(['to' => $to]))->assertRedirect()->headers->get('Location');
         $this->assertStringStartsWith('https://accounts.google.com/', $loginPage);
@@ -425,7 +426,7 @@ class GoogleLoginTest extends TestCase
      *
      * @param  list<Response|Throwable>  $answers
      */
-    private function finish(array $answers, string $to = 'name'): TestResponse
+    private function finish(array $answers, string $to = 'welcome'): TestResponse
     {
         $this->asked = [];
         $google = HandlerStack::create(new MockHandler($answers));
@@ -440,7 +441,7 @@ class GoogleLoginTest extends TestCase
     /**
      * @param  array<string, mixed>  $account
      */
-    private function logIn(array $account, string $to = 'name'): TestResponse
+    private function logIn(array $account, string $to = 'welcome'): TestResponse
     {
         return $this->finish([
             new Response(200, [], json_encode(['access_token' => 'a-token', 'expires_in' => 3599, 'token_type' => 'Bearer'])),

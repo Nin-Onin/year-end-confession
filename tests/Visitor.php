@@ -106,7 +106,7 @@ final class Visitor
         $loginPage = $this->get('/login/google')->assertRedirectContains(FakeGoogle::LOGIN_PAGE)->headers->get('Location');
         parse_str(parse_url($loginPage, PHP_URL_QUERY), $asked);
         $back = http_build_query(['code' => $email, 'state' => $asked['state']]);
-        $this->get("/login/google/callback?{$back}")->assertRedirect('/name');
+        $this->get("/login/google/callback?{$back}")->assertRedirect('/');
 
         return $this;
     }

@@ -23,16 +23,16 @@ class GoogleLoginController extends Controller
 {
     public const FAILED = "Google didn't log you in. Try again, or use another Google account.";
 
-    /** Where someone can go on after the login. */
-    private const PAGES = ['name', 'write', 'mine'];
+    /** Where someone can go on after the login, by the "to" of the button. Anything else means Welcome. */
+    private const PAGES = ['welcome' => '/', 'write' => '/write', 'mine' => '/mine'];
 
     /**
      * Sends the visitor to Google's own login page.
      */
     public function start(Request $request): RedirectResponse
     {
-        $page = $request->query('to');
-        $page = in_array($page, self::PAGES, true) ? $page : 'name';
+        $to = $request->query('to');
+        $page = is_string($to) ? self::PAGES[$to] ?? '/' : '/';
         $home = rtrim(config('app.url'), '/');
 
         // Google sends everyone back to APP_URL. A browser that started at another address,
@@ -52,7 +52,7 @@ class GoogleLoginController extends Controller
      */
     public function finish(Request $request): RedirectResponse
     {
-        $page = $request->session()->pull('login_to', 'name');
+        $page = $request->session()->pull('login_to', '/');
         $account = $this->account($request);
 
         if ($account === null) {
@@ -62,7 +62,7 @@ class GoogleLoginController extends Controller
         // Someone else may have sent something from this browser before.
         $request->session()->forget('sent');
 
-        return redirect("/{$page}")->withCookie(
+        return redirect($page)->withCookie(
             Sender::loggedIn($account->getId(), $account->getName(), $account->getEmail())->cookie(),
         );
     }
@@ -126,10 +126,10 @@ class GoogleLoginController extends Controller
     }
 
     /**
-     * Name and Write need a login, so whoever started there goes on from Welcome.
+     * Write needs a login, so whoever started there goes on from the login page.
      */
     private function backTo(string $page, string $error): RedirectResponse
     {
-        return redirect($page === 'mine' ? '/mine' : '/')->with('login_error', $error);
+        return redirect($page === '/mine' ? '/mine' : '/')->with('login_error', $error);
     }
 }

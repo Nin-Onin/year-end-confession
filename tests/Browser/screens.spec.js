@@ -22,40 +22,52 @@ import {
 /*
  * Check 17: opens every screen at every width, in light and in dark, and saves pictures of
  * each one in test-results/screens. Look at the pictures too: a test can't see everything.
- * Welcome is in how-to.spec.js, at three moments of its animation.
+ * how-to.spec.js does the same for Welcome at three moments of its animation.
  */
 
 const LONGEST_NAME = 'W'.repeat(40);
 const longEmail = () => someEmail('maria.clara.santos.de.la.cruz.of.a.very.long.family.');
 const LONG_TEXT = `Salamat, Onin.\n\nhttps://example.com/${'a-very-long-address/'.repeat(8)}\n\n${'You helped me more than you know. '.repeat(6)}`;
 
-test('Welcome, before and after the login', async ({ browser, page }) => {
-    // So the animation can't be halfway through a move while it's checked.
-    await page.emulateMedia({ reducedMotion: 'reduce' });
+test('the login page', async ({ browser, page }) => {
     await page.goto('/');
+    await check(page, 'google-login');
+
+    // On this phone screen, nobody has to scroll to find the button.
+    for (const width of [320, 390, 768, 1024, 1440]) {
+        await page.setViewportSize({ width, height: 640 });
+        const { y, height } = await button(page, 'Continue with Google').boundingBox();
+        expect(y + height, `at ${width} px`).toBeLessThan(640);
+    }
+
     await button(page, 'Continue with Google').tap();
     await page.getByRole('link', { name: 'Cancel' }).tap();
     await expect(alert(page)).toHaveText(LOGIN_FAILED);
-    await check(page, 'welcome-login-failed');
+    await check(page, 'google-login-failed');
 
-    await logInWithGoogle(page, longEmail());
+    await logInWithGoogle(page, someEmail());
     await page.goto('/');
-    await expect(button(page, 'Message Onin')).toBeVisible();
-    await check(page, 'welcome-logged-in');
-
     await button(page, 'Log out').tap();
     await expect(page.getByText("You're logged out. If this isn't your phone, log out of Google too.")).toBeVisible();
-    await check(page, 'welcome-logged-out');
+    await check(page, 'google-login-logged-out');
 
     const instagram = await browser.newContext({
         userAgent:
             'Mozilla/5.0 (Linux; Android 14; SM-A546E Build/UP1A.231005.007; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0.6778.135 Mobile Safari/537.36 Instagram 361.0.0.46.88 Android',
-        reducedMotion: 'reduce',
     });
     const inside = await instagram.newPage();
     await inside.goto('/');
     await expect(button(inside, 'Copy link')).toBeVisible();
-    await check(inside, 'welcome-in-instagram');
+    await check(inside, 'google-login-in-instagram');
+});
+
+test('Welcome', async ({ page }) => {
+    // So the animation can't be halfway through a move while it's checked.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await logInWithGoogle(page, longEmail());
+    await page.goto('/');
+    await expect(button(page, 'Message to Onin')).toBeVisible();
+    await check(page, 'welcome');
 });
 
 test('Name and What Onin can see', async ({ page }) => {
@@ -135,6 +147,12 @@ test('Sent and My confessions', async ({ page }) => {
 test('switched off', async ({ page }) => {
     // So the animation on Welcome can't be halfway through a move while it's checked.
     await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setExtraHTTPHeaders({ 'X-Test-Switched-Off': '1' });
+    await page.goto('/');
+    await expect(page.getByText(CLOSED)).toBeVisible();
+    await check(page, 'switched-off-google-login');
+
+    await page.setExtraHTTPHeaders({});
     await writeAs(page, 'Secret Admirer');
     await page.setExtraHTTPHeaders({ 'X-Test-Switched-Off': '1' });
 
@@ -256,28 +274,36 @@ test('every public screen starts with the logo and the way to My confessions', a
     await sendAndWait(page, unique());
     const top = page.getByRole('banner');
     const link = (name) => top.getByRole('link', { name, exact: true });
+    const checkTop = async (screen) => {
+        await page.setViewportSize({ width: 1024, height: 640 });
+        await expect(link('Say It to Onin'), screen).toHaveAttribute('href', '/');
+        await expect(link('My confessions'), screen).toHaveAttribute('href', '/mine');
+
+        await page.setViewportSize({ width: 360, height: 640 });
+        await expect(link('Say It to Onin'), screen).toHaveAttribute('href', '/');
+        await expect(link('My confessions'), screen).toHaveCount(0);
+    };
 
     for (const path of ['/', '/name', '/write', '/sent', '/mine', '/privacy', '/no-such-page']) {
         await page.goto(path);
-
-        await page.setViewportSize({ width: 1024, height: 640 });
-        await expect(link('Say It to Onin'), path).toHaveAttribute('href', '/');
-        await expect(link('My confessions'), path).toHaveAttribute('href', '/mine');
-
-        await page.setViewportSize({ width: 360, height: 640 });
-        await expect(link('Say It to Onin'), path).toHaveAttribute('href', '/');
-        await expect(link('My confessions'), path).toHaveCount(0);
+        await checkTop(path);
     }
 
-    // On a phone it sits under the main button on Welcome.
+    // On a phone it sits under the main button on Welcome, above the animation.
     await page.goto('/');
-    await button(page, 'Log out').tap();
-    const [start, mine] = await Promise.all(
-        [button(page, 'Continue with Google'), page.getByRole('main').getByRole('link', { name: 'My confessions' })]
-            .map((part) => part.boundingBox()),
+    const [start, mine, animation] = await Promise.all(
+        [
+            button(page, 'Message to Onin'),
+            page.getByRole('main').getByRole('link', { name: 'My confessions' }),
+            page.getByRole('region', { name: 'How it works' }),
+        ].map((part) => part.boundingBox()),
     );
     expect(mine.y).toBeGreaterThan(start.y + start.height);
-    expect(mine.y).toBeLessThan(start.y + start.height + 50);
+    expect(mine.y + mine.height).toBeLessThan(animation.y);
+
+    await button(page, 'Log out').tap();
+    await expect(button(page, 'Continue with Google')).toBeVisible();
+    await checkTop('the login page');
 });
 
 test('the keyboard gets to every control, and a blue line shows where it is', async ({ page, browserName }) => {
@@ -285,13 +311,9 @@ test('the keyboard gets to every control, and a blue line shows where it is', as
     const reachable = (browserName === 'webkit' ? '' : 'a, ') + 'button, summary, input, textarea';
     // The blue of links. check() measures how well those stand out.
     const LINE = { light: 'solid 3px rgb(27, 75, 155)', dark: 'solid 3px rgb(147, 184, 255)' };
-    await writeAs(page, 'Secret Admirer');
-    await sendAndWait(page, unique());
-
-    for (const colorScheme of ['light', 'dark']) {
-        await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
-
-        for (const path of ['/', '/name', '/write', '/sent', '/mine', '/privacy', '/admin/login']) {
+    const tabThrough = async (paths) => {
+        for (const [path, colorScheme] of paths.flatMap((path) => [[path, 'light'], [path, 'dark']])) {
+            await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
             await page.goto(path);
             const controls = page.locator(reachable).filter({ visible: true });
             const lines = [];
@@ -312,13 +334,20 @@ test('the keyboard gets to every control, and a blue line shows where it is', as
             );
             expect(lines, `${path} in ${colorScheme}`).toEqual(names.map((name) => [name, LINE[colorScheme]]));
         }
-    }
+    };
+
+    // The login page, and then everything behind it.
+    await tabThrough(['/']);
+    await writeAs(page, 'Secret Admirer');
+    await sendAndWait(page, unique());
+    await tabThrough(['/', '/name', '/write', '/sent', '/mine', '/privacy', '/admin/login']);
 });
 
 test('check 17: from 900 px the button is left of the animation, and below that it comes first', async ({ page }) => {
+    await logInWithGoogle(page, someEmail());
     await page.goto('/');
     const howTo = page.getByRole('region', { name: 'How it works' });
-    const areas = () => Promise.all([button(page, 'Continue with Google'), howTo].map((part) => part.boundingBox()));
+    const areas = () => Promise.all([button(page, 'Message to Onin'), howTo].map((part) => part.boundingBox()));
 
     for (const width of [320, 390, 768, 899]) {
         await page.setViewportSize({ width, height: 640 });

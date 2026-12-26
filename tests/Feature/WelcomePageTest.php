@@ -9,7 +9,8 @@ use Tests\TestCase;
 use Tests\Visitor;
 
 /**
- * SPEC.md, section 4: Welcome, and the wording that changes with the date.
+ * SPEC.md, section 4, and check 31: the login page, Welcome, and the wording that changes with
+ * the date.
  */
 class WelcomePageTest extends TestCase
 {
@@ -20,16 +21,39 @@ class WelcomePageTest extends TestCase
         $this->instance(Confessions::class, new FakeConfessions);
     }
 
-    public function test_it_shows_the_text_from_the_spec_in_order(): void
+    public function test_the_link_opens_the_login_page_with_the_text_from_the_spec(): void
     {
         $this->travelTo(Carbon::parse('2026-12-28 21:14', 'Asia/Manila'));
 
         $this->get('/')
             ->assertOk()
+            ->assertSee('<title>Log in | Say It to Onin</title>', false)
+            ->assertSeeTextInOrder([
+                'December 2026', '28',
+                'Log in to message Onin',
+                'Here you can tell Onin something honest: a thank-you, a question, a secret, even something that hurt.',
+                'When you send a message, Onin sees your Google name and email, and may contact you about it.',
+                'Continue with Google',
+                'What Onin can see',
+            ])
+            // Welcome comes after it.
+            ->assertDontSeeText(['Before 2026 ends', 'Message to Onin', 'Pick a name', 'Log out']);
+    }
+
+    public function test_after_the_login_welcome_shows_the_text_from_the_spec_in_order(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-28 21:14', 'Asia/Manila'));
+
+        (new Visitor($this))->logInWithGoogle('maria@gmail.com')->get('/')
+            ->assertOk()
+            ->assertSee('<title>Say It to Onin</title>', false)
+            ->assertSee('<a href="/name" class="button button-main', false)
             ->assertSeeTextInOrder([
                 'Before 2026 ends, say what you never said.',
                 'A thank-you, a question, a secret, even something that hurt. You pick the name Onin calls you. Onin also sees your Google name and email, and may contact you about your message.',
-                'Continue with Google',
+                'Message to Onin',
+                'Logged in as maria@gmail.com',
+                'Log out',
                 'My confessions',
                 // The how-to animation, section 9.
                 '1 Pick a name',
@@ -59,6 +83,7 @@ class WelcomePageTest extends TestCase
         $this->travelTo(Carbon::parse('2026-12-31 16:00:00', 'UTC'));
         $visitor->get('/')->assertSeeText('What do you want to say to ONIN?')->assertDontSeeText('2026');
         $visitor->get('/write')->assertSeeText('What do you want to say to ONIN?')->assertDontSeeText('2026');
+        $this->get('/')->assertSeeText('Log in to message Onin')->assertDontSeeText('2026');
     }
 
     /**
@@ -83,7 +108,7 @@ class WelcomePageTest extends TestCase
             ], false);
         }
 
-        // Every page leads to Welcome, so no other address ends up in a chat.
+        // Every page has the address of the first one, so no other ends up in a chat.
         $this->get('https://example.com/no-such-page')->assertSee('<meta property="og:url" content="https://example.com">', false);
 
         $picture = getimagesize(public_path('link-preview.png'));
@@ -98,16 +123,20 @@ class WelcomePageTest extends TestCase
 
         $this->instance(Confessions::class, new FakeConfessions(isOpen: false));
 
-        // Only the button changes. The how-to animation stays, and so does the way to log out.
+        // People can still log in to read.
         $this->get('/')
-            ->assertSeeTextInOrder(["Onin isn't taking new confessions right now.", '1 Pick a name', '2 Write it', '3 Read it later'])
-            ->assertDontSeeText('Continue with Google');
+            ->assertOk()
+            ->assertSeeTextInOrder(['Log in to read what you sent', "Onin isn't taking new confessions right now.", 'Continue with Google'])
+            ->assertDontSeeText(['Log in to message Onin', 'Here you can tell Onin', 'When you send a message']);
+
+        // Only the button changes. The how-to animation stays, and so does the way to log out.
+        $visitor->get('/')->assertSeeTextInOrder(['1 Pick a name', '2 Write it', '3 Read it later']);
 
         foreach (['/', '/mine'] as $page) {
             $visitor->get($page)
                 ->assertOk()
                 ->assertSeeText(["Onin isn't taking new confessions right now.", 'Log out'])
-                ->assertDontSeeText('Message Onin');
+                ->assertDontSeeText('Message to Onin');
         }
 
         // Also when the page comes back with an error.

@@ -1,5 +1,5 @@
 import { check, WIDTHS } from './layout.js';
-import { button, expect, test } from './site.js';
+import { button, expect, logInWithGoogle, nameBox, someEmail, test } from './site.js';
 
 /*
  * SPEC.md, section 15, check 19: the how-to animation on Welcome.
@@ -16,7 +16,10 @@ const MESSAGE = 'Salamat, Onin. You helped me more than you know.';
 // The day in the wireframes.
 const START = Date.parse('2026-12-28T21:14:00+08:00');
 
-test.beforeEach(({ page }) => page.setExtraHTTPHeaders({ 'X-Test-Clock': '2026-12-28 21:14' }));
+test.beforeEach(async ({ page }) => {
+    await logInWithGoogle(page, someEmail());
+    await page.setExtraHTTPHeaders({ 'X-Test-Clock': '2026-12-28 21:14' });
+});
 
 /** The sheet and the text on it, in each theme (SPEC.md, section 8). */
 const SHEET = { light: 'rgb(255, 255, 255)', dark: 'rgb(28, 39, 55)' };
@@ -377,8 +380,8 @@ test('the main button works even if the script never loads', async ({ page }) =>
     await expect(pictures(page)).toHaveText(/What should Onin call you\?\s+Friend\s+Continue/);
     await expect(howTo(page).getByRole('listitem')).toHaveText([PICK, WRITE, READ].map((caption) => new RegExp(`^\\s*${caption}`)));
     await expect(button(page, 'Pause')).toBeHidden();
-    await button(page, 'Continue with Google').tap();
-    await expect(page).toHaveTitle("Google's login page");
+    await button(page, 'Message to Onin').tap();
+    await expect(nameBox(page)).toBeVisible();
 });
 
 test('with text at twice its size, the captions stay apart and the date stays whole', async ({ page }) => {

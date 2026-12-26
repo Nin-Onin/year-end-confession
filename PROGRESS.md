@@ -2,7 +2,7 @@
 
 The phases come from SPEC.md, Part 2, section 14. Do one phase, then stop and wait for Onin.
 
-Phases 1 to 6 made the anonymous site, with private codes for reading later. Phase 7 took all of that out. The newest results are there.
+Phases 1 to 6 made the anonymous site, with private codes for reading later. Phase 7 took all of that out. The newest results are at the end of this file.
 
 ## Phase 1: Foundation
 
@@ -84,7 +84,7 @@ The times are at the top of `resources/js/how-to.js`. What moves is at the end o
 
 ## Phase 6: Final checks
 
-- [x] Checks 1 to 21, 27 and 28 in section 15, on a built version. All passed. The newest results are under Phase 7.
+- [x] Checks 1 to 21, 27 and 28 in section 15, on a built version. All passed. The newest results are at the end of this file.
 - [x] Review against the spec in each of the four roles from section 1. What it found is fixed.
 - [x] Text at twice its size: no word breaks and nothing sticks out, from 320 px wide. The layout check now looks at this on every screen.
 - [x] README
@@ -146,20 +146,33 @@ Onin decided this on 26 December 2026: the site isn't anonymous anymore, everyon
 - [x] Someone who was logged out while writing keeps the text. One person's words are never saved under another person's account.
 - [x] In the browsers inside Messenger, Facebook and Instagram, where Google refuses its login, the site says how to open it in Chrome or Safari.
 - [x] New tests, and every screen looked at again
-- [ ] Onin makes the two Google keys and puts them in `.env`. README.md has the steps. Until then, "Continue with Google" shows an error page.
+- [x] The two Google keys are in `.env`. "Continue with Google" opens Google's real login page, and Google accepts both keys.
 - [ ] Onin tries the real login. The tests can't: in them, a stand-in plays Google's part.
 
-The 3 confessions from before are still there, exactly as they were. They have no Google account, so they have no eye. Their senders can't open them anymore, because the codes are gone.
+The 3 confessions from before stayed as they were. They had no Google account, so they had no eye, and their senders couldn't open them anymore, because the codes are gone. On the afternoon of 26 December 2026 the real table was empty. The database lets only the Delete button on Onin's page do that.
 
-### Results of the checks, 26 December 2026
+## After Phase 7: the login page comes first
 
-On a built version, after everything above. All 220 PHP tests pass, and all 165 browser tests in Chromium and WebKit. Check 10 runs only in Chromium: any limit would be on the server, so one browser is enough.
+Onin asked for this on 26 December 2026, and it's in SPEC.md now:
+
+- [x] The link opens a login page. It says what people can do here, and that Onin sees the Google name and email of everyone who sends something.
+- [x] After Google's login comes Welcome, with the button "Message to Onin". My confessions has the same button.
+- [x] Someone who is still logged in gets Welcome right away.
+- [x] While confessions are turned off, people can still log in to read what they sent.
+- [x] Tests for check 31, and the new pages looked at in light and dark, on a phone and on a wide screen
+- [ ] Onin reads the new texts on the login page. They're in SPEC.md, section 4.
+
+Sending takes five taps now instead of four, because Welcome comes between the login and the name.
+
+## Results of the checks, 26 December 2026
+
+On a built version, after everything above. All 221 PHP tests pass, and all 173 browser tests in Chromium and WebKit. Check 10 runs only in Chromium: any limit would be on the server, so one browser is enough.
 
 "B" is a browser test (`tests/Browser`) and "P" a PHP test (`tests/Feature`).
 
 | Check | Result | Evidence |
 |---|---|---|
-| 1. Four taps to send | Passed | B `sending`: on a 360 × 640 screen, besides Google's own page |
+| 1. Five taps to send | Passed | B `sending`: on a 360 × 640 screen, besides Google's own page |
 | 2. Same name, two people | Passed | B `my-confessions`, P `MyConfessionsTest` |
 | 3. Same Google account in another browser | Passed | B `my-confessions`, P `MyConfessionsTest` |
 | 4. Nothing of other senders | Passed | B `my-confessions` searches every address, header and page that the second browser gets |
@@ -178,13 +191,14 @@ On a built version, after everything above. All 220 PHP tests pass, and all 165 
 | 17. Nothing sideways | Passed | B `screens`, `how-to`: every screen at 11 widths from 320 to 1440 px, also with a very long email address |
 | 18. Light and dark | Passed | B `theme`, P `ThemeTest`, and `screens` in both |
 | 19. The animation | Passed | B `how-to` |
-| 20. Size and speed | Passed, with a remark | The first load is 149 and 150 KB, and 250 is allowed. Lighthouse for phones: 100 on Welcome and 97 to 100 on Write, with the setting that [its documentation](https://github.com/GoogleChrome/lighthouse/blob/main/docs/throttling.md) suggests for a computer as slow as this one was then (2 times slower). With the usual setting (4 times), Welcome got 93 to 99 in seven runs, and Write 88 to 99 in nine, three of them under 90. Accessibility is 100 on both. Measure again on the live site. |
+| 20. Size and speed | Passed | The first load is 146 to 150 KB, and 250 is allowed. Lighthouse for phones, with its usual setting: 100 for speed and 100 for accessibility on the login page, Welcome and Write, twice in a row. Earlier that day, when the computer was much slower, Write got 88 to 99 for speed. Measure again on the live site. |
 | 21. No traces | Passed | P `NoTracesTest`. All test tables and the logs of the test servers were also searched after 590 made-up confessions. Google accounts are only in the `confessions` table, and IP addresses and browser names are nowhere. |
 | 27. No new pictures, and old ones stay private | Passed | B `admin`, P `PicturesTest` |
 | 28. Delete asks first, and removes only that one | Passed | B `admin`, P `AdminPageTest`, `ConfessionsTableTest`, `LoginTest` |
-| 29. Nobody writes without Google's login | Passed, with a stand-in for Google | B `google-login`, P `GoogleLoginTest`, `SendingTest`, `NothingIsLostTest`. Not tried with the real Google, because the keys are still missing. |
+| 29. Nobody writes without Google's login | Passed, with a stand-in for Google | B `google-login`, P `GoogleLoginTest`, `SendingTest`, `NothingIsLostTest`. With the real Google, the button opens its login page and the keys are accepted. The login itself needs a person, so Onin tries that. |
 | 30. The eye | Passed | B `admin`, P `AdminPageTest` |
+| 31. The login page comes first | Passed, with a stand-in for Google | B `google-login`, `screens`, P `WelcomePageTest`, `GoogleLoginTest` |
 
-An accessibility check (axe-core) found no mistakes in 21 pages and states, in light and dark, at 360 and 1440 px.
+An accessibility check (axe-core) found no mistakes in 23 pages and states, in light and dark, at 360 and 1440 px.
 
 Checks 22 to 26 wait for the live site: the link in Messenger, 100 people in one minute, the scheduled read of the database, https with secure cookies, and a real iPhone and Android phone with Google's real login.

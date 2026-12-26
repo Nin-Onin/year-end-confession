@@ -63,7 +63,7 @@ Your question "What you want to say ONIN before 2026 end" keeps its meaning on t
 - A link preview, so the link looks trustworthy in Messenger.
 - A CSV download, so you always have your own copy.
 
-**Added later, because you asked for it:** the name "Say It to Onin" with its logo, a Delete button for you in the admin table, the login with Google, and an eye button that shows you the Google account behind a name. Pictures with a confession were in for a day, and then you took them out.
+**Added later, because you asked for it:** the name "Say It to Onin" with its logo, a Delete button for you in the admin table, the login with Google, a login page that comes before everything else, and an eye button that shows you the Google account behind a name. Pictures with a confession were in for a day, and then you took them out.
 
 **Taken out with the Google login:** the private codes, "Have a code?" and "Hide from this device". The Google account does all of that now.
 
@@ -109,7 +109,7 @@ Build it on localhost. Onin will put it online himself later and post the link i
 
 The build succeeds when:
 
-- a first-time visitor can send a confession in four button taps plus typing, besides what Google's own page asks;
+- a first-time visitor can send a confession in five button taps plus typing, besides what Google's own page asks;
 - only the sender and Onin can read a confession;
 - everyone knows before they log in, and again before they send, that Onin sees their Google name and email, and every other statement on the site is true too;
 - Onin can read all confessions in one table, on a phone or a computer, and see the Google account behind each one;
@@ -147,21 +147,30 @@ Do not build accounts or passwords of the site's own for senders, a public wall,
 
 ## 4. Screens and copy
 
-Use this copy as written. Every public screen has a header with the logo (it links to Welcome), a "My confessions" link and the light/dark button. On phones the header keeps only the logo and the light/dark button, and the "My confessions" link sits under the main button on Welcome.
+Use this copy as written. Every public screen has a header with the logo (it links to `/`), a "My confessions" link and the light/dark button. On phones the header keeps only the logo and the light/dark button, and the "My confessions" link sits under the main button on Welcome.
 
-**Welcome** (`/`)
+**Login page** (`/`, for someone who isn't logged in)
+
+- The link opens this page first. Someone who isn't logged in also gets it instead of Name, Write and Sent.
+- Heading: "Log in to message Onin"
+- Text: "Here you can tell Onin something honest: a thank-you, a question, a secret, even something that hurt."
+- Under it: "When you send a message, Onin sees your Google name and email, and may contact you about it."
+- Main button: "Continue with Google", in Google's own look (section 8). It leads through Google's login to Welcome.
+- After "Log out", above the sheet: "You're logged out. If this isn't your phone, log out of Google too."
+- Footer link: "What Onin can see"
+
+**Welcome** (`/`, for someone who is logged in)
 
 - Heading: "Before 2026 ends, say what you never said."
 - Text: "A thank-you, a question, a secret, even something that hurt. You pick the name Onin calls you. Onin also sees your Google name and email, and may contact you about your message."
-- Main button: "Continue with Google", in Google's own look (section 8). It leads through Google's login to Name.
-- For someone who is logged in already: "Message Onin" as the main button, and under it "Logged in as maria@gmail.com" with a "Log out" link.
-- After "Log out": "You're logged out. If this isn't your phone, log out of Google too."
+- Main button: "Message to Onin". It leads to Name.
+- Under it: "Logged in as maria@gmail.com", with a "Log out" link.
 - The how-to animation (section 9).
 - Footer link: "What Onin can see"
 
 **The Google button**, wherever it is
 
-- Google doesn't allow its login in a browser inside another app, such as Messenger, Facebook or Instagram. There, this takes the place of the button: "To log in, open this page in Chrome or Safari. Google doesn't let people log in inside this app. Use the app's menu to open the page there, or copy the link." with a "Copy link" button, which copies the address of Welcome.
+- Google doesn't allow its login in a browser inside another app, such as Messenger, Facebook or Instagram. There, this takes the place of the button: "To log in, open this page in Chrome or Safari. Google doesn't let people log in inside this app. Use the app's menu to open the page there, or copy the link." with a "Copy link" button, which copies the link to the site.
 - If Google sends someone back without a login: "Google didn't log you in. Try again, or use another Google account."
 - If the site is open at another address than `APP_URL`, such as on a phone over Wi-Fi: "Google login works only at http://localhost:8000."
 
@@ -193,7 +202,7 @@ Use this copy as written. Every public screen has a header with the logo (it lin
 
 - "Logged in as maria@gmail.com", with a "Log out" link.
 - Everything sent with this Google account, newest first, each with the name it was sent under, the full text, the date with its year, and the time. No edit, delete or share controls.
-- If there's nothing to show: "Nothing sent with this account yet." with the "Message Onin" button.
+- If there's nothing to show: "Nothing sent with this account yet." with the "Message to Onin" button.
 - For someone who isn't logged in: "Log in to read what you sent." with the Google button, which leads back here.
 
 **What Onin can see** (`/privacy`)
@@ -212,9 +221,11 @@ The site stays open. From 1 January 2027, Manila time, the headings on Welcome a
 
 When Onin turns off "Accept new confessions" (section 6), replace the main button with "Onin isn't taking new confessions right now." The server refuses new confessions, whatever the page shows, and My confessions keeps working. Someone caught in the middle of writing sees the same message with their text still in the box, so they can copy it.
 
+The login page keeps its button, because people can still log in to read. Its heading becomes "Log in to read what you sent", and the message takes the place of its two texts.
+
 **Error pages**
 
-Each one shows its heading and text on the calendar sheet, with the button "Go to the first page".
+Each one shows its heading and text on the calendar sheet, with the button "Go to the first page", which leads to `/`.
 
 - Page not found: "There is nothing at this address. Check the link and try again."
 - This page has expired: "It was open for too long. Go to the first page and start again." Visitors shouldn't get this one, because the site opens an expired page again by itself.
@@ -255,7 +266,33 @@ Each one shows its heading and text on the calendar sheet, with the button "Go t
 
 ## 7. Wireframes
 
-These set the layout and the order of things, as the site looks on 28 December 2026. Styling follows section 8. On a computer, Name, Sent and My confessions use the same centered sheet as Write. The captions under the animation are shortened here. Section 9 has the real ones. "Say It [Onin]" stands for the logo, "G" for Google's sign, and "Moon", "Eye" and "||" for icons.
+These set the layout and the order of things, as the site looks on 28 December 2026. Styling follows section 8. On a computer, the login page, Name, Sent and My confessions use the same centered sheet as Write. The captions under the animation are shortened here. Section 9 has the real ones. "Say It [Onin]" stands for the logo, "G" for Google's sign, and "Moon", "Eye" and "||" for icons.
+
+### Phone: Login page
+
+```text
+┌────────────────────────────────┐
+│ Say It [Onin]             Moon │
+│                                │
+│ ┌────────────────────────────┐ │
+│ │ - - - - - - - - - - - - -  │ │
+│ │ DECEMBER 2026           28 │ │
+│ │                            │ │
+│ │ Log in to                  │ │
+│ │ message Onin               │ │
+│ │                            │ │
+│ │ Here you can tell Onin     │ │
+│ │ something honest: a...     │ │
+│ │                            │ │
+│ │ When you send a message,   │ │
+│ │ Onin sees your Google...   │ │
+│ │                            │ │
+│ │ [ G Continue with Google ] │ │
+│ └────────────────────────────┘ │
+│                                │
+│ What Onin can see              │
+└────────────────────────────────┘
+```
 
 ### Computer: Welcome
 
@@ -273,9 +310,9 @@ These set the layout and the order of things, as the site looks on 28 December 2
 │  sees your Google name and email, and  │                 [ Continue ] │    │
 │  may contact you about your message.   │                              │    │
 │                                        └──────────────────────────────┘    │
-│  [ G  Continue with Google ]                                               │
+│  [ Message to Onin ]                                                       │
 │                                        (1) Pick a name  2 Write  3 Read    │
-│                                                                  [ || ]    │
+│  Logged in as maria@gmail.com  Log out                           [ || ]    │
 │                                                                            │
 │  What Onin can see                                                         │
 └────────────────────────────────────────────────────────────────────────────┘
@@ -348,13 +385,15 @@ These set the layout and the order of things, as the site looks on 28 December 2
 │ hurt. You pick the name Onin   │  │ │ What should Onin call you? │ │
 │ calls you. Onin also sees...   │  │ │ [ Secret Admirer        ]  │ │
 │                                │  │ │ Your preferred name.       │ │
-│ [ G  Continue with Google  ]   │  │ │ Anything works. Onin also  │ │
-│ My confessions                 │  │ │ sees your Google name...   │ │
-│                                │  │ │                            │ │
-│ ┌────────────────────────────┐ │  │ │ [       Continue        ]  │ │
-│ │ - - - - - - - - - - - - -  │ │  │ └────────────────────────────┘ │
+│ [     Message to Onin      ]   │  │ │ Anything works. Onin also  │ │
+│ Logged in as maria@gmail.com   │  │ │ sees your Google name...   │ │
+│ Log out                        │  │ │                            │ │
+│ My confessions                 │  │ │ [       Continue        ]  │ │
+│                                │  │ └────────────────────────────┘ │
+│ ┌────────────────────────────┐ │  │                                │
+│ │ - - - - - - - - - - - - -  │ │  │ What Onin can see              │
 │ │ DECEMBER 2026           28 │ │  │                                │
-│ │ What should Onin call you? │ │  │ What Onin can see              │
+│ │ What should Onin call you? │ │  │                                │
 │ │ [ Friend|               ]  │ │  │                                │
 │ │               [ Continue ] │ │  │                                │
 │ └────────────────────────────┘ │  │                                │
@@ -429,7 +468,7 @@ These set the layout and the order of things, as the site looks on 28 December 2
 
 ## 8. Visual design
 
-**Concept: the last page of 2026.** The site is a wall calendar with big date numbers, like the ones that hang in Filipino homes. People write on today's page. Sending tears the page off, and a torn page can't go back, which is why senders can't edit or delete. Use this one object everywhere: the sheet on Welcome, the writing page and the torn pages in My confessions.
+**Concept: the last page of 2026.** The site is a wall calendar with big date numbers, like the ones that hang in Filipino homes. People write on today's page. Sending tears the page off, and a torn page can't go back, which is why senders can't edit or delete. Use this one object everywhere: the login page, the sheet on Welcome, the writing page and the torn pages in My confessions.
 
 - **Sheet:** square corners. A narrow binding strip in the line color runs across the top, with a dashed tear line under it. Below that, the current month sits on the left and today's date on the right, as the largest thing on the sheet. When the page tears off, the strip stays.
 - **Date numbers:** red on Sundays, on 25, 30 and 31 December and on 1 January, and the ink color on other days, the way printed calendars mark Sundays and holidays.
@@ -459,7 +498,7 @@ Every text color above passes WCAG AA contrast on both the wall and the sheet. R
 
 ## 9. How-to animation
 
-It sits to the right of the main button on wide screens and under it on phones. It shows a new visitor what comes after the login, in about 13 seconds, and then loops.
+It sits to the right of the main button on wide screens and under it on phones. It shows a new visitor what comes next, in about 13 seconds, and then loops.
 
 ```text
 1 Pick a name             2 Write it                3 Read it later
@@ -577,7 +616,7 @@ commit;
 
 - Treat every name and confession as hostile input. Show it as plain text with its line breaks (`white-space: pre-wrap`). Never render it as HTML, and never turn web addresses in it into links.
 - Protect every POST against CSRF, and validate on the server even when the browser already did.
-- Google's login: check the `state` that comes back, use PKCE, and ask every time which account to use (`prompt=select_account`), because phones are shared. Afterwards go only to Name, Write or My confessions, never to an address from the request. Drop Google's code and token as soon as the account's ID number, name and email are read.
+- Google's login: check the `state` that comes back, use PKCE, and ask every time which account to use (`prompt=select_account`), because phones are shared. Afterwards go only to Welcome, Write or My confessions, never to an address from the request. Drop Google's code and token as soon as the account's ID number, name and email are read.
 - Send a picture only to Onin, logged in. To anyone else, answer as if it doesn't exist.
 - Tell browsers not to keep a copy of any page that shows an account, a confession or a picture (`no-store`).
 - Sending confessions has no limit. If someone floods the site, Onin turns off "Accept new confessions".
@@ -623,7 +662,7 @@ Everything runs on localhost. Do one phase, then stop and wait for Onin. At the 
 4. **Design.** Calendar look on every screen, light and dark mode, the tear effect, the link preview image.
 5. **How-to animation.** Section 9.
 6. **Final checks.** Checks 1 to 21, 27 and 28 on a built version, a review against this spec in each of the four roles from section 1, fixes, and the README.
-7. **Google login.** Sections 5, 6 and 11: everyone logs in with Google, every confession says which account it came from, and Onin sees it with the eye button. Nothing anonymous stays, in the design, the texts or the code. Then all checks again, with 29 and 30.
+7. **Google login.** Sections 5, 6 and 11: everyone logs in with Google, every confession says which account it came from, and Onin sees it with the eye button. Nothing anonymous stays, in the design, the texts or the code. Then all checks again, with 29 and 30. The login page came after this phase, with check 31.
 
 Going live is a separate stage (section 17), and Onin starts it himself. When you need an account, a key or a password, write him the exact steps and carry on with whatever isn't blocked.
 
@@ -633,7 +672,7 @@ Run every check. Never mark one as passed if you didn't run it.
 
 **Sender**
 
-1. On a 360 × 640 phone screen, a first-time visitor gets from the link to "Sent to ONIN" in four button taps, besides Google's own page.
+1. On a 360 × 640 phone screen, a first-time visitor gets from the link to "Sent to ONIN" in five button taps, besides Google's own page.
 2. Two people use the same name. Each sees only their own confessions.
 3. The same Google account opens the same confessions in a fresh browser. Another account sees none of them, even with the same name.
 4. Page source, URLs and network responses never contain another sender's confession, Google name, email or ID number.
@@ -658,7 +697,7 @@ Run every check. Never mark one as passed if you didn't run it.
 17. Nothing scrolls sideways at 320, 360, 390, 430, 768, 1024 and 1440 px. From 900 px up, the button is on the left and the animation on the right. Below that, the button comes first.
 18. Light and dark mode work on every screen, including admin, with one button that shows only the other choice. The choice is remembered, and the wrong theme never flashes.
 19. The animation loops through its three steps, pauses with its button, follows the theme and becomes three still pictures with reduced motion on.
-20. On a built version, the load size and Lighthouse targets in section 12 are met on Welcome and Write.
+20. On a built version, the load size and Lighthouse targets in section 12 are met on the login page, Welcome and Write.
 
 **Privacy**
 
@@ -668,8 +707,9 @@ Run every check. Never mark one as passed if you didn't run it.
 
 27. Senders can't add a picture, and one that is sent anyway isn't saved. The pictures from before still show to Onin, and anyone else who has a picture's address gets "page not found".
 28. "Delete" on `/admin` asks first. "Yes, delete it" removes only that confession, with its pictures, from the table, the CSV and the sender's list. Signed out, the same request does nothing.
-29. Nobody gets to Name, Write or Sent without Google's login. A login that is cancelled, forged, or without a confirmed email logs nobody in. In a browser inside another app, the site says how to open it in Chrome or Safari. Someone who was logged out while writing, or whose browser now has another account, keeps their text, and nothing is saved until they log in again.
+29. Nobody gets to Welcome, Name, Write or Sent without Google's login. A login that is cancelled, forged, or without a confirmed email logs nobody in. In a browser inside another app, the site says how to open it in Chrome or Safari. Someone who was logged out while writing, or whose browser now has another account, keeps their text, and nothing is saved until they log in again.
 30. The eye on `/admin` shows the Google name and email of that confession and hides them again, also without the script. A confession from before the Google login has no eye.
+31. The link opens the login page, which says that Onin sees the Google name and email. After Google's login, Welcome opens with "Message to Onin". Someone who is still logged in gets Welcome right away. With the switch off, people can still log in to read what they sent.
 
 **After going live** (these can't be checked on localhost)
 
@@ -683,7 +723,7 @@ Run every check. Never mark one as passed if you didn't run it.
 
 - The whole site runs on localhost with `composer run dev`.
 - A README covers setting up on a new computer, environment variable names, setting up Google's login, creating Onin's login or changing its password, turning confessions off and on, deleting a confession, downloading the CSV, resuming a paused Supabase project and testing on a phone over Wi-Fi.
-- A table marks checks 1 to 21 and 27 to 30 as passed, failed or not tested, with the evidence for each. Checks 22 to 26 are listed as waiting for the live site.
+- A table marks checks 1 to 21 and 27 to 31 as passed, failed or not tested, with the evidence for each. Checks 22 to 26 are listed as waiting for the live site.
 
 ## 17. Going live later
 
@@ -692,7 +732,7 @@ Onin starts this stage himself. Do none of it before he asks, and leave the step
 - Create a new, empty Supabase project in Singapore for the live site, so no test confessions go with it. The [free plan allows two active projects](https://supabase.com/pricing).
 - Host on [Laravel Cloud](https://laravel.com/cloud/pricing), Starter plan, Singapore region. Set a spending limit, but agree the amount with Onin first, because reaching it can take the site offline.
 - Make the app trust the host's proxy, so it sees https and each visitor's real IP address. Without this, everyone shares one count of failed logins, so a stranger could keep Onin out.
-- Put the live address in `APP_URL`, and add `https://` + that address + `/login/google/callback` to the redirect addresses of the Google client. The status "Testing" is enough, because [an app that asks only for name, email and profile](https://support.google.com/cloud/answer/15549945?hl=en) needs no list of test users and shows no warning. Google's page then names the web address and not "Say It to Onin". To change that, Onin publishes the app and [has the name checked by Google](https://support.google.com/cloud/answer/15549049?hl=en), with `/` as the home page and `/privacy` as the privacy policy.
+- Put the live address in `APP_URL`, and add `https://` + that address + `/login/google/callback` to the redirect addresses of the Google client. The status "Testing" is enough, because [an app that asks only for name, email and profile](https://support.google.com/cloud/answer/15549945?hl=en) needs no list of test users and shows no warning. Google's page then names the web address and not "Say It to Onin". To change that, Onin publishes the app and [has the name checked by Google](https://support.google.com/cloud/answer/15549049?hl=en), with `/` as the home page and `/privacy` as the privacy policy. Google [accepts no home page that is only a login page](https://support.google.com/cloud/answer/13464321?hl=en), so the texts on it must stay. If they aren't enough for Google, ask Onin before adding more.
 - Once the site is live, keep its `APP_KEY`. A new one logs everybody out.
 - Keep the database awake, because the site has no closing date. Turn on Laravel Cloud's scheduler and read `site_settings` every six hours. The scheduler [wakes a sleeping app](https://laravel.com/cloud/docs/scheduled-tasks) to do it. Supabase says [a few requests a day is usually enough](https://supabase.com/kb/faqs/platform/free-project-pausing), with no guarantee.
 - Run checks 22 to 26.

@@ -19,16 +19,17 @@ class CalendarTest extends TestCase
     {
         $this->instance(Confessions::class, new FakeConfessions);
         $this->travelTo(Carbon::parse($utcTime, 'UTC'));
-        $visitor = (new Visitor($this))->logInWithGoogle('maria@gmail.com');
+        $visitor = new Visitor($this);
+        $loginPage = $visitor->get('/');
+        $visitor->logInWithGoogle('maria@gmail.com');
 
-        foreach (['/', '/name', '/privacy', '/no-such-page'] as $path) {
-            $visitor->get($path)
-                ->assertSee("<span class=\"month\">{$month}</span>", false)
+        foreach ([$loginPage, ...array_map($visitor->get(...), ['/', '/name', '/privacy', '/no-such-page'])] as $page) {
+            $page->assertSee("<span class=\"month\">{$month}</span>", false)
                 ->assertSee('<span class="'.($isRed ? 'day text-red' : 'day')."\">{$day}</span>", false);
         }
 
         // The page that is torn off in the how-to animation (section 9).
-        $this->get('/')->assertSeeInOrder([
+        $visitor->get('/')->assertSeeInOrder([
             '<span class="'.($isRed ? 'torn-day text-red' : 'torn-day')."\">{$day}</span>",
             '<span class="torn-month">'.substr($month, 0, 3).' '.substr($month, -4).'</span>',
         ], false);

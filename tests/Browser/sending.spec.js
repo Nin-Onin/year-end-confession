@@ -15,13 +15,14 @@ import {
     writeAs,
 } from './site.js';
 
-test("check 1: a first-time visitor sends in four button taps, besides Google's page", async ({ page, savedRows }) => {
+test("check 1: a first-time visitor sends in five button taps, besides Google's page", async ({ page, savedRows }) => {
     const text = unique();
     const email = someEmail();
 
     await page.goto('/');
     await button(page, 'Continue with Google').tap();
     await passGoogle(page, email);
+    await button(page, 'Message to Onin').tap();
     await nameBox(page).fill('Secret Admirer');
     await button(page, 'Continue').tap();
     await box(page).fill(text);
@@ -101,7 +102,7 @@ test('check 11: after New Year the year is gone, and sending still works', async
     await expect(page.getByRole('heading')).toHaveText('What do you want to say to ONIN?');
     await expect(page.locator('main')).not.toContainText(/2026|left in|Last day/);
 
-    await button(page, 'Message Onin').tap();
+    await button(page, 'Message to Onin').tap();
     await typeName(page, 'Secret Admirer');
     await expect(page.getByRole('heading')).toHaveText('What do you want to say to ONIN?');
     await expect(page.locator('main')).not.toContainText('2026');

@@ -2,6 +2,7 @@ import {
     alert,
     box,
     button,
+    CLOSED,
     expect,
     LOGGED_OUT,
     logInWithGoogle,
@@ -9,6 +10,7 @@ import {
     nameBox,
     passGoogle,
     send,
+    sendAndWait,
     sentHeading,
     someEmail,
     test,
@@ -18,9 +20,60 @@ import {
 } from './site.js';
 
 /*
- * SPEC.md, check 29: Google's login, as far as a browser is needed. A page of the test
- * server plays Google's part. tests/Feature/GoogleLoginTest.php covers the real one's.
+ * SPEC.md, checks 29 and 31: the login page and Google's login, as far as a browser is needed.
+ * A page of the test server plays Google's part. tests/Feature/GoogleLoginTest.php covers the
+ * real one's.
  */
+
+const heading = (page) => page.getByRole('heading', { level: 1 });
+
+test('check 31: the link opens the login page, and Welcome comes after it', async ({ context, page }) => {
+    const email = someEmail();
+
+    await page.goto('/');
+    await expect(heading(page)).toHaveText('Log in to message Onin');
+    await expect(page.getByText('When you send a message, Onin sees your Google name and email')).toBeVisible();
+    await expect(button(page, 'Message to Onin')).toHaveCount(0);
+
+    await button(page, 'Continue with Google').tap();
+    await passGoogle(page, email);
+    await expect(button(page, 'Message to Onin')).toBeVisible();
+    await expect(page).toHaveURL('/');
+    await expect(heading(page)).not.toHaveText(/Log in/);
+    await expect(page.getByText(`Logged in as ${email}`)).toBeVisible();
+    await expect(button(page, 'Continue with Google')).toHaveCount(0);
+
+    // Someone who is still logged in gets Welcome right away.
+    const later = await context.newPage();
+    await later.goto('/');
+    await button(later, 'Message to Onin').tap();
+    await expect(nameBox(later)).toBeVisible();
+
+    await button(page, 'Log out').tap();
+    await expect(heading(page)).toHaveText('Log in to message Onin');
+});
+
+test('check 31: while switched off, people can still log in to read what they sent', async ({ context, page }) => {
+    const text = unique();
+    const email = someEmail();
+    await logInWithGoogle(page, email);
+    await writeAs(page, 'Secret Admirer');
+    await sendAndWait(page, text);
+    await context.clearCookies({ name: 'sender' });
+
+    await page.setExtraHTTPHeaders({ 'X-Test-Switched-Off': '1' });
+    await page.goto('/');
+    await expect(heading(page)).toHaveText('Log in to read what you sent');
+    await expect(page.getByText(CLOSED)).toBeVisible();
+
+    await button(page, 'Continue with Google').tap();
+    await passGoogle(page, email);
+    await expect(page.getByText(`Logged in as ${email}`)).toBeVisible();
+    await expect(page.getByText(CLOSED)).toBeVisible();
+    await expect(button(page, 'Message to Onin')).toHaveCount(0);
+    await page.getByRole('main').getByRole('link', { name: 'My confessions' }).tap();
+    await expect(page.getByText(text)).toBeVisible();
+});
 
 test('a cancelled login leads back to where it started, and the next one works', async ({ page }) => {
     const email = someEmail();
@@ -39,11 +92,11 @@ test('a cancelled login leads back to where it started, and the next one works',
     await expect(page.getByText(`Logged in as ${email}`)).toBeVisible();
     await expect(alert(page)).toHaveCount(0);
 
-    await button(page, 'Message Onin').tap();
+    await button(page, 'Message to Onin').tap();
     await expect(nameBox(page)).toBeVisible();
 });
 
-test('without a login, Name, Write and Sent lead to Welcome', async ({ page }) => {
+test('without a login, Name, Write and Sent lead to the login page', async ({ page }) => {
     for (const path of ['/name', '/write', '/sent']) {
         await page.goto(path);
         await expect(page).toHaveURL('/');
@@ -120,6 +173,14 @@ test('the login uses this tab only if the browser keeps the text', async ({ brow
 
 test.describe('without the script', () => {
     test.use({ javaScriptEnabled: false });
+
+    test('the way from the link to Name works too', async ({ page }) => {
+        await page.goto('/');
+        await button(page, 'Continue with Google').tap();
+        await passGoogle(page, someEmail());
+        await button(page, 'Message to Onin').tap();
+        await expect(nameBox(page)).toBeVisible();
+    });
 
     test('the login opens in a new tab, and the text stays in this one', async ({ context, page, savedRows }) => {
         const text = unique();

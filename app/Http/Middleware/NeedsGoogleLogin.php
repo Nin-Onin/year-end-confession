@@ -8,8 +8,8 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Sends everyone who isn't logged in with Google to Welcome, which says what Onin will see
- * and has the button to log in.
+ * Sends everyone who isn't logged in with Google to the login page, which says what Onin
+ * will see.
  */
 class NeedsGoogleLogin
 {

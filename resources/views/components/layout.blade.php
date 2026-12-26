@@ -17,7 +17,7 @@
         <meta name="color-scheme" content="{{ $theme ?? 'light dark' }}">
         <title>{{ $title === null ? '' : "{$title} | " }}{{ config('app.name') }}</title>
 
-        {{-- What a chat shows for the link. It always leads to Welcome.
+        {{-- What a chat shows for the link. It always leads to the first page.
              resources/link-preview.html makes the picture. --}}
         <meta property="og:type" content="website">
         <meta property="og:url" content="{{ url('/') }}">
