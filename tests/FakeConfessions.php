@@ -21,7 +21,7 @@ final class FakeConfessions extends Confessions
 
     public function save(Sender $from, string $confession, string $submitKey): stdClass
     {
-        return (object) ['preferred_name' => $from->name, 'confessed_at' => now()];
+        return (object) ['id' => 1, 'preferred_name' => $from->name, 'confessed_at' => now()];
     }
 
     public function findSent(Sender $from, string $confession, string $submitKey): ?stdClass
@@ -32,6 +32,11 @@ final class FakeConfessions extends Confessions
     public function sentBy(Sender $sender): Collection
     {
         return collect();
+    }
+
+    public function textOf(Sender $sender, int $id): ?string
+    {
+        return null;
     }
 
     public function lastNameOf(Sender $sender): ?string

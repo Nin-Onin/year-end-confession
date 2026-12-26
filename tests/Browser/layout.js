@@ -140,8 +140,11 @@ function problems(wall) {
 
     for (const control of controls) {
         const { left, right, top, bottom, height } = control.getBoundingClientRect();
+        // Buttons that share their lines, like the boxes of a slip, touch each other. So they
+        // have to be bigger.
+        const group = control.closest('.cells');
 
-        if (height < 44) {
+        if (height < (group ? 48 : 44)) {
             found.push(`only ${height} px high: ${describe(control)}`);
         }
         // Check 5: nobody can edit a confession, and only Onin's table can delete one.
@@ -152,8 +155,9 @@ function problems(wall) {
 
         for (const other of [...controls, ...texts]) {
             const area = other.getBoundingClientRect();
-            // Two controls also need 8 px between them, or a thumb hits the wrong one.
-            const gap = controls.includes(other) ? 7 : -1;
+            // Two other controls need 8 px between them, or a thumb hits the wrong one.
+            const isInTheGroup = group !== null && group === other.closest('.cells');
+            const gap = controls.includes(other) && !isInTheGroup ? 7 : -1;
             const isTooClose =
                 left < area.right + gap && right > area.left - gap && top < area.bottom + gap && bottom > area.top - gap;
 
@@ -193,6 +197,11 @@ function problems(wall) {
     }
 
     function colorBehind(element) {
+        // The word on the envelope lies on a drawing.
+        if (element.matches('.envelope-front p')) {
+            return getComputedStyle(element.parentElement.querySelector('.pocket')).fill;
+        }
+
         const { backgroundColor } = getComputedStyle(element);
 
         return backgroundColor === 'rgba(0, 0, 0, 0)' ? colorBehind(element.parentElement) : backgroundColor;

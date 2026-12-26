@@ -64,6 +64,8 @@ export const button = (page, name) =>
 export const alert = (page) => page.getByRole('alert').filter({ hasText: /\S/ });
 export const nameBox = (page) => page.getByLabel('What should Onin call you?');
 export const box = (page) => page.getByRole('textbox', { name: /What do you want to say to ONIN/ });
+/** The name on the slip, on Write. */
+export const nameOnSlip = (page) => page.locator('[data-write] .slip-from .slip-text');
 export const sentHeading = (page) => page.getByRole('heading', { name: 'Sent to ONIN.' });
 
 /** Logs in without Google's page. google-login.spec.js goes the whole way. */
@@ -92,7 +94,7 @@ export async function writeAs(page, name) {
 export async function typeName(page, name) {
     await nameBox(page).fill(name);
     await button(page, 'Continue').tap();
-    await expect(page.getByText(`Writing as ${name}`)).toBeVisible();
+    await expect(nameOnSlip(page)).toHaveText(name);
 }
 
 /** Writes this and sends it, without waiting for the answer. */

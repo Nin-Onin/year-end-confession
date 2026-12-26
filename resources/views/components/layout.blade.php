@@ -40,17 +40,21 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body>
-        {{-- Onin's page has a top of its own. --}}
-        @unless ($isAdmin)
-            <header class="bar">
-                <div class="frame">
-                    <a href="/" class="logo"><img src="/logo/logo.svg" width="144" height="36" alt="{{ config('app.name') }}"></a>
+        <header class="bar">
+            <div class="frame">
+                <a href="/" class="logo"><img src="/logo/logo.svg" width="144" height="36" alt="{{ config('app.name') }}"></a>
+                @if ($isAdmin)
+                    <form method="post" action="/admin/logout" data-log-out>
+                        @csrf
+                        <button type="submit" class="tap">Log out</button>
+                    </form>
+                @else
                     {{-- On phones this link sits under the main button on Welcome. --}}
                     <a href="/mine" class="tap phone:hidden">My confessions</a>
-                    <x-theme-switch />
-                </div>
-            </header>
-        @endunless
+                @endif
+                <x-theme-switch />
+            </div>
+        </header>
 
         <main {{ $attributes->class('frame') }}>
             {{ $slot }}

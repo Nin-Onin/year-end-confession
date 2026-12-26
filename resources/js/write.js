@@ -8,8 +8,6 @@ import { forgetDraft, readDraft, saveDraft } from './draft';
 
 const SECONDS_TO_WAIT = 30;
 const SHOW_COUNTER_FROM = 500;
-// As long as the animation "tear" in app.css.
-const TEARING_TAKES = 600;
 // The second tap of a double tap comes sooner than this.
 const DOUBLE_TAP_TAKES = 400;
 
@@ -25,8 +23,8 @@ function setUp(form) {
     const counter = form.querySelector('[data-counter]');
     const spokenCounter = form.querySelector('[data-counter-spoken]');
     const starters = form.querySelector('[data-starters]');
-    const foot = form.querySelector('#send');
-    const steps = foot.querySelectorAll('[data-step]');
+    const end = form.querySelector('#send');
+    const steps = end.querySelectorAll('[data-step]');
     // "button", because a hidden field has the sender's name as its value. It could be "send".
     const sendButton = form.querySelector('button[value="send"]');
     const sendLabel = sendButton?.querySelector('span');
@@ -110,7 +108,6 @@ function setUp(form) {
         // left, even halfway through sending.
         if (event.persisted && steps.length > 0) {
             isOpen = true;
-            document.body.classList.remove('is-torn');
             setSending(false);
             clearError();
             show('write');
@@ -152,11 +149,13 @@ function setUp(form) {
         const answer = await deliver(text, keys.get(text));
 
         if (answer.saved === true) {
-            // Only now is it safe to let go of the text.
+            // Only now is it safe to let go of the text. It stays on the screen until the
+            // next page is there. After that, Back has to find an empty box: some browsers
+            // keep the page as it was left, and others keep what was typed in its form.
             forgetDraft();
             keys.clear();
-            await tearOff();
-            box.value = '';
+            form.autocomplete = 'off';
+            window.addEventListener('pagehide', () => (box.value = ''), { once: true });
             window.location.assign('/sent');
 
             return;
@@ -176,14 +175,6 @@ function setUp(form) {
         } else {
             show('write');
             say(answer.refused, [form.dataset.blank, form.dataset.tooLong].includes(answer.refused));
-        }
-    }
-
-    /** Tears the page off the calendar, unless the phone asks for less motion. */
-    async function tearOff() {
-        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            document.body.classList.add('is-torn');
-            await new Promise((resolve) => setTimeout(resolve, TEARING_TAKES));
         }
     }
 
@@ -268,8 +259,8 @@ function setUp(form) {
 
         // "Yes, send it" comes right under the finger that tapped "Send to ONIN". A double
         // tap must not press it before the sender has read the question.
-        foot.style.pointerEvents = 'none';
-        setTimeout(() => (foot.style.pointerEvents = ''), DOUBLE_TAP_TAKES);
+        end.style.pointerEvents = 'none';
+        setTimeout(() => (end.style.pointerEvents = ''), DOUBLE_TAP_TAKES);
     }
 
     function setSending(sending) {

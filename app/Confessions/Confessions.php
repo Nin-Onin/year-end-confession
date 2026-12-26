@@ -41,8 +41,8 @@ class Confessions
     }
 
     /**
-     * Saves a confession and returns its preferred_name and confessed_at. Sending the same
-     * text with the same key again saves nothing new and returns the row from the first
+     * Saves a confession and returns its id, preferred_name and confessed_at. Sending the
+     * same text with the same key again saves nothing new and returns the row from the first
      * time. That row can have another name, if the sender changed it before trying again.
      */
     public function save(Sender $from, string $confession, string $submitKey): stdClass
@@ -56,7 +56,7 @@ class Confessions
                 'google_email' => $from->email,
                 'submit_key' => $this->mixedKey($from, $confession, $submitKey),
             ],
-            ['preferred_name', 'confessed_at'],
+            ['id', 'preferred_name', 'confessed_at'],
             'submit_key',
         );
 
@@ -70,7 +70,7 @@ class Confessions
     {
         return DB::table('confessions')
             ->where('submit_key', $this->mixedKey($from, $confession, $submitKey))
-            ->first(['preferred_name', 'confessed_at']);
+            ->first(['id', 'preferred_name', 'confessed_at']);
     }
 
     /**
@@ -94,6 +94,14 @@ class Confessions
     public function sentBy(Sender $sender): Collection
     {
         return $this->newestFirst()->where('google_id', $sender->id)->get();
+    }
+
+    /**
+     * The text of one of this account's own confessions, or null if it has none like that.
+     */
+    public function textOf(Sender $sender, int $id): ?string
+    {
+        return DB::table('confessions')->where('google_id', $sender->id)->where('id', $id)->value('confession');
     }
 
     /**

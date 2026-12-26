@@ -1,38 +1,29 @@
 @use('App\Confessions\Manila')
 
 <x-layout title="Confessions" :is-admin="true">
-    {{-- In the order of a phone. On a wider screen, "Log out" moves up to the right and
-         "Download CSV" goes beside the switch. --}}
-    <div class="flex flex-wrap items-center gap-2 tablet:gap-x-6 tablet:pt-4">
-        <h1 class="grow">Confessions: {{ number_format($page->total()) }}</h1>
+    <div class="admin-top">
+        <div>
+            <h1>Confessions: {{ number_format($page->total()) }}</h1>
+            <p class="mt-3">Senders pick their own names. Tap the eye to see the Google account.</p>
+        </div>
 
-        <div class="ml-auto"><x-theme-switch /></div>
-
-        <p class="w-full tablet:order-1">Senders pick their own names. Tap the eye to see the Google account.</p>
-
-        <form method="post" action="/admin/switch" class="flex grow flex-wrap items-center gap-x-4 gap-y-2 phone:w-full tablet:order-1">
+        <form method="post" action="/admin/switch">
             @csrf
-            <span id="switch" class="font-bold">Accept new confessions: {{ $isOpen ? 'ON' : 'OFF' }}</span>
-            <button type="submit" name="is_open" value="{{ $isOpen ? 0 : 1 }}" class="button" aria-describedby="switch">{{ $isOpen ? 'Turn off' : 'Turn on' }}</button>
+            <span id="switch" class="font-semibold">Accept new confessions: {{ $isOpen ? 'ON' : 'OFF' }}</span>
+            <button type="submit" name="is_open" value="{{ $isOpen ? 0 : 1 }}" class="button button-ink" aria-describedby="switch">{{ $isOpen ? 'Turn off' : 'Turn on' }}</button>
         </form>
 
-        <x-go to="/admin/csv" class="tablet:order-1">Download CSV</x-go>
-
-        <form method="post" action="/admin/logout" class="phone:ml-auto" data-log-out>
-            @csrf
-            <button type="submit" class="link">Log out</button>
-        </form>
+        <x-go to="/admin/csv" class="button-second phone:w-full phone:justify-start">Download CSV</x-go>
     </div>
 
     @if ($page->isEmpty())
         <p class="mt-8">No confessions yet. Share your link to get the first one.</p>
         {{-- Copying needs the script, so the script shows this button. --}}
-        <button type="button" class="button button-main mt-4 min-w-36 phone:w-full" data-copy="{{ url('/') }}" hidden><span aria-live="polite">Copy link</span></button>
+        <button type="button" class="button button-ink mt-4 min-w-36 phone:w-full" data-copy="{{ url('/') }}" hidden><span aria-live="polite">Copy link</span></button>
     @else
-        <div class="strip mt-6 phone:hidden"></div>
-        {{-- On a phone every row is a card, and browsers forget that it's a table. The roles
-             tell screen readers. --}}
-        <table class="confessions phone:mt-6" role="table">
+        {{-- The copies that Onin got. On a phone every row is a slip of its own, and browsers
+             forget that it's a table. The roles tell screen readers. --}}
+        <table class="confessions" role="table">
             <thead class="phone:sr-only" role="rowgroup">
                 <tr role="row">
                     <th role="columnheader" scope="col">Preferred Name</th>
@@ -47,9 +38,9 @@
                         <td role="cell">
                             @if ($sent->google_email === null)
                                 {{-- From before the Google login. --}}
-                                <bdi id="name-{{ $sent->id }}" class="font-bold">{{ $sent->preferred_name }}</bdi>
+                                <bdi id="name-{{ $sent->id }}">{{ $sent->preferred_name }}</bdi>
                             @else
-                                <details class="sender group phone:open:pb-2">
+                                <details class="sender group">
                                     <summary>
                                         <bdi id="name-{{ $sent->id }}">{{ $sent->preferred_name }}</bdi>
                                         <span class="eye">
@@ -74,7 +65,7 @@
                         </td>
                         <td role="cell">
                             <div class="flex flex-wrap items-center gap-2 tablet:items-start">
-                                <time datetime="{{ $time->toIso8601String() }}" class="min-w-0 flex-[1_1_6rem] text-soft">{{ $time->format('j M Y') }}<span class="tablet:hidden">,</span> <span class="whitespace-nowrap tablet:block">{{ $time->format('g:i A') }}</span></time>
+                                <time datetime="{{ $time->toIso8601String() }}" class="min-w-0 flex-[1_1_7rem]">{{ $time->format('j M Y') }}<span class="tablet:hidden">,</span> <span class="whitespace-nowrap tablet:block">{{ $time->format('g:i A') }}</span></time>
 
                                 {{-- "Delete" becomes "Cancel" when it's tapped, so a double tap
                                      deletes nothing. The shared name closes the others in newer
@@ -90,7 +81,7 @@
                                         @csrf
                                         <input type="hidden" name="page" value="{{ $page->currentPage() }}">
                                         <p>Delete this? You can't get it back.</p>
-                                        <button type="submit" name="confession" value="{{ $sent->id }}" class="button button-main mt-3">Yes, delete it</button>
+                                        <button type="submit" name="confession" value="{{ $sent->id }}" class="button button-ink mt-3">Yes, delete it</button>
                                     </form>
                                 </details>
                             </div>

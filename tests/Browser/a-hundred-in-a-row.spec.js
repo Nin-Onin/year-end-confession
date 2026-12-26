@@ -11,8 +11,6 @@ test('check 10: one browser sends 100 in a row', async ({ browserName, page, sav
     const mark = unique();
     const confessions = Array.from({ length: 100 }, (_, i) => `${mark} Confession ${i + 1}`);
 
-    // Saves a minute: the page doesn't tear off each time.
-    await page.emulateMedia({ reducedMotion: 'reduce' });
     await writeAs(page, 'Secret Admirer');
 
     for (const confession of confessions) {

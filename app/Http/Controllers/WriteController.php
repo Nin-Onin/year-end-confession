@@ -87,12 +87,15 @@ class WriteController extends Controller
         $saved = $this->confessions->save($sender->called($name), $confession, $submitKey);
 
         // What the Sent page has to show. A retry gives back the row from the first try, so
-        // the name can be an older one.
+        // the name can be an older one. The text itself is too long for the session's cookie.
         $request->session()->put('sent', [
+            'id' => $saved->id,
             'name' => $saved->preferred_name,
             'email' => $sender->email,
             'at' => Manila::time($saved->confessed_at)->toIso8601String(),
         ]);
+        // Only for the next page, so its animation plays once.
+        $request->session()->flash('just_sent', true);
 
         return $request->expectsJson() ? response()->json(['saved' => true]) : redirect('/sent');
     }

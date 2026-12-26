@@ -59,7 +59,7 @@ Your question "What you want to say ONIN before 2026 end" keeps its meaning on t
 - A "Send this?" step, because nothing can be changed afterwards.
 - A switch on the admin page that stops new confessions. With no sending limit, this is how you stop someone who floods the site.
 - "Log out", for people who borrow a phone to write.
-- A page that says what Onin can see.
+- A page that says what Onin can see, with a crisis hotline number.
 - A link preview, so the link looks trustworthy in Messenger.
 - A CSV download, so you always have your own copy.
 
@@ -182,19 +182,20 @@ Use this copy as written. Every public screen has a header with the logo (it lin
 
 **Name** (`/name`)
 
-- Top line: "Logged in as maria@gmail.com", with a "Log out" link.
 - Label: "What should Onin call you?" Help: "Your preferred name. Anything works. Onin also sees your Google name and email." Button: "Continue"
+- Under the help: "Logged in as maria@gmail.com", with a "Log out" link.
+- People type the name into the box "From" of the slip. "To" and "Date" are filled in, and "Confession" waits. "Continue" is the last row of the slip.
 - If empty: "Type a name first. Anything works."
 - Too long: "That's over 40 characters. Shorten it a little and try again."
 - If this account has used a name before, fill it in.
 
 **Write** (`/write`)
 
-- Top line: "Writing as Secret Admirer", with a "Change name" link.
 - Heading: "What do you want to say to ONIN before 2026 ends?" Help: "Make it an honest confession. Onin can't reply here, but may contact you at maria@gmail.com."
 - Six starters: Thought, Question, Opinion, Admiration, Displeasure, Criticism. Tapping one only changes the hint inside the empty box, for example "I've always wanted to ask you…" for Question. Write the other five in the same voice. The choice isn't saved.
-- A text box that grows as people type. Show "480 characters left" only for the last 500.
-- Button, in the center: "Send to ONIN". Tapping it replaces the button with "Send this? Onin will see your Google name and email. You can't edit or delete it after." and two buttons, "Keep writing" and "Yes, send it".
+- On the slip, the box "From" has the name, with a "Change name" link. On phones there's no "To" here, so the text box starts on the first screen.
+- The box "Confession" is a text box that grows as people type. Show "480 characters left" only for the last 500.
+- Button, the last row of the slip: "Send to ONIN". Tapping it replaces that row with "Send this? Onin will see your Google name and email. You can't edit or delete it after." and two buttons, "Keep writing" and "Yes, send it".
 - If empty: "Write something first."
 
 **Sent** (`/sent`)
@@ -202,22 +203,34 @@ Use this copy as written. Every public screen has a header with the logo (it lin
 - Heading: "Sent to ONIN." Text: "As Secret Admirer, 28 Dec 2026, 9:14 PM."
 - "Onin may contact you at maria@gmail.com."
 - "To read it later, log in with the same Google account and open My confessions."
-- Buttons: "Write another", which is the main button, and "My confessions"
+- A red envelope for Onin, and under it the sender's pink copy with the name, the date and the text. Right after sending, the white copy slides into the envelope, once.
+- Buttons: "Write another", which is the main button, and "My confessions". On phones they come after the copy.
 
 **My confessions** (`/mine`)
 
 - "Logged in as maria@gmail.com", with a "Log out" link.
-- Everything sent with this Google account, newest first, each with the name it was sent under, the full text, the date with its year, and the time. No edit, delete or share controls.
+- Everything sent with this Google account, newest first, on pink copies. A copy has the name once, and under it each full text with its date, year and time. Where the name changes, the next copy starts. No edit, delete or share controls.
 - If there's nothing to show: "Nothing sent with this account yet." with the "Message to Onin" button.
 - For someone who isn't logged in: "Log in to read what you sent." with the Google button, which leads back here.
 
 **What Onin can see** (`/privacy`)
+
+First a table with two lists:
+
+- "What Onin sees": Preferred Name, Google account, Confession, Date Confessed
+- "Never asked for", each one crossed out: Phone number, Location, Contacts, Files
+
+Then these paragraphs. The last one is in strong text, with each number on a line of its own. Tapping a number calls it.
 
 > Onin can see your Google name and email address, the name you picked, your message and when you sent it. The site shows them to nobody else. If you log in but don't send anything, Onin sees nothing.
 >
 > The site never gets your Google password, and it can't read your emails, contacts or files. It saves the ID number of your Google account, so it can show you your own confessions later.
 >
 > After you send a confession, you can't edit or delete it. Onin can't reply here, but may contact you about it. Nobody watches this page around the clock.
+>
+> If you're in crisis or thinking about hurting yourself, please call the NCMH Crisis Hotline, open 24 hours a day: 1553 (toll-free from landlines), 0919-057-1553 (Smart/TNT) or 0917-899-8727 (Globe/TM). In an emergency, call 911.
+
+Check the hotline numbers against the National Center for Mental Health's own page before launch.
 
 **After New Year**
 
@@ -231,7 +244,7 @@ The login page keeps its button, because people can still log in to read. Its he
 
 **Error pages**
 
-Each one shows its heading and text on the calendar sheet, with the button "Go to the first page", which leads to `/`.
+Each one shows its heading and text, with the button "Go to the first page", which leads to `/`, and beside them an empty slip.
 
 - Page not found: "There is nothing at this address. Check the link and try again."
 - This page has expired: "It was open for too long. Go to the first page and start again." Visitors shouldn't get this one, because the site opens an expired page again by itself.
@@ -258,11 +271,11 @@ Each one shows its heading and text on the calendar sheet, with the button "Go t
 
 - `/admin/login` accepts one account. There's no registration and no public password reset. Onin creates the account, or changes its password, with `php artisan admin:create`, which asks for the email and password in the terminal and hides the password. It asks for the password twice, because nobody can see a typing mistake, and wants at least 12 characters. The new login replaces the old one and logs out every browser. Never put them in a prompt, the code or a log.
 - The login page has the heading "Log in", the boxes "Email" and "Password", and the button "Log in". For a wrong login: "That email or password isn't right. Try again." After too many (section 11): "Too many failed logins. Wait 15 minutes and try again."
-- "Log out" ends the login in every browser, not only in this one. The login is kept in the browser's cookies (section 13), so a copy of them would still work otherwise.
+- "Log out" is in the red bar, where the other pages have "My confessions". It ends the login in every browser, not only in this one. The login is kept in the browser's cookies (section 13), so a copy of them would still work otherwise.
 - `/admin` shows a table with exactly three columns: **Preferred Name**, **Confession** and **Date Confessed**. Newest first, 25 per page, with the total at the top. Times are in Manila time.
 - Beside each name is an eye button. Tapping it shows the Google name and email address of the sender under the name, and tapping it again hides them. The email address is a link that starts a new email. The eye works without the script. A confession from before the Google login has no account, so it has no eye.
 - Long confessions show three lines and a "Read all" link that opens the rest in place.
-- Below 700 px, each row becomes a card.
+- Below 700 px, each row becomes a slip of its own.
 - Each row has a "Delete" button beside the date. Tapping it asks "Delete this? You can't get it back." with "Yes, delete it", and the button itself becomes "Cancel", so a double tap deletes nothing. Opening another one closes it. A deleted confession is gone for good, from the CSV and from the sender's My confessions too, and Onin stays at the same place in the table. There's no edit or hide, and no way to delete more than one at a time.
 - Above the table: "Senders pick their own names. Tap the eye to see the Google account."
 - An "Accept new confessions" switch that works on the next request, without a redeploy. It shows "Accept new confessions: ON" with a "Turn off" button, or "OFF" with "Turn on".
@@ -272,7 +285,7 @@ Each one shows its heading and text on the calendar sheet, with the button "Go t
 
 ## 7. Wireframes
 
-> **A new look is replacing sections 7, 8 and 9.** Since 26 December 2026, `design/BRIEF.md` sets the look: a printed message slip in two copies instead of the calendar. Where these three sections say something else, the brief wins. The login page and Welcome with its animation have the new look already. The other pages get it in stage 2 of the brief, and stage 3 rewrites these sections.
+> **A new look is replacing sections 7, 8 and 9.** Since 26 December 2026, `design/BRIEF.md` sets the look: a printed message slip in two copies instead of the calendar. Where these three sections say something else, the brief wins. Every page has the new look now. Stage 3 of the brief rewrites these sections.
 
 These set the layout and the order of things, as the site looks on 28 December 2026. Styling follows section 8. On a computer, the login page, Name, Sent and My confessions use the same centered sheet as Write. The captions under the animation are shortened here. Section 9 has the real ones. "Say It [Onin]" stands for the logo, "G" for Google's sign, and "Moon", "Eye" and "||" for icons.
 

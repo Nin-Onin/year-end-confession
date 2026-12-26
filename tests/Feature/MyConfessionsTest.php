@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Confessions\Confessions;
+use App\Confessions\Sender;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -76,23 +78,45 @@ class MyConfessionsTest extends TestCase
         foreach ([
             ['Seatmate', 'First', '2026-12-26 16:30:00+00'],
             ['Secret Admirer', 'Second', '2026-12-27 01:00:00+00'],
-            ['Seatmate', 'Third', '2027-06-01 04:05:00+00'],
+            ['Secret Admirer', 'Third', '2026-12-27 13:14:00+00'],
+            ['Seatmate', 'Fourth', '2027-06-01 04:05:00+00'],
         ] as [$name, $confession, $time]) {
             $this->save($confession, $id, 'maria@gmail.com', $name, $time);
         }
 
-        $visitor->get('/mine')
-            ->assertSeeTextInOrder([
-                'My confessions',
-                'Logged in as maria@gmail.com',
-                'Log out',
-                '1', 'Jun 2027', 'Seatmate', 'Third', '12:05 PM',
-                '27', 'Dec 2026', 'Secret Admirer', 'Second', '9:00 AM',
-                // Still the 26th in UTC.
-                '27', 'Dec 2026', 'Seatmate', 'First', '12:30 AM',
-            ])
-            // A Tuesday, and then a Sunday.
-            ->assertSeeInOrder(['<span class="torn-day">1</span>', '<span class="torn-day text-red">27</span>'], false);
+        $page = $visitor->get('/mine')->assertSeeTextInOrder([
+            'My confessions',
+            'Logged in as maria@gmail.com',
+            'Log out',
+            'From', 'Seatmate',
+            '1 Jun 2027, 12:05 PM', 'Fourth',
+            // Two in a row under one name are on one copy.
+            'From', 'Secret Admirer',
+            '27 Dec 2026, 9:14 PM', 'Third',
+            '27 Dec 2026, 9:00 AM', 'Second',
+            // The newest comes first, so an earlier name can come back.
+            'From', 'Seatmate',
+            // Still the 26th in UTC.
+            '27 Dec 2026, 12:30 AM', 'First',
+        ])->getContent();
+
+        $this->assertSame(3, substr_count($page, '<p class="slip-label">From</p>'));
+    }
+
+    /**
+     * The Sent page looks up the text it shows.
+     */
+    public function test_the_text_of_a_confession_opens_only_for_its_sender(): void
+    {
+        (new Visitor($this))->logInWithGoogle('maria@gmail.com')->writeAs('Seatmate')->send('Salamat, Onin.');
+        $id = DB::table('confessions')->value('id');
+
+        foreach (['maria@gmail.com' => 'Salamat, Onin.', 'ana@gmail.com' => null] as $email => $text) {
+            $account = FakeGoogle::account($email);
+            $sender = Sender::loggedIn($account['sub'], $account['name'], $account['email']);
+
+            $this->assertSame($text, app(Confessions::class)->textOf($sender, $id));
+        }
     }
 
     /**

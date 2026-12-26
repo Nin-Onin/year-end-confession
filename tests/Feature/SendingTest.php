@@ -55,8 +55,24 @@ class SendingTest extends TestCase
 
         $this->assertSame(self::HOSTILE, DB::table('confessions')->value('confession'));
 
-        $page = $this->visitor->get('/mine')->assertDontSee('<script>alert(1)</script>', false)->getContent();
-        $this->assertStringContainsString('<p class="whitespace-pre-wrap" dir="auto">'.e(self::HOSTILE).'</p>', $page);
+        foreach (['/sent', '/mine'] as $page) {
+            $this->visitor->get($page)
+                ->assertDontSee('<script>alert(1)</script>', false)
+                ->assertSee('<p class="slip-text" dir="auto">'.e(self::HOSTILE).'</p>', false);
+        }
+    }
+
+    /**
+     * SPEC.md, section 9. After that, the envelope is closed from the start.
+     */
+    public function test_the_white_copy_slides_into_the_envelope_only_right_after_sending(): void
+    {
+        foreach (['First', 'Second'] as $text) {
+            $this->visitor->send($text);
+
+            $this->visitor->get('/sent')->assertSee('class="white-copy"', false);
+            $this->visitor->get('/sent')->assertSeeText($text)->assertDontSee('class="white-copy"', false);
+        }
     }
 
     public function test_a_retry_is_saved_once_and_other_text_is_always_saved(): void

@@ -182,7 +182,7 @@ test('a long confession shows three lines, and "Read all" opens the rest in plac
     // On a wider screen this one fits, so there's nothing more to read.
     expect(await lines(textIn(long))).toBe(3);
     await expect(button(long, 'Read all')).toBeVisible();
-    await page.setViewportSize({ width: 1024, height: 640 });
+    await page.setViewportSize({ width: 1440, height: 640 });
     await expect(button(long, 'Read all')).toHaveCount(0);
     expect(await lines(textIn(long))).toBeLessThanOrEqual(3);
     await page.setViewportSize({ width: 360, height: 640 });

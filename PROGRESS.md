@@ -220,7 +220,7 @@ Onin decided on 26 December 2026:
 - [x] The login page in the same look, with the slip still empty
 - [x] New tab icon, home screen icons and link preview image, all from `design/logo`
 - [x] The old logo files, and the two scripts that made them and the link preview, are gone.
-- [ ] Stage 2: all the other pages. Until then they have the old layout in the new colors.
+- [x] Stage 2: all the other pages (below)
 - [ ] Stage 3: the last checks, and new sections 7, 8 and 9 in SPEC.md
 
 Results on a built version: all 227 PHP tests and all 173 browser tests in Chromium and WebKit pass. The first visit loads 151 KB, and 250 is allowed. An accessibility check (axe-core) found no mistakes on the login page and Welcome, at 390 and 1366 px, in light and dark. Impeccable's design checker had one note, that the heading on Welcome is large. The brief sets that size.
@@ -239,3 +239,39 @@ No test was deleted. These changed ("B" and "P" as in the table above):
 | P `WelcomePageTest` | The texts are in a new order. The tests of the countdown are back, and a new one checks that "What Onin sees" shows the visitor's own Google account. |
 | P `CalendarTest` | The login page and Welcome show the date on the slip. The other pages still have the calendar. |
 | P `SecurityHeadersTest` | Its made-up build has the second font too. |
+
+## New look, stage 2: all the other pages
+
+Every page shows the same slip now, each at another moment, and the calendar is gone from the code. The site works as before. One thing is new to senders: Sent shows them the text they sent, on their pink copy.
+
+- [x] Name: the box "From" is where people type, and the last row of the slip is "Continue".
+- [x] Write: the box "Confession" grows with the text. On a phone it starts on the first screen, and "Send to ONIN", "Send this?" and the button to log in again stay in sight at the bottom.
+- [x] Sent: right after sending, the white copy slides into a red envelope, once. The pink copy under it shows what was sent.
+- [x] My confessions: pink copies with the name once, and under it each message with its date. A new copy starts where the name changes, so the newest message always comes first.
+- [x] What Onin can see: the two lists, the same three paragraphs, and the crisis hotline again with its old words
+- [x] Onin's login and table. Below 700 px every row is a slip of its own. "Log out" is in the red bar.
+- [x] Every other state: error messages, being logged out while writing, the browser inside Messenger, nothing sent yet, confessions turned off, after New Year, and the error pages with an empty slip
+- [x] In the high contrast mode of Windows, the logo and the lines of the slip stay.
+- [ ] Onin compares the three hotline numbers with ncmh.gov.ph before the site goes online. They match what the Department of Health gave the news in December 2025 and January 2026 ([SunStar](https://www.sunstar.com.ph/cebu/nearly-700-call-ncmh-during-the-holidays), [Manila Bulletin](https://mb.com.ph/2026/01/03/doh-nearly-1000-callers-seek-help-from-mental-health-hotline)). The center's own page couldn't be opened by a program.
+
+Results on a built version: all 224 PHP tests and all 177 browser tests in Chromium and WebKit pass. The first visit loads 155 KB, and 250 is allowed. An accessibility check (axe-core) found no mistakes in 27 pages and states, at 390 and 1366 px, in light and dark. Impeccable's design checker found nothing on the pages of this stage. In both browsers, it's possible to go from Welcome to Sent with only a keyboard, and with JavaScript off. Safari skips links on a computer unless its setting for that is on.
+
+Six of the eleven days in `CalendarTest` are gone. They only checked which dates the calendar printed in red, and there's no calendar anymore. Nothing else was deleted. These tests changed ("B" and "P" as in the table above):
+
+| Test | Why |
+|---|---|
+| B `tear` | It's `after-sending` now, because the white copy slides into the envelope instead of the page tearing off. It checks the same things: once, 600 ms, only `transform`, and the end right away with reduced motion. New: the text stays on the screen until Sent opens. |
+| B `back-button` | It also acts out leaving the page, because the text box is emptied then. It checks that the box is empty and that "Sending…" is gone. |
+| B `a-hundred-in-a-row` | It doesn't ask for less motion anymore, because nobody has to wait for an animation before the next page. |
+| B `sending` | Sent shows the text now, so the test looks at it there too. |
+| B `my-confessions` | The order is checked on the pink copies, with one name that comes back later. |
+| B `admin` | The typed letters are wider, so the test of a long confession uses 1440 px instead of 1024. |
+| B `screens` | The line around the box in use goes around the whole box, and is white on the red last row. A line of typed text is 32 px high and not 36. A new test: on a phone, the box to write in starts on the first screen (360 and 390 by 640 px). |
+| B `layout` | Buttons that share a line, such as "Keep writing" and "Yes, send it", may touch, but then they have to be at least 48 px high. The word on the envelope is measured against the red of the drawing. |
+| B `site` | This helper finds the name in the box "From" instead of "Writing as". |
+| P `CalendarTest` | It's `SlipDateTest` now, and checks the date on the slip of every page that has one. |
+| P `NameTest` | The account comes after the help text, and the name is in the box "From". |
+| P `MyConfessionsTest` | The order is checked on the pink copies. A new test: the text of a confession opens only for its sender. |
+| P `PrivacyPageTest` | It compares every word with SPEC.md, the lists and the hotline too. A new test: tapping a number calls it. |
+| P `NothingIsLostTest` | Without the database, Sent has no box "Confession". |
+| P `SendingTest` | It checks the exact text on Sent too. A new test: the white copy slides only right after sending. |

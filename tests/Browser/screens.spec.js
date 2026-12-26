@@ -312,6 +312,8 @@ test('the keyboard gets to every control, and a line shows where it is', async (
     // The color of the text, and white on the red bar. check() measures how well those stand out.
     const LINE = { light: 'solid 3px rgb(20, 20, 20)', dark: 'solid 3px rgb(244, 244, 242)' };
     const LINE_ON_RED = 'solid 3px rgb(255, 255, 255)';
+    // The last row of a slip fills it up to its own line, so its line is inside the red.
+    const RED = '.bar *, .slip .button-main';
     const tabThrough = async (paths) => {
         for (const [path, colorScheme] of paths.flatMap((path) => [[path, 'light'], [path, 'dark']])) {
             await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
@@ -323,18 +325,21 @@ test('the keyboard gets to every control, and a line shows where it is', async (
                 await page.keyboard.press('Tab');
                 lines.push(await page.evaluate(() => {
                     const one = document.activeElement;
-                    const { outlineStyle, outlineWidth, outlineColor } = getComputedStyle(one);
+                    // For an input on the slip, the line goes around its whole box.
+                    const { outlineStyle, outlineWidth, outlineColor } = getComputedStyle(one.closest('.slip-field') ?? one);
                     const name = (one.getAttribute('aria-label') ?? (one.textContent.trim() || one.name)).slice(0, 30);
 
                     return [name, `${outlineStyle} ${outlineWidth} ${outlineColor}`];
                 }));
             }
 
-            const names = await controls.evaluateAll((all) =>
-                all.map((one) => [
-                    (one.getAttribute('aria-label') ?? (one.textContent.trim() || one.name)).slice(0, 30),
-                    one.closest('.bar') !== null,
-                ]),
+            const names = await controls.evaluateAll(
+                (all, red) =>
+                    all.map((one) => [
+                        (one.getAttribute('aria-label') ?? (one.textContent.trim() || one.name)).slice(0, 30),
+                        one.matches(red),
+                    ]),
+                RED,
             );
             expect(lines, `${path} in ${colorScheme}`).toEqual(
                 names.map(([name, isOnRed]) => [name, isOnRed ? LINE_ON_RED : LINE[colorScheme]]),
@@ -372,8 +377,20 @@ test('check 17: from 900 px the button is left of the animation, and below that 
     }
 });
 
+test('on a phone, the box to write in starts on the first screen', async ({ page }) => {
+    await writeAs(page, 'Secret Admirer');
+
+    for (const width of [360, 390]) {
+        await page.setViewportSize({ width, height: 640 });
+        const { y } = await box(page).boundingBox();
+        // With room for the first line.
+        expect(y + 32, `at ${width} px`).toBeLessThan(640);
+    }
+});
+
 test('on a phone, "Send to ONIN" stays in sight above the keyboard and never hides the text', async ({ page }) => {
-    const LINE = 36;
+    const LINE = 32;
+    const SPACE_ABOVE = 3;
     // What an open keyboard leaves of the screen.
     const height = 300;
     await writeAs(page, 'Secret Admirer');
@@ -383,7 +400,7 @@ test('on a phone, "Send to ONIN" stays in sight above the keyboard and never hid
     for (let line = 1; line <= 10; line++) {
         await page.keyboard.type(`${line > 1 ? '\n' : ''}Line ${line}`);
         const [text, send] = await Promise.all([box(page), button(page, 'Send to ONIN')].map((part) => part.boundingBox()));
-        const endOfText = text.y + line * LINE;
+        const endOfText = text.y + SPACE_ABOVE + line * LINE;
 
         expect(send.y + send.height, `line ${line}`).toBeLessThanOrEqual(height);
         expect(endOfText, `line ${line}`).toBeLessThanOrEqual(send.y);

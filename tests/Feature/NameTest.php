@@ -29,20 +29,26 @@ class NameTest extends TestCase
         $this->travelTo(Carbon::parse('2026-12-28 21:14', 'Asia/Manila'));
 
         $this->visitor->get('/name')->assertSeeTextInOrder([
-            'Logged in as maria@gmail.com',
-            'Log out',
             'What should Onin call you?',
             'Your preferred name. Anything works. Onin also sees your Google name and email.',
+            'Logged in as maria@gmail.com',
+            'Log out',
+            'From',
+            'To', 'Onin',
+            'Date', '28 Dec 2026',
+            'Confession',
             'Continue',
             'What Onin can see',
         ]);
 
         $this->visitor->writeAs('Secret Admirer')->get('/write')->assertSeeTextInOrder([
-            'Writing as Secret Admirer',
-            'Change name',
             'What do you want to say to ONIN before 2026 ends?',
             "Make it an honest confession. Onin can't reply here, but may contact you at maria@gmail.com.",
             'Thought', 'Question', 'Opinion', 'Admiration', 'Displeasure', 'Criticism',
+            'From', 'Secret Admirer', 'Change name',
+            'To', 'Onin',
+            'Date', '28 Dec 2026',
+            'Confession',
             'Send to ONIN',
             "Send this? Onin will see your Google name and email. You can't edit or delete it after.",
             'Keep writing',
@@ -78,7 +84,7 @@ class NameTest extends TestCase
     {
         $this->visitor->writeAs($name);
 
-        $this->visitor->get('/write')->assertSeeText("Writing as {$name}");
+        $this->assertIsInTheBoxFrom($name);
     }
 
     /**
@@ -119,7 +125,7 @@ class NameTest extends TestCase
     {
         $this->visitor->post('/name', ['preferred_name' => "  Secret\r\nAdmirer  "]);
 
-        $this->visitor->get('/write')->assertSee('<bdi>Secret Admirer</bdi>', false);
+        $this->assertIsInTheBoxFrom('Secret Admirer');
     }
 
     public function test_a_page_that_has_expired_opens_again(): void
@@ -144,5 +150,18 @@ class NameTest extends TestCase
         $this->visitor->writeAs('Seatmate')->writeAs('Secret Admirer');
 
         $this->visitor->get('/name')->assertSee('value="Secret Admirer"', false);
+    }
+
+    /**
+     * On Write. This has to be all that's in it, so not even a space may come with the name.
+     */
+    private function assertIsInTheBoxFrom(string $name): void
+    {
+        $this->visitor->get('/write')->assertSeeInOrder([
+            '<p class="slip-label">From</p>',
+            '<p class="slip-text" dir="auto">'.e($name).'</p>',
+            'Change name',
+            '<p class="slip-label">To</p>',
+        ], false);
     }
 }

@@ -65,12 +65,14 @@ test('check 8: a confession shows exactly as typed', async ({ page, savedRows })
     await writeAs(page, name);
     await send(page, text);
     await expect(page.getByText(`As ${name},`)).toBeVisible();
-    await button(page, 'My confessions').tap();
+    // On the pink copy. innerText is what's on the screen, line breaks and spaces included.
+    const copy = page.locator('.slip.is-copy');
+    await expect(copy.locator('.slip-from .slip-text')).toHaveText(name);
+    expect(await copy.locator('.slip-confession .slip-text').innerText()).toBe(text);
 
-    const sent = page.getByRole('listitem').locator('p');
-    await expect(sent.first()).toHaveText(name);
-    // innerText is what's on the screen, line breaks and spaces included.
-    expect(await sent.nth(1).innerText()).toBe(text);
+    await button(page, 'My confessions').tap();
+    await expect(copy.locator('.slip-name .slip-text')).toHaveText(name);
+    expect(await page.getByRole('listitem').locator('.slip-text').innerText()).toBe(text);
     expect((await savedRows(mark))[0].confession).toBe(text);
     expect(alerts).toBe(0);
 });

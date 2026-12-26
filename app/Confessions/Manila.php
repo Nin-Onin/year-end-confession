@@ -57,14 +57,6 @@ final class Manila
         return self::time(now())->startOfDay();
     }
 
-    /**
-     * Printed calendars show Sundays and holidays in red (SPEC.md, section 8).
-     */
-    public static function isRed(CarbonImmutable $day): bool
-    {
-        return $day->isSunday() || in_array($day->format('j M'), ['25 Dec', '30 Dec', '31 Dec', '1 Jan'], true);
-    }
-
     private static function isAfterNewYear(): bool
     {
         return self::today()->isAfter(self::lastDay());

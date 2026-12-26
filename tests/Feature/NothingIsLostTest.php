@@ -88,7 +88,10 @@ class NothingIsLostTest extends TestCase
         $this->visitor->send(self::TEXT)->assertExactJson(['saved' => true]);
         $this->breakTheDatabase();
 
-        $this->visitor->get('/sent')->assertSeeText(['Sent to ONIN.', 'As Secret Admirer,', 'Write another']);
+        $this->visitor->get('/sent')
+            ->assertSeeText(['Sent to ONIN.', 'As Secret Admirer,', 'Write another'])
+            // The text can't be read now. An empty box would look as if it got lost.
+            ->assertDontSeeText('Confession');
     }
 
     /**

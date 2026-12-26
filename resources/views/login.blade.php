@@ -1,36 +1,25 @@
 <x-layout title="Log in">
-    <x-sheet class="centered">
+    <div class="sides">
         <h1>Log in</h1>
 
-        <form method="post" action="/admin/login" class="mt-5">
+        <form method="post" action="/admin/login" class="slip">
             @csrf
 
-            <label for="email" class="font-bold">Email</label>
-            <input
-                type="email"
-                id="email"
-                name="email"
-                value="{{ $email }}"
-                autocomplete="username"
-                aria-describedby="login-error"
-                class="box mb-4 mt-1"
-            >
+            <x-slip-box label="Email" is-field>
+                <x-slot:content>
+                    <input type="email" name="email" value="{{ $email }}" autocomplete="username" aria-describedby="login-error">
+                </x-slot>
+            </x-slip-box>
 
-            <label for="password" class="font-bold">Password</label>
-            <input
-                type="password"
-                id="password"
-                name="password"
-                autocomplete="current-password"
-                aria-describedby="login-error"
-                class="box mt-1"
-                @if ($error) aria-invalid="true" autofocus @endif
-            >
-            <p id="login-error" class="error" role="alert">{{ $error }}</p>
+            <x-slip-box label="Password" is-field>
+                <x-slot:content>
+                    <input type="password" name="password" autocomplete="current-password" aria-describedby="login-error" @if ($error) aria-invalid="true" autofocus @endif>
+                </x-slot>
 
-            <div class="mt-6 text-center">
-                <button type="submit" class="button button-main phone:w-full">Log in</button>
-            </div>
+                <p id="login-error" class="error" role="alert">{{ $error }}</p>
+            </x-slip-box>
+
+            <button type="submit" class="button button-main">Log in</button>
         </form>
-    </x-sheet>
+    </div>
 </x-layout>

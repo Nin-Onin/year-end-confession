@@ -11,6 +11,7 @@ const NO_CONTENT = 204; // Tells the browser to stay where it is.
 /** Returns what is on the screen right after, before the server could answer. */
 const comeBackFromMemory = (page) =>
     page.evaluate(() => {
+        window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true }));
         window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
 
         return document.documentElement.innerText;
@@ -23,12 +24,11 @@ test('check 7: a Write page back from memory is empty and sends again', async ({
     await page.route('**/sent', (route) => route.fulfill({ status: NO_CONTENT }));
     await send(page, `${mark} First`);
     await leaving;
-    await expect(box(page)).toHaveValue('');
 
     await page.unroute('**/sent');
     await comeBackFromMemory(page);
-    // The page that was torn off is whole again.
-    expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+    await expect(box(page)).toHaveValue('');
+    await expect(button(page, 'Sending…')).toHaveCount(0);
     await send(page, `${mark} Second`);
     await expect(sentHeading(page)).toBeVisible();
 
