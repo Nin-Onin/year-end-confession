@@ -4,13 +4,13 @@ namespace Tests\Feature;
 
 use Illuminate\Cache\RateLimiter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use RuntimeException;
+use Tests\OldPicture;
 use Tests\TestCase;
 use Tests\Visitor;
 
@@ -56,10 +56,11 @@ class NoTracesTest extends TestCase
         Route::get('/_test/error', fn () => throw new RuntimeException('Something broke.'));
 
         $visitor = (new Visitor($this, self::IP))->writeAs(self::NAME);
-        $visitor->send(self::TEXT, pictures: [UploadedFile::fake()->image('picture.jpg')])->assertExactJson(['saved' => true]);
+        $visitor->send(self::TEXT)->assertExactJson(['saved' => true]);
         $code = $visitor->code();
+        $picture = OldPicture::add(DB::table('confessions')->sole('id')->id);
 
-        foreach (['/', '/privacy', '/write', '/mine', '/pictures/'.DB::table('pictures')->value('id')] as $page) {
+        foreach (['/', '/privacy', '/write', '/mine', $picture] as $page) {
             $visitor->get($page)->assertOk();
         }
 
@@ -71,6 +72,7 @@ class NoTracesTest extends TestCase
         $visitor->logIn();
         $visitor->get('/admin')->assertOk()->assertSeeText(self::TEXT);
         $this->assertStringContainsString(self::TEXT, $visitor->get('/admin/csv')->assertOk()->streamedContent());
+        $visitor->post('/admin/delete', ['confession' => 0])->assertRedirect('/admin?page=1');
 
         $kept = $this->tables() + $this->files();
 

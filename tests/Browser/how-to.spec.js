@@ -130,11 +130,15 @@ test('check 19: each step shows what the spec says', async ({ page }) => {
     await expect(picture.locator('.leaf')).toHaveCSS('opacity', '0');
     await expect(picture.locator('.strip')).toHaveCSS('opacity', '1');
 
-    // It lands in My confessions with today's date, the name and the text.
+    // It lands under "How to use" with today's date, the name and the text.
     await goTo(8.6);
     expect(await moves(page)).toEqual(['land']);
     await settle(page);
-    await expect(picture).toHaveText(`My confessions 28 Dec 2026 Friend ${MESSAGE}`);
+    await expect(picture).toHaveText(`How to use 28 Dec 2026 Friend ${MESSAGE}`);
+    const title = picture.getByText('How to use');
+    await expect(title).toHaveCSS('font-weight', '400');
+    await expect(title).toHaveCSS('text-decoration-line', 'underline');
+    await expect(title).toHaveCSS('opacity', '0.8');
 });
 
 test('check 19: its button pauses it and plays it again', async ({ page }) => {
@@ -205,7 +209,7 @@ test('check 19: with reduced motion on, it is three still pictures with their ca
         await expect(howTo(page).getByRole('listitem')).toHaveText([
             `${PICK} December 2026 28 Your anonymous name Friend Continue`,
             `${WRITE} December 2026 28 ${MESSAGE} Send to ONIN`,
-            `${READ} My confessions 28 Dec 2026 Friend ${MESSAGE}`,
+            `${READ} How to use 28 Dec 2026 Friend ${MESSAGE}`,
         ]);
         await expect(pictures(page)).toHaveCount(3);
         await expect(button(page, 'Pause')).toBeHidden();
@@ -214,7 +218,7 @@ test('check 19: with reduced motion on, it is three still pictures with their ca
         const { seeThrough, places } = await howTo(page).evaluate((root) => ({
             // The tap marks are the only thing that nobody can see.
             seeThrough: [...root.querySelectorAll('.picture, .picture *')]
-                .filter((element) => getComputedStyle(element).opacity !== '1')
+                .filter((element) => Number(getComputedStyle(element).opacity) < 0.7)
                 .map((element) => element.className),
             places: [...root.querySelectorAll('.caption, .picture')].map((element) => {
                 const { top, bottom } = element.getBoundingClientRect();

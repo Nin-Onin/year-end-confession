@@ -7,7 +7,6 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCase;
 
 /**
@@ -71,29 +70,6 @@ class PicturesTableTest extends TestCase
             'a second picture in the same place' => [['position' => 1]],
             'a picture without a confession' => [['confession_id' => 0]],
         ];
-    }
-
-    /**
-     * Onin would do this when something has to go at once, so these steps must work the
-     * first time.
-     */
-    #[TestWith(['SPEC.md'])]
-    #[TestWith(['README.md'])]
-    public function test_the_written_steps_remove_a_confession_with_its_pictures(string $file): void
-    {
-        $text = str_replace("\r\n", "\n", file_get_contents(base_path($file)));
-        $this->assertSame(
-            1,
-            preg_match('/```sql\n([^`]*delete from app\.confessions where id = 123;[^`]*)```/', $text, $steps),
-        );
-
-        DB::unprepared(str_replace(['app.', '123'], ['app_test.', (string) $this->confession], $steps[1]));
-
-        $this->assertSame([0, 0], [DB::table('confessions')->count(), DB::table('pictures')->count()]);
-        // Everything is protected again afterwards.
-        $this->assertSame(['O', 'O'], array_column(DB::select(
-            "select tgenabled from pg_trigger where tgname in ('confessions_are_final', 'pictures_are_final') and tgrelid in ('confessions'::regclass, 'pictures'::regclass)",
-        ), 'tgenabled'));
     }
 
     /**

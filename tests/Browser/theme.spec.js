@@ -7,6 +7,8 @@ import { button, expect, logIn, sendAndGetCode, test, unique, writeAs } from './
  */
 
 const wall = (page) => page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor);
+/** The logo that shows. There's one with black letters and one with light letters. */
+const logo = (page) => page.locator('.logo img').filter({ visible: true });
 
 for (const [phone, choice] of [
     ['light', 'Dark'],
@@ -32,6 +34,8 @@ for (const [phone, choice] of [
             for (const path of paths) {
                 await fromServer.goto(path);
                 expect(await wall(fromServer), `${path} from the server`).toBe(chosen);
+                // It couldn't do anything here.
+                await expect(button(fromServer, phone === 'light' ? 'Light' : 'Dark')).toBeHidden();
                 await page.goto(path);
                 expect(await wall(page), path).toBe(chosen);
                 expect(new URL(page.url()).pathname).toBe(path);
@@ -57,7 +61,7 @@ test('check 18: until someone chooses, the page follows the phone', async ({ pag
     ]) {
         await page.emulateMedia({ colorScheme: phone });
         await expect.poll(() => wall(page)).toBe(WALL[phone]);
-        // On a phone, only the other choice is there to tap.
+        // Only the other choice is there to tap.
         await expect(button(page, other)).toBeVisible();
         await expect(button(page, current)).toBeHidden();
     }
@@ -94,33 +98,49 @@ test('check 18: a page back from memory gets the last choice', async ({ baseURL,
     await expect(button(page, 'Light')).toBeVisible();
 });
 
-test('on a wide screen, the one that is on is solid and the other one is an outline', async ({ page }) => {
-    await page.setViewportSize({ width: 1024, height: 640 });
-    await page.goto('/');
-    const icon = (name) => button(page, name).locator('svg');
+test('check 18: only the moon or only the sun shows, at every width', async ({ page }) => {
+    const icons = page.getByRole('banner').locator('svg').filter({ visible: true });
+    const sun = icons.filter({ has: page.locator('circle') });
 
-    for (const [on, off] of [
-        ['Dark', 'Light'],
-        ['Light', 'Dark'],
-    ]) {
-        await button(page, on).tap();
-        await expect(icon(on)).not.toHaveCSS('fill', 'none');
-        await expect(icon(off)).toHaveCSS('fill', 'none');
+    for (const width of [360, 1024]) {
+        await page.setViewportSize({ width, height: 640 });
+        await page.goto('/');
+        await expect(icons, `at ${width} px`).toHaveCount(1);
+        await expect(sun, `at ${width} px`).toHaveCount(0);
+
+        await button(page, 'Dark').tap();
+        await expect(icons, `at ${width} px`).toHaveCount(1);
+        await expect(sun, `at ${width} px`).toHaveCount(1);
+        await button(page, 'Light').tap();
     }
 });
 
-test('the switch works with the keyboard and says which one is on', async ({ page }) => {
+test('the light/dark button works with the keyboard and keeps its place', async ({ page }) => {
     await page.goto('/');
     await button(page, 'Dark').press('Enter');
     expect(await wall(page)).toBe(WALL.dark);
-    // On a phone "Light" takes the place of "Dark", so the keyboard goes there too.
     await expect(button(page, 'Light')).toBeFocused();
 
-    await page.setViewportSize({ width: 1024, height: 640 });
-    await expect(button(page, 'Dark')).toHaveAttribute('aria-pressed', 'true');
-    await button(page, 'Light').press('Enter');
+    await page.keyboard.press('Enter');
     expect(await wall(page)).toBe(WALL.light);
-    await expect(button(page, 'Light')).toBeFocused();
-    await expect(button(page, 'Light')).toHaveAttribute('aria-pressed', 'true');
-    await expect(button(page, 'Dark')).toHaveAttribute('aria-pressed', 'false');
+    await expect(button(page, 'Dark')).toBeFocused();
+});
+
+test('the logo can be seen in both themes', async ({ page }) => {
+    await page.goto('/');
+
+    for (const phone of ['dark', 'light']) {
+        await page.emulateMedia({ colorScheme: phone });
+        await expect(logo(page)).toHaveAttribute('src', `/logo-for-${phone}.webp`);
+    }
+
+    // The other way around from the phone, once someone chooses.
+    await button(page, 'Dark').tap();
+    await expect(logo(page)).toHaveAttribute('src', '/logo-for-dark.webp');
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await button(page, 'Light').tap();
+    await expect(logo(page)).toHaveAttribute('src', '/logo-for-light.webp');
+
+    // Both have arrived, so the change shows at once.
+    expect(await page.locator('.logo img').evaluateAll((images) => images.map((image) => image.naturalWidth))).toEqual([480, 480]);
 });

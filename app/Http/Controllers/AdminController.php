@@ -11,7 +11,7 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
- * Onin's own page (SPEC.md, section 6). It can't change or delete a confession.
+ * Onin's own page (SPEC.md, section 6). Onin can delete a confession but not change it.
  */
 class AdminController extends Controller
 {
@@ -40,6 +40,20 @@ class AdminController extends Controller
         $this->confessions->setOpen($request->boolean('is_open'));
 
         return redirect('/admin');
+    }
+
+    /**
+     * The "Yes, delete it" button of one confession. A double tap or an old page asks
+     * for one that's already gone, and that's fine.
+     */
+    public function delete(Request $request): RedirectResponse
+    {
+        $request->validate(['confession' => ['required', 'integer']]);
+
+        $this->confessions->delete($request->integer('confession'));
+
+        // Back to the same page of the table.
+        return redirect('/admin?page='.$request->integer('page', 1));
     }
 
     public function csv(): StreamedResponse

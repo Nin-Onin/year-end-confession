@@ -35,7 +35,7 @@
             <p class="caption"><span class="number">3</span> Read it later</p>
 
             <div class="picture" aria-hidden="true">
-                <p class="picture-title">My confessions</p>
+                <p class="picture-title">How to use</p>
 
                 <div class="torn">
                     <div>

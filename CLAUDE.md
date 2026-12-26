@@ -5,7 +5,7 @@
 - Localhost only. Don't deploy, push or create accounts.
 - Sending confessions has no limit and no closing date. Don't add either.
 - Never save IP addresses, browser details or location with a confession. Never log names, confessions or codes.
-- Nobody can edit or delete a confession. Don't add a button or a route for it.
+- Nobody can edit a confession, and senders can't delete one. Only I can delete, one at a time, with the Delete button on /admin. Don't add any other way.
 - Use the on-screen text in SPEC.md exactly.
 - Never open or print .env.
 - To finish a phase: run the tests and the build, update PROGRESS.md, commit, show me the test output, tell me what to check in the browser, then stop.

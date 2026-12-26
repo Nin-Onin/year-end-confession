@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Confessions\Confessions;
 use Closure;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -51,6 +52,41 @@ class ConfessionsTableTest extends TestCase
         );
 
         $this->assertSaved(['What I wrote.']);
+    }
+
+    /**
+     * Confessions::delete() says this first. AdminPageTest covers the button that uses it.
+     */
+    public function test_a_delete_that_was_meant_is_let_through_and_still_nothing_else(): void
+    {
+        $this->insert(['confession' => 'Stays.']);
+        $this->insert(['confession' => 'Goes.']);
+
+        DB::statement("set local confession.delete = 'allowed'");
+        DB::table('confessions')->where('confession', 'Goes.')->delete();
+
+        foreach ([
+            fn () => DB::table('confessions')->update(['confession' => 'Something else.']),
+            fn () => DB::table('confessions')->truncate(),
+        ] as $change) {
+            $this->assertRefused('Confessions cannot be edited or deleted', $change);
+        }
+        $this->assertSaved(['Stays.']);
+    }
+
+    public function test_after_a_delete_the_table_is_protected_again(): void
+    {
+        // A second connection, because this test's own one stays in a single transaction.
+        config(['database.connections.second' => config('database.connections.pgsql')]);
+
+        DB::usingConnection('second', function (): void {
+            $this->app->make(Confessions::class)->delete(0);
+
+            $this->assertRefused(
+                'Confessions cannot be edited or deleted',
+                fn () => DB::table('confessions')->where('id', 0)->delete(),
+            );
+        });
     }
 
     public function test_a_repeated_submit_key_saves_nothing_new(): void

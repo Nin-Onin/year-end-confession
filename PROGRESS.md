@@ -33,13 +33,10 @@ Onin approved these, and they aren't in SPEC.md:
 
 ## Added after Phase 2
 
-Onin asked for these on 25 December 2026. SPEC.md has the details, with checks 27 to 30 for the pictures.
+Onin asked for these on 25 December 2026.
 
 - [x] Short, simple text that says what the code is for, on Sent and My confessions
-- [x] Up to 4 pictures with a confession, shown to the sender on My confessions
-- [x] Tests for checks 27 to 30
-
-`PICTURES_MAX=0` in `.env` turns pictures off. Restart `composer run dev` after changing `.env`.
+- [x] Up to 4 pictures with a confession, shown to the sender on My confessions. A day later Onin decided that senders can't add pictures. The old ones still show.
 
 ## Phase 3: Admin
 
@@ -54,8 +51,6 @@ Onin asked for these on 25 December 2026. SPEC.md has the details, with checks 2
 Onin runs `php artisan admin:create` himself, in PowerShell. The tests run it only in `app_test`, with made-up answers.
 
 Check 16 was also done by hand on 25 December 2026. A downloaded file with names and confessions that start with `=`, `+`, `-`, `@` and a tab was opened in Excel. All of it was plain text, with ñ, emoji and line breaks in place.
-
-Onin decided to leave a download for pictures until the site goes live (SPEC.md, section 17). Until then, the only copy of the pictures is in the database.
 
 ## Phase 4: Design
 
@@ -89,16 +84,14 @@ The times are at the top of `resources/js/how-to.js`. What moves is at the end o
 
 ## Phase 6: Final checks
 
-- [x] Checks 1 to 21 and 27 to 30 in section 15, on a built version. The results are below.
+- [x] Checks 1 to 21, 27 and 28 in section 15, on a built version. The results are below.
 - [x] Review against the spec in each of the four roles from section 1. What it found is fixed.
 - [x] Text at twice its size: no word breaks and nothing sticks out, from 320 px wide. The layout check now looks at this on every screen.
-- [x] README. A test runs its steps for removing a confession.
-- [ ] Onin checks the hotline numbers on ncmh.gov.ph, which refuses automated readers. [Find a Helpline](https://findahelpline.com) and a newspaper article of December 2025 list the same three numbers.
-- [x] Onin decided about one sentence on Welcome. It left out that he sees pictures too, and now it says so.
+- [x] README
 
-### Results of the checks, 25 December 2026
+### Results of the checks, 26 December 2026
 
-All 196 PHP tests pass, and all 167 browser tests in Chromium and WebKit. Check 10 runs only in Chromium: any limit would be on the server, so one browser is enough.
+Run again after the changes at the end of this file. All 178 PHP tests pass, and all 149 browser tests in Chromium and WebKit. Check 10 runs only in Chromium: any limit would be on the server, so one browser is enough.
 
 "B" is a browser test (`tests/Browser`) and "P" a PHP test (`tests/Feature`).
 
@@ -108,7 +101,7 @@ All 196 PHP tests pass, and all 167 browser tests in Chromium and WebKit. Check 
 | 2. Same name, two browsers | Passed | B `my-confessions`, P `MyConfessionsTest` |
 | 3. Codes, right and wrong | Passed | B `my-confessions`, P `WrongCodesTest`: after 10 wrong codes even a right one waits 10 minutes |
 | 4. Nothing of other senders | Passed | B `my-confessions` searches every address, header and page that the second browser gets |
-| 5. No edit or delete | Passed | P `ConfessionRoutesTest`, `ConfessionsTableTest`, `PicturesTableTest`. B `layout` looks for such a button on every screen. The triggers are on in the real tables too. |
+| 5. No edit or delete for senders | Passed | P `ConfessionRoutesTest`, `ConfessionsTableTest`, `PicturesTableTest`. B `layout` looks for such a button on every screen. The triggers are on in the real tables too. |
 | 6. No network, then again | Passed | B `nothing-is-lost`: the text stays, and one row is saved |
 | 7. Back, and send again | Passed | B `sending`, `back-button`: both are saved |
 | 8. Shown exactly as typed | Passed | B `sending`, `admin`, P `SendingTest`, `AdminPageTest` |
@@ -119,16 +112,14 @@ All 196 PHP tests pass, and all 167 browser tests in Chromium and WebKit. Check 
 | 13. Hide from this device | Passed | B `my-confessions`, `back-button`, P `MyConfessionsTest` |
 | 14. Login needed, no register | Passed | B `admin`, `back-button`, P `LoginTest`, `ConfessionRoutesTest` |
 | 15. 1,000 confessions | Passed | P `AdminPageTest`: 25 on a page, newest first, Manila time, three columns |
-| 16. CSV in Excel | Passed | Opened in Excel 16: a heading and 11 confessions, and no formula ran. P `AdminPageTest` |
+| 16. CSV in Excel | Passed | P `AdminPageTest`. Opened in Excel 16 on 25 December: a heading and 11 confessions, and no formula ran. The file is made the same way since then. |
 | 17. Nothing sideways | Passed | B `screens`, `how-to`: every screen at 11 widths from 320 to 1440 px |
 | 18. Light and dark | Passed | B `theme`, P `ThemeTest`, and `screens` in both |
 | 19. The animation | Passed | B `how-to` |
-| 20. Size and speed | Passed | Lighthouse for phones: Welcome 100, Write 99 to 100, and accessibility 100 on both, also with the icons. The first load is 125 and 127 KB, and 250 is allowed. |
-| 21. No traces | Passed | P `NoTracesTest`. All tables and files were also searched after the browser tests: 561 confessions, 76 pictures and the logs of every test server, with no IP address, browser name or copied confession in them. In the real database, only the structure and counts were read, never a confession. Those are fine too. |
-| 27. Four photos | Passed | B `pictures`, `admin`, P `PicturesTest`, with a test photo that lies on its side. Not with a real phone; that is check 26. |
-| 28. Hidden details of a photo | Passed | B `pictures`, P `PicturesTest`: place, time and phone are gone |
-| 29. Pictures survive a failure | Passed | B `pictures`, P `PicturesTest`: saved once, each picture once |
-| 30. No room for pictures | Passed | B `pictures`, P `PicturesTest`: words can still be sent |
+| 20. Size and speed | Passed | Lighthouse for phones: 99 to 100 on Welcome and Write, and accessibility 100 on both. About one run in four gave 72 to 78, because Chrome itself stood still for a moment on this computer: the trace shows no work of the page in that time. The first load is 144 and 145 KB, and 250 is allowed. |
+| 21. No traces | Passed | P `NoTracesTest`. All tables and files were also searched after the browser tests: 264 confessions, 16 pictures and the logs of every test server, with no IP address, browser name or copied confession in them. In the real database, only the structure and counts were read, never a confession. |
+| 27. No new pictures, and old ones stay private | Passed | B `pictures`, `admin`, P `PicturesTest` |
+| 28. Delete asks first, and removes only that one | Passed | B `admin`, P `AdminPageTest`, `ConfessionsTableTest`, `LoginTest` |
 
 Checks 22 to 26 wait for the live site: the link in Messenger, 100 people in one minute, the scheduled read of the database, https with secure cookies, and a real iPhone and Android phone.
 
@@ -154,8 +145,29 @@ Left as it is: someone who sends many guesses at exactly the same moment gets a 
 
 Onin asked for these on 25 December 2026, and they're in SPEC.md now:
 
-- [x] The light/dark switch is a sun and a moon instead of words. The one that's on is solid, and phones show only the other one.
+- [x] The light/dark switch is a sun and a moon instead of words.
 - [x] The button on the animation shows the signs for Pause and Play instead of words.
 - [x] The name in the animation is "Friend" instead of "Secret Admirer".
 
 Screen readers still say "Light", "Dark", "Pause" and "Play".
+
+## Changes on 26 December 2026
+
+Onin asked for these, and they're in SPEC.md now:
+
+- [x] The name is "Say It to Onin". The logo is at the top of every public page and in the link preview.
+- [x] A new heading and text on Welcome, and no countdown
+- [x] Senders can't add pictures. The ones from before still show.
+- [x] A new, shorter text on What Onin can see. The crisis hotline isn't on the site anymore.
+- [x] The last picture in the animation says "How to use" instead of "My confessions".
+- [x] One light/dark button that shows only the other choice, on every screen size
+- [x] A Delete button in Onin's table. It asks first, and deleting is forever.
+- [x] Every screen looked at again in light and dark, on a phone and on a wide screen. An accessibility check (axe-core) found no mistakes, also with the question of Delete open.
+
+The database still refuses every other delete. The migration `let_onin_delete_a_confession` makes the one exception (SPEC.md, section 10).
+
+`php resources/logo.php` makes the small logos again after a change of `assets/logo/logo_2300by832.png`.
+
+"Download CSV" used to fail on Windows once the file was bigger than 2 MB. That's fixed too, with a test (`DevServerTest`).
+
+- [ ] Onin changes one line in `.env` to `APP_NAME="Say It to Onin"`, and can delete the two lines that start with `PICTURES_`.

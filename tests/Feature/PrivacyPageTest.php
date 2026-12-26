@@ -13,20 +13,13 @@ class PrivacyPageTest extends TestCase
     public function test_it_says_exactly_what_the_spec_says(): void
     {
         $spec = file_get_contents(base_path('SPEC.md'));
-        $section = str($spec)->after('**What Onin can see** (`/privacy`)')->before('Check the hotline numbers');
-        $paragraphs = $section->explode("\n")
-            ->filter(fn (string $line): bool => str_starts_with($line, '> ') && trim($line) !== '>')
-            ->map(fn (string $line): string => trim(substr($line, 2)))
-            ->values();
+        $section = str($spec)->after('**What Onin can see** (`/privacy`)')->before('**After New Year**');
+        $this->assertSame(1, preg_match_all('/^> (.+)$/m', $section, $approved));
 
-        $this->assertCount(5, $paragraphs);
-
+        // The heading, this paragraph, and nothing else on the sheet.
         $page = $this->get('/privacy')->assertOk()->getContent();
-        preg_match_all('~<p>(.*?)</p>~s', $page, $found);
+        $this->assertSame(1, preg_match('~<h1>What Onin can see</h1>\s*<p[^>]*>(.*?)</p>\s*</div>~s', $page, $shown));
 
-        $this->assertSame(
-            $paragraphs->all(),
-            array_map(fn (string $text): string => html_entity_decode(strip_tags($text), ENT_QUOTES), $found[1]),
-        );
+        $this->assertSame(trim($approved[1][0]), html_entity_decode($shown[1], ENT_QUOTES));
     }
 }

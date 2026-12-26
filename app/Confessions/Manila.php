@@ -24,7 +24,7 @@ final class Manila
     {
         return self::isAfterNewYear()
             ? 'What do you want to say to ONIN?'
-            : 'Before 2026 ends, what do you want to say to ONIN?';
+            : 'Before 2026 ends, say what you never said.';
     }
 
     public static function writeHeading(): string
@@ -32,24 +32,6 @@ final class Manila
         return self::isAfterNewYear()
             ? 'What do you want to say to ONIN?'
             : 'What do you want to say to ONIN before 2026 ends?';
-    }
-
-    /**
-     * Null from 1 January 2027, when the countdown disappears.
-     */
-    public static function countdown(): ?string
-    {
-        if (self::isAfterNewYear()) {
-            return null;
-        }
-
-        $daysLeft = (int) self::today()->diffInDays(self::lastDay());
-
-        return match ($daysLeft) {
-            0 => 'Last day of 2026',
-            1 => '1 day left in 2026',
-            default => "{$daysLeft} days left in 2026",
-        };
     }
 
     public static function today(): CarbonImmutable

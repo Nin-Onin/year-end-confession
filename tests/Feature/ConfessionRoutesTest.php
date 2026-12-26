@@ -12,8 +12,8 @@ use Tests\TestCase;
 use Tests\Visitor;
 
 /**
- * Check 5: nobody can edit or delete a confession. ConfessionsTableTest shows that
- * the database refuses it too.
+ * Check 5: nobody can edit a confession, and only Onin can delete one. AdminPageTest covers
+ * that button. ConfessionsTableTest shows that the database refuses everything else.
  */
 class ConfessionRoutesTest extends TestCase
 {
@@ -42,7 +42,7 @@ class ConfessionRoutesTest extends TestCase
     public static function requestsThatWouldChangeSomething(): iterable
     {
         foreach (['PUT', 'PATCH', 'DELETE'] as $method) {
-            foreach (['/write', '/sent', '/mine', '/name', '/admin', '/admin/csv', '/pictures/00000000-0000-4000-8000-000000000000'] as $path) {
+            foreach (['/write', '/sent', '/mine', '/name', '/admin', '/admin/csv', '/admin/delete', '/pictures/00000000-0000-4000-8000-000000000000'] as $path) {
                 yield "{$method} {$path}" => [$method, $path];
             }
         }
@@ -61,6 +61,7 @@ class ConfessionRoutesTest extends TestCase
             'GET /privacy',
             'GET /sent',
             'GET /write',
+            'POST /admin/delete',
             'POST /admin/login',
             'POST /admin/logout',
             'POST /admin/switch',

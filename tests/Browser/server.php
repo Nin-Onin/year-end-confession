@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\Str;
 use Pdo\Pgsql;
 use Tests\AppTestSchema;
+use Tests\OldPicture;
 
 $root = dirname(__DIR__, 2);
 $path = urldecode(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/');
@@ -75,9 +76,9 @@ $app->booted(function () use ($app, $storage): void {
         config(['database.connections.pgsql.sslmode' => 'broken, so connecting fails at once']);
     }
 
-    // All tests share one switch, and one table that nothing can be deleted from. So a
-    // test can ask for a switch of its own, and for Onin to see only its confessions.
-    // tests/Feature covers the real switch and the whole table.
+    // All tests share one switch and one table. So a test can ask for a switch of its own,
+    // and for Onin to see only its confessions. tests/Feature covers the real switch and
+    // the whole table.
     $app->bind(Confessions::class, fn () => new class($storage) extends Confessions
     {
         public function __construct(private readonly string $storage) {}
@@ -126,10 +127,20 @@ $app->booted(function () use ($app, $storage): void {
     )));
 
     // The saved rows whose confession contains this text.
-    Route::post('/_test/rows', fn (Request $request) => DB::select(
+    $rows = fn (Request $request): array => DB::select(
         'select * from confessions where strpos(confession, ?) > 0 order by id',
         [$request->json('containing')],
-    ));
+    );
+    Route::post('/_test/rows', $rows);
+
+    // Adds pictures of these sizes to the confession that contains this text.
+    Route::post('/_test/pictures', function (Request $request) use ($rows): void {
+        [$confession] = $rows($request);
+
+        foreach ($request->json('sizes') as [$width, $height]) {
+            OldPicture::add($confession->id, $width, $height);
+        }
+    });
 });
 
 // The site does its work, and then its answer never arrives.

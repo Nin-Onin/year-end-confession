@@ -54,8 +54,7 @@ class SecurityHeaders
             "default-src 'self'",
             "script-src 'self' 'nonce-{$nonce}' {$vite}",
             $isPicture ? "style-src 'unsafe-inline'" : "style-src 'self' 'nonce-{$nonce}' {$vite}",
-            // "blob:" is a picture that someone has just picked on the Write page.
-            "img-src 'self' data: blob: {$vite}",
+            "img-src 'self' data: {$vite}",
             "font-src 'self' {$vite}",
             "connect-src 'self' {$vite} {$viteSocket}",
             "object-src 'none'",

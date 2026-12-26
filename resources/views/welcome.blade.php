@@ -5,9 +5,9 @@
     <div class="welcome desktop:pt-8">
         <div>
             {{-- As wide as "Before 2026 ends," so it breaks there. --}}
-            <h1 class="max-w-[7.6em]">{{ Manila::welcomeHeading() }}</h1>
+            <h1 class="max-w-[7.6em] text-wrap">{{ Manila::welcomeHeading() }}</h1>
 
-            <p class="mt-5 max-w-[34rem]">A thought, a question, an opinion, admiration, displeasure, criticism. Say it honestly. Onin sees only the name you make up, your message, any pictures you add and the time you sent it.</p>
+            <p class="mt-5 max-w-[34rem]">A thank-you, a question, a secret, even something that hurt. You don't need an account or your real name. Onin sees only the name you make up, your message and the time you sent it.</p>
 
             @if ($isOpen)
                 <x-go to="/name" class="button-main mt-7 phone:w-full">Message as Anonymous</x-go>
@@ -16,10 +16,6 @@
             @endif
 
             <p class="mt-3 tablet:hidden"><a href="/mine" class="tap">My confessions</a></p>
-
-            @if ($countdown = Manila::countdown())
-                <p class="mt-2 font-bold tablet:mt-6">{{ $countdown }}</p>
-            @endif
         </div>
 
         <x-how-to />

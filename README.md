@@ -1,4 +1,4 @@
-# Year End Confession to ONIN
+# Say It to Onin
 
 A small website where anyone with the link can send Onin an anonymous message. It runs on Laravel, with the database on Supabase.
 
@@ -54,7 +54,7 @@ Put quotes around a value with spaces in it. Never share this file, and never pu
 
 | Name | Value |
 |---|---|
-| `APP_NAME` | A short name, such as `confession`. No page shows it. |
+| `APP_NAME` | `"Say It to Onin"`, with the quotes. Only a cookie uses it. The pages get the name from `config/app.php`. |
 | `APP_ENV` | `local` |
 | `APP_KEY` | `php artisan key:generate` fills this in, once. After that, never change it. |
 | `APP_DEBUG` | `true` shows the details when something breaks. On the live site it must be `false`. |
@@ -69,14 +69,12 @@ Put quotes around a value with spaces in it. Never share this file, and never pu
 | `DB_SCHEMA` | `app` |
 | `NAME_MAX` | `40`, the longest name |
 | `CONFESSION_MAX` | `5000`, the longest confession |
-| `PICTURES_MAX` | `4` pictures in one confession, from 0 to 10. `0` turns pictures off. |
-| `PICTURES_ROOM_MB` | `350` MB for all pictures together. Supabase's free plan stops saving at 500 MB. |
 | `SESSION_DRIVER` | `cookie`. Another value can save visitors' IP addresses. |
 | `SESSION_LIFETIME` | `1440` |
 | `CACHE_STORE` | `file` |
 | `QUEUE_CONNECTION` | `sync` |
 
-The database has its own check on the first two limits. To allow longer names or confessions, that check must change too (SPEC.md, section 10).
+The database checks the two limits too. To allow longer names or confessions, that check must change as well (SPEC.md, section 10).
 
 ## Create your login, or change its password
 
@@ -90,38 +88,18 @@ It asks for an email and, twice, for a password of at least 12 characters. Nothi
 
 On your page, click **Turn off** or **Turn on**. It works from the next click of any visitor. People can still open what they sent.
 
-To turn off only pictures, set `PICTURES_MAX=0` in `.env` and start the site again.
-
 ## Download the CSV
 
-On your page, click **Download CSV**. The file has every confession, but no pictures. Supabase's free plan makes no backups, so download it now and then.
+On your page, click **Download CSV**. The file has every confession, but not the old pictures. Supabase's free plan makes no backups, so download it now and then.
 
 - An apostrophe before a text that starts with `=`, `+`, `-` or `@` is there on purpose. It stops the text from running as a formula.
 - Excel changes a text that is only a number or a date. `007` shows as 7. Your page shows what people really wrote.
 
-## Remove a confession by hand
+## Delete a confession
 
-The site can't delete anything, not even for you. If something has to go, such as someone's home address, do it in the **SQL Editor** of your Supabase project. This is forever.
+On your page, click **Delete** beside the confession, and then **Yes, delete it**.
 
-First find its number. Put a few words from the confession between the `%` signs:
-
-```sql
-select id, anonymous_name, confessed_at, confession
-from app.confessions
-where confession ilike '%a few words%';
-```
-
-Then run all of this at once, with that number in place of 123:
-
-```sql
-alter table app.confessions disable trigger confessions_are_final;
-alter table app.pictures disable trigger pictures_are_final;
-delete from app.confessions where id = 123; -- its pictures go with it
-alter table app.confessions enable trigger confessions_are_final;
-alter table app.pictures enable trigger pictures_are_final;
-```
-
-A CSV that you downloaded before still has it.
+This is forever, and nobody can bring it back. The sender can't see it anymore either. A CSV that you downloaded before still has it.
 
 ## When the database is paused
 

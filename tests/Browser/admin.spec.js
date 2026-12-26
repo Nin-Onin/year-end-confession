@@ -1,13 +1,11 @@
 import { readFileSync } from 'node:fs';
 import {
-    addPictures,
     alert,
     box,
     button,
     CLOSED,
     expect,
     logIn,
-    picture,
     send,
     sentHeading,
     test,
@@ -119,13 +117,10 @@ test('a long confession shows three lines, and "Read all" opens the rest in plac
     expect(await lines(textIn(four))).toBe(4);
 });
 
-test("check 27: pictures are small under the text, and only Onin can open anyone's", async ({ browser, page }) => {
+test("check 27: pictures from before are small under the text, and only Onin can open anyone's", async ({ addPictures, browser, page, save }) => {
     const text = unique();
-    const sender = await (await browser.newContext()).newPage();
-    await writeAs(sender, 'Secret Admirer');
-    await addPictures(sender, [picture(300, 400), picture(1200, 300)]);
-    await send(sender, text);
-    await expect(sentHeading(sender)).toBeVisible();
+    await save([{ anonymous_name: 'Secret Admirer', confession: text }]);
+    await addPictures(text, [[300, 400], [1200, 300]]);
 
     await logIn(page, text);
     const pictures = rows(page).getByRole('img');
@@ -148,6 +143,78 @@ test("check 27: pictures are small under the text, and only Onin can open anyone
 
     const stranger = await (await browser.newContext()).newPage();
     expect((await stranger.goto(address)).status()).toBe(404);
+});
+
+test('check 28: "Delete" asks first, and then only that confession is gone', async ({ page, save, savedRows }) => {
+    const id = newId();
+    const texts = ['One', 'Two', 'Three', 'Four', 'Five', 'Six'].map((word) => `${word} ${id}`);
+    await save(texts.map((confession, i) => ({
+        anonymous_name: 'Secret Admirer',
+        confession,
+        confessed_at: `2026-12-28 13:0${9 - i}:00+00`,
+    })));
+    await logIn(page, id);
+    const five = rows(page).filter({ hasText: 'Five' });
+    const ask = five.locator('summary');
+    const question = five.getByText("Delete this? You can't get it back.");
+    // Its place on the page, and not on the screen, because a tap can scroll.
+    const placeOfSix = () => rows(page).nth(5).evaluate((row) => row.getBoundingClientRect().top + window.scrollY);
+    const before = await placeOfSix();
+
+    // A double tap opens the question and closes it again.
+    await expect(question).toBeHidden();
+    await ask.tap();
+    await ask.tap();
+    await expect(question).toBeHidden();
+    expect(await ask.innerText()).toBe('Delete');
+
+    // It lies over the next row, so nothing on the page jumps.
+    await ask.tap();
+    await expect(question).toBeVisible();
+    expect(await ask.innerText()).toBe('Cancel');
+    expect(await placeOfSix()).toBe(before);
+
+    // Opening another one closes it, so two questions never lie over each other.
+    await rows(page).filter({ hasText: 'Two' }).locator('summary').tap();
+    await expect(question).toBeHidden();
+    await ask.tap();
+    await expect(question).toBeVisible();
+    expect(await savedRows(id)).toHaveLength(6);
+
+    await button(five, 'Yes, delete it').tap();
+    await expect(page.getByRole('heading', { name: 'Confessions: 5' })).toBeVisible();
+    const left = texts.filter((text) => !text.startsWith('Five'));
+    expect((await savedRows(id)).map(({ confession }) => confession)).toEqual(left);
+    await expect(rows(page).locator('[data-fold]')).toHaveText(left);
+    // Back where Onin was, and not at the top of the page.
+    await expect(rows(page).filter({ hasText: 'Four' })).toBeInViewport();
+    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+});
+
+test('"Delete" works with the keyboard, on a wide screen and without the script', async ({ browser, page, save, savedRows }) => {
+    const id = newId();
+    await save(['One', 'Two'].map((word) => ({ anonymous_name: 'Secret Admirer', confession: `${word} ${id}` })));
+    await logIn(page, id);
+    const { cookies } = await page.context().storageState();
+    const noScript = await browser.newContext({
+        storageState: { cookies, origins: [] },
+        javaScriptEnabled: false,
+        viewport: { width: 1024, height: 640 },
+        extraHTTPHeaders: { 'X-Test-Only': id },
+    });
+    const plain = await noScript.newPage();
+    await plain.goto('/admin');
+
+    const ask = rows(plain).filter({ hasText: 'One' }).locator('summary');
+    await ask.press('Enter');
+    await expect(button(plain, 'Yes, delete it')).toBeVisible();
+    await plain.keyboard.press('Tab');
+    await expect(button(plain, 'Yes, delete it')).toBeFocused();
+    await plain.keyboard.press('Enter');
+
+    await expect(plain.getByRole('heading', { name: 'Confessions: 1' })).toBeVisible();
+    expect((await savedRows(id)).map(({ confession }) => confession)).toEqual([`Two ${id}`]);
+    await noScript.close();
 });
 
 test('turning the switch off stops someone who is already writing, and their text stays', async ({ browser, page, savedRows }) => {
@@ -219,7 +286,8 @@ test('below 700 px every row is a card, and it stays a table for screen readers'
     const [name, text, date] = await areas();
     expect(name.y + name.height).toBeLessThanOrEqual(text.y);
     expect(text.y + text.height).toBeLessThanOrEqual(date.y);
-    expect(await cell(rows(page), 3).innerText()).toBe('28 Dec 2026, 9:14 PM');
+    const time = cell(rows(page), 3).locator('time');
+    expect(await time.innerText()).toBe('28 Dec 2026, 9:14 PM');
     await expect(heads).toHaveText(['Anonymous Name', 'Confession', 'Date Confessed']);
 
     await page.setViewportSize({ width: 700, height: 640 });
@@ -227,6 +295,6 @@ test('below 700 px every row is a card, and it stays a table for screen readers'
     expect(columns.map(({ y }) => y)).toEqual(Array(3).fill(columns[0].y));
     expect(columns[0].x + columns[0].width).toBeLessThanOrEqual(columns[1].x);
     expect(columns[1].x + columns[1].width).toBeLessThanOrEqual(columns[2].x);
-    expect(await cell(rows(page), 3).innerText()).toBe('28 Dec 2026\n9:14 PM');
+    expect(await time.innerText()).toBe('28 Dec 2026\n9:14 PM');
     await expect(heads).toHaveText(['Anonymous Name', 'Confession', 'Date Confessed']);
 });

@@ -1,7 +1,5 @@
 import { check } from './layout.js';
 import {
-    added,
-    addPictures,
     alert,
     box,
     button,
@@ -10,7 +8,6 @@ import {
     logIn,
     NOT_SENT,
     openCode,
-    picture,
     send,
     sendAndGetCode,
     test,
@@ -73,35 +70,6 @@ test('Write', async ({ page }) => {
     await button(page, 'Yes, send it').tap();
     await expect(alert(page)).toHaveText(CLOSED);
     await check(page, 'write-switched-off');
-});
-
-test('Write with pictures', async ({ page }) => {
-    await writeAs(page, 'Secret Admirer');
-    // Upright, wide, very tall and tiny.
-    await addPictures(page, [picture(300, 400), picture(1200, 400)]);
-    await expect(added(page)).toHaveCount(2);
-    await check(page, 'write-two-pictures');
-
-    await addPictures(page, [picture(100, 1500), picture(2, 2), picture(300, 300)]);
-    await expect(alert(page)).toHaveText('You can add up to 4 pictures.');
-    await check(page, 'write-too-many-pictures');
-
-    await button(page, 'Remove picture 4').tap();
-    await addPictures(page, { name: 'notes.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('Not a picture') });
-    await expect(alert(page)).toHaveText("That picture can't be opened. Try a JPG or PNG.");
-    await box(page).fill('Salamat, Onin.');
-    await button(page, 'Send to ONIN').tap();
-    await check(page, 'write-not-a-picture');
-
-    await button(page, 'Yes, send it').tap();
-    await button(page, 'My confessions').tap();
-    const images = page.locator('main li img');
-    await expect(images).toHaveCount(3);
-    for (const image of await images.all()) {
-        await image.scrollIntoViewIfNeeded();
-        await expect(image).toHaveJSProperty('complete', true);
-    }
-    await check(page, 'mine-pictures');
 });
 
 test('Sent and My confessions', async ({ page }) => {
@@ -198,18 +166,23 @@ test("Onin's page", async ({ page, save }) => {
     }
     await check(page, 'admin-read-all');
 
+    const seatmate = page.getByRole('row').filter({ hasText: 'Seatmate' });
+    await seatmate.locator('summary').tap();
+    await expect(seatmate.getByText("Delete this? You can't get it back.")).toBeVisible();
+    await check(page, 'admin-delete');
+
     await page.getByRole('link', { name: 'Older' }).tap();
     await expect(page.getByText('Page 2 of 2')).toBeVisible();
     await check(page, 'admin-last-page');
 });
 
-test("Onin's page with pictures, switched off", async ({ browser, page }) => {
+test("pictures from before, and Onin's page while switched off", async ({ addPictures, browser, page }) => {
     const text = unique();
     const sender = await (await browser.newContext()).newPage();
     await writeAs(sender, 'Secret Admirer');
-    // Upright, wide, very tall and tiny.
-    await addPictures(sender, [picture(300, 400), picture(1200, 400), picture(100, 1500), picture(2, 2)]);
     await sendAndGetCode(sender, text);
+    // Upright, wide, very tall and tiny.
+    await addPictures(text, [[300, 400], [1200, 400], [100, 1500], [2, 2]]);
     await button(sender, 'My confessions').tap();
     await allLoaded(sender.locator('main li img'));
     await check(sender, 'mine-four-pictures');
@@ -239,7 +212,7 @@ test('the error pages', async ({ page }) => {
     await expect(button(page, 'Message as Anonymous')).toBeVisible();
 });
 
-test('every public screen starts with the site name and the way to My confessions', async ({ page }) => {
+test('every public screen starts with the logo and the way to My confessions', async ({ page }) => {
     await writeAs(page, 'Secret Admirer');
     await sendAndGetCode(page, unique());
     const top = page.getByRole('banner');
@@ -249,11 +222,11 @@ test('every public screen starts with the site name and the way to My confession
         await page.goto(path);
 
         await page.setViewportSize({ width: 1024, height: 640 });
-        await expect(link('Year End Confession to ONIN'), path).toHaveAttribute('href', '/');
+        await expect(link('Say It to Onin'), path).toHaveAttribute('href', '/');
         await expect(link('My confessions'), path).toHaveAttribute('href', '/mine');
 
         await page.setViewportSize({ width: 360, height: 640 });
-        await expect(link('Confession to ONIN'), path).toHaveAttribute('href', '/');
+        await expect(link('Say It to Onin'), path).toHaveAttribute('href', '/');
         await expect(link('My confessions'), path).toHaveCount(0);
     }
 

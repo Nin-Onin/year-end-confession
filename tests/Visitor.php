@@ -3,7 +3,6 @@
 namespace Tests;
 
 use App\Models\User;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 
@@ -98,17 +97,10 @@ final class Visitor
      * Sends the way the page's script does.
      *
      * @param  array<string, mixed>  $fields
-     * @param  list<UploadedFile>  $pictures
      */
-    public function send(string $confession, array $fields = [], array $pictures = []): TestResponse
+    public function send(string $confession, array $fields = []): TestResponse
     {
-        return $this->request(
-            'POST',
-            '/write',
-            $this->writeForm($confession, $fields),
-            ['Accept' => 'application/json'],
-            ['pictures' => $pictures],
-        );
+        return $this->post('/write', $this->writeForm($confession, $fields), ['Accept' => 'application/json']);
     }
 
     /**

@@ -11,9 +11,12 @@ return [
     | framework needs to place the application's name in a notification or
     | other UI elements where an application name needs to be displayed.
     |
+    | The name is also drawn in the logo and in the link preview's picture, so
+    | it isn't read from .env.
+    |
     */
 
-    'name' => env('APP_NAME', 'Laravel'),
+    'name' => 'Say It to Onin',
 
     /*
     |--------------------------------------------------------------------------

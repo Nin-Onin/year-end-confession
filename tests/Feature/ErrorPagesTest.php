@@ -71,7 +71,7 @@ class ErrorPagesTest extends TestCase
     private function assertShows(TestResponse $response, string $title, string $text): void
     {
         $response
-            ->assertSee("<title>{$title} | Year End Confession to ONIN</title>", false)
+            ->assertSee("<title>{$title} | Say It to Onin</title>", false)
             ->assertSee("<h1>{$title}</h1>", false)
             ->assertSeeTextInOrder([$title, $text, 'Go to the first page'])
             ->assertSee('<a href="/" class="button button-main phone:w-full">Go to the first page</a>', false);

@@ -62,8 +62,21 @@ function problems(wall) {
     };
     // On a wide screen, the class "phone:sr-only" is switched off.
     const isForScreenReaders = (element) => element && getComputedStyle(element).position === 'absolute';
+    // "Delete this?" on Onin's page lies over the row under it.
+    const question = document.querySelector('details[open].delete form');
+    const isCovered = (element) => {
+        if (!question || element.contains(question) || question.contains(element)) {
+            return false;
+        }
+        const [over, under] = [question, element].map((part) => part.getBoundingClientRect());
+
+        return under.left < over.right && under.right > over.left && under.top < over.bottom && under.bottom > over.top;
+    };
     const isShown = (element) =>
-        element.getClientRects().length > 0 && !isForScreenReaders(element.closest('.sr-only, .phone\\:sr-only'));
+        element.checkVisibility() &&
+        element.getClientRects().length > 0 &&
+        !isForScreenReaders(element.closest('.sr-only, .phone\\:sr-only')) &&
+        !isCovered(element);
     const all = [...document.querySelectorAll('body *')].filter(isShown);
     const controls = all.filter((element) => element.matches('a, button, summary, input, textarea'));
     const texts = all.filter((element) => element.matches('h1, h2, p, li, label, th, td, form span'));
@@ -131,9 +144,9 @@ function problems(wall) {
         if (height < 44) {
             found.push(`only ${height} px high: ${describe(control)}`);
         }
-        // Check 5: nobody can edit or delete a confession. Pictures that aren't sent yet
-        // are the only thing that can still be removed.
-        if (control.localName !== 'textarea' && /edit|delete|remove/i.test(control.textContent) && !control.closest('[data-pictures]')) {
+        // Check 5: nobody can edit a confession, and only Onin's table can delete one.
+        const change = control.closest('.confessions') ? /edit|remove/i : /edit|delete|remove/i;
+        if (control.localName !== 'textarea' && change.test(control.textContent)) {
             found.push(`changes a confession: ${describe(control)}`);
         }
 

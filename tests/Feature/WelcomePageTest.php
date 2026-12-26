@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Confessions\Confessions;
 use Illuminate\Support\Carbon;
-use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\FakeConfessions;
 use Tests\TestCase;
 use Tests\Visitor;
@@ -28,11 +27,10 @@ class WelcomePageTest extends TestCase
         $this->get('/')
             ->assertOk()
             ->assertSeeTextInOrder([
-                'Before 2026 ends, what do you want to say to ONIN?',
-                'A thought, a question, an opinion, admiration, displeasure, criticism. Say it honestly. Onin sees only the name you make up, your message, any pictures you add and the time you sent it.',
+                'Before 2026 ends, say what you never said.',
+                "A thank-you, a question, a secret, even something that hurt. You don't need an account or your real name. Onin sees only the name you make up, your message and the time you sent it.",
                 'Message as Anonymous',
                 'My confessions',
-                '3 days left in 2026',
                 // The how-to animation, section 9.
                 '1 Pick a name',
                 'Your anonymous name',
@@ -42,33 +40,11 @@ class WelcomePageTest extends TestCase
                 'Salamat, Onin. You helped me more than you know.',
                 'Send to ONIN',
                 '3 Read it later',
-                'My confessions',
+                'How to use',
                 'Friend',
                 'Salamat, Onin. You helped me more than you know.',
                 'What Onin can see',
             ]);
-    }
-
-    #[DataProvider('countdowns')]
-    public function test_it_counts_down_by_manila_date(string $manilaTime, string $countdown): void
-    {
-        $this->travelTo(Carbon::parse($manilaTime, 'Asia/Manila'));
-
-        $this->get('/')->assertSeeText($countdown);
-    }
-
-    /**
-     * @return array<string, array{string, string}>
-     */
-    public static function countdowns(): array
-    {
-        return [
-            'today' => ['2026-12-25 12:00', '6 days left in 2026'],
-            'just after midnight in Manila, still the 27th in UTC' => ['2026-12-28 00:01', '3 days left in 2026'],
-            'the 29th' => ['2026-12-29 23:59', '2 days left in 2026'],
-            'the 30th' => ['2026-12-30 00:00', '1 day left in 2026'],
-            'the last minute of the year' => ['2026-12-31 23:59', 'Last day of 2026'],
-        ];
     }
 
     public function test_the_wording_changes_at_midnight_in_manila(): void
@@ -77,7 +53,7 @@ class WelcomePageTest extends TestCase
 
         // 2027 starts in Manila at 16:00 UTC on 31 December.
         $this->travelTo(Carbon::parse('2026-12-31 15:59:59', 'UTC'));
-        $visitor->get('/')->assertSeeText('Before 2026 ends, what do you want to say to ONIN?')->assertSeeText('Last day of 2026');
+        $visitor->get('/')->assertSeeText('Before 2026 ends, say what you never said.');
         $visitor->get('/write')->assertSeeText('What do you want to say to ONIN before 2026 ends?');
 
         $this->travelTo(Carbon::parse('2026-12-31 16:00:00', 'UTC'));
@@ -91,16 +67,16 @@ class WelcomePageTest extends TestCase
     public function test_a_chat_can_show_a_preview_of_the_link(): void
     {
         foreach ([
-            '2026-12-28 21:14' => 'Before 2026 ends, what do you want to say to ONIN?',
+            '2026-12-28 21:14' => 'Before 2026 ends, say what you never said.',
             '2027-01-02 09:00' => 'What do you want to say to ONIN?',
-        ] as $manilaTime => $question) {
+        ] as $manilaTime => $heading) {
             $this->travelTo(Carbon::parse($manilaTime, 'Asia/Manila'));
 
             $this->get('https://example.com/')->assertSeeInOrder([
                 '<meta property="og:type" content="website">',
                 '<meta property="og:url" content="https://example.com">',
-                '<meta property="og:title" content="Year End Confession to ONIN">',
-                '<meta property="og:description" content="'.$question.'">',
+                '<meta property="og:title" content="Say It to Onin">',
+                '<meta property="og:description" content="'.$heading.'">',
                 '<meta property="og:image" content="https://example.com/link-preview.png">',
                 '<meta property="og:image:width" content="1200">',
                 '<meta property="og:image:height" content="630">',

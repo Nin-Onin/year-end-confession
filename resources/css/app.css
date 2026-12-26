@@ -154,41 +154,49 @@
         stroke-width: 2;
     }
 
-    /* The sun and the moon: light or dark. */
-    .themes {
-        display: flex;
-        gap: 0.5rem;
+    /* The moon or the sun: dark or light. */
+    .theme-switch {
+        @apply tap w-11 justify-center text-blue;
         /* The button is wider than its icon. This way the icon ends where the page ends. */
         margin-right: calc(-1 * min(0.625rem, 0.6 * var(--edge)));
     }
 
-    .themes button {
-        @apply tap relative w-11 justify-center text-blue;
-    }
-
-    /* The one that's on is solid, and the other one is an outline. */
-    .themes button[aria-pressed='true'] {
-        @apply text-ink;
-    }
-
-    .themes button[aria-pressed='false'] .icon {
+    .theme-switch .icon {
         fill: none;
     }
 
-    @screen phone {
-        /* Only the other choice is there to tap. */
-        .themes button:not([aria-pressed='false']) {
-            display: none;
-        }
+    .logo {
+        @apply tap;
+    }
+
+    .logo img {
+        width: min(9.5rem, 45vw);
     }
 
     @screen tablet {
-        .themes button + button::before {
-            position: absolute;
-            left: -0.25rem;
-            height: 1.25rem;
-            border-left: 1px solid var(--line);
-            content: '';
+        .logo img {
+            width: min(11rem, 45vw);
+        }
+    }
+
+    /* The black letters of the first logo would disappear on a dark page. These follow the
+       theme in the same way as the colors in tailwind.config.js. */
+    .logo img:last-child,
+    [data-theme='dark'] .logo img:first-child {
+        display: none;
+    }
+
+    [data-theme='dark'] .logo img:last-child {
+        display: block;
+    }
+
+    @media (prefers-color-scheme: dark) {
+        :root:not([data-theme]) .logo img:first-child {
+            display: none;
+        }
+
+        :root:not([data-theme]) .logo img:last-child {
+            display: block;
         }
     }
 }
@@ -417,6 +425,32 @@
         width: min(11rem, 27vw);
     }
 
+    .confessions td:last-child {
+        position: relative;
+    }
+
+    /* As wide for "Cancel" as for "Delete". */
+    .delete summary {
+        min-width: 6rem;
+    }
+
+    /* Older Safari shows a triangle in the button. */
+    .delete summary::-webkit-details-marker {
+        display: none;
+    }
+
+    /* Lies over the next row, so the table doesn't jump. */
+    .delete form {
+        position: absolute;
+        z-index: 1;
+        right: min(1rem, 2.5vw);
+        width: min(18rem, 80vw);
+        margin-top: 0.5rem;
+        padding: 1rem;
+        border: 2px solid var(--ink);
+        background: var(--sheet);
+    }
+
     @screen phone {
         /* Every row is a card (SPEC.md, section 6). */
         .confessions,
@@ -441,6 +475,11 @@
             padding: 0;
             border: 0;
         }
+
+        .delete form {
+            right: 0;
+            width: 100%;
+        }
     }
 
     @screen tablet {
@@ -449,6 +488,12 @@
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(6.5rem, max-content));
             max-width: 26rem;
+        }
+
+        /* Very large text would push it out of its column. */
+        .delete summary {
+            min-width: min(6rem, 20vw);
+            padding-inline: min(1rem, 2.5vw);
         }
     }
 
@@ -460,6 +505,11 @@
 
         .confessions th:first-child {
             width: 25%;
+        }
+
+        /* "Delete" fits beside the date. */
+        .confessions th:last-child {
+            width: min(17rem, 27vw);
         }
     }
 }
@@ -535,8 +585,10 @@
         margin-bottom: 1rem;
         font-size: 1.75rem;
         font-stretch: 78%;
-        font-weight: 800;
         line-height: 1.05;
+        text-decoration: underline;
+        text-underline-offset: 0.25em;
+        opacity: 0.8;
     }
 
     /* Where a finger taps: on the corner, so the word on the button stays readable. */

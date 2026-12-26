@@ -43,14 +43,36 @@
             <tbody role="rowgroup">
                 @foreach ($page as $sent)
                     @php($time = Manila::time($sent->confessed_at))
-                    <tr role="row">
-                        <td role="cell" class="font-bold"><bdi>{{ $sent->anonymous_name }}</bdi></td>
+                    <tr role="row" id="confession-{{ $sent->id }}">
+                        <td role="cell" class="font-bold"><bdi id="name-{{ $sent->id }}">{{ $sent->anonymous_name }}</bdi></td>
                         <td role="cell">
                             <p class="whitespace-pre-wrap" dir="auto" tabindex="-1" data-fold>{{ $sent->confession }}</p>
                             <button type="button" class="link" hidden>Read all</button>
                             <x-pictures :pictures="$sent->pictures" size="max-h-28" class="my-2" />
                         </td>
-                        <td role="cell" class="text-soft"><time datetime="{{ $time->toIso8601String() }}">{{ $time->format('j M Y') }}<span class="tablet:hidden">,</span> <span class="whitespace-nowrap tablet:block">{{ $time->format('g:i A') }}</span></time></td>
+                        <td role="cell">
+                            <div class="flex flex-wrap items-center gap-2 tablet:items-start">
+                                <time datetime="{{ $time->toIso8601String() }}" class="min-w-0 flex-[1_1_6rem] text-soft">{{ $time->format('j M Y') }}<span class="tablet:hidden">,</span> <span class="whitespace-nowrap tablet:block">{{ $time->format('g:i A') }}</span></time>
+
+                                {{-- "Delete" becomes "Cancel" when it's tapped, so a double tap
+                                     deletes nothing. The shared name closes the others in newer
+                                     browsers. --}}
+                                <details name="delete" class="delete group phone:ml-auto">
+                                    <summary class="button" aria-describedby="name-{{ $sent->id }}">
+                                        <span class="group-open:hidden">Delete</span>
+                                        <span class="hidden group-open:inline">Cancel</span>
+                                    </summary>
+
+                                    {{-- The "#" brings the browser back to the row above. --}}
+                                    <form method="post" action="/admin/delete{{ $loop->first ? '' : '#confession-'.$page[$loop->index - 1]->id }}">
+                                        @csrf
+                                        <input type="hidden" name="page" value="{{ $page->currentPage() }}">
+                                        <p>Delete this? You can't get it back.</p>
+                                        <button type="submit" name="confession" value="{{ $sent->id }}" class="button button-main mt-3">Yes, delete it</button>
+                                    </form>
+                                </details>
+                            </div>
+                        </td>
                     </tr>
                 @endforeach
             </tbody>

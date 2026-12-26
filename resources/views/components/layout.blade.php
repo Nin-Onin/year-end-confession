@@ -15,13 +15,13 @@
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
         {{-- Without this, a dark page starts with a white screen. --}}
         <meta name="color-scheme" content="{{ $theme ?? 'light dark' }}">
-        <title>{{ $title === null ? '' : "{$title} | " }}Year End Confession to ONIN</title>
+        <title>{{ $title === null ? '' : "{$title} | " }}{{ config('app.name') }}</title>
 
         {{-- What a chat shows for the link. It always leads to Welcome.
              resources/link-preview.html makes the picture. --}}
         <meta property="og:type" content="website">
         <meta property="og:url" content="{{ url('/') }}">
-        <meta property="og:title" content="Year End Confession to ONIN">
+        <meta property="og:title" content="{{ config('app.name') }}">
         <meta property="og:description" content="{{ Manila::welcomeHeading() }}">
         <meta property="og:image" content="{{ asset('link-preview.png') }}">
         <meta property="og:image:width" content="1200">
@@ -35,9 +35,11 @@
         {{-- Onin's page has a top of its own. --}}
         @unless ($isAdmin)
             <header class="frame flex flex-wrap items-center gap-x-4 gap-y-2 py-2 tablet:py-4">
-                <a href="/" class="tap font-extrabold text-ink no-underline">
-                    <span class="tablet:hidden">Confession to ONIN</span>
-                    <span class="phone:hidden">Year End Confession to ONIN</span>
+                {{-- The first one is for light pages and the second one for dark pages. app.css
+                     shows the right one. resources/logo.php makes them. --}}
+                <a href="/" class="logo">
+                    <img src="/logo-for-light.webp" width="480" height="151" alt="{{ config('app.name') }}">
+                    <img src="/logo-for-dark.webp" width="480" height="151" alt="{{ config('app.name') }}">
                 </a>
                 <div class="ml-auto flex items-center gap-8">
                     {{-- On phones this link sits under the main button on Welcome. --}}

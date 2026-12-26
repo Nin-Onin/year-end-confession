@@ -14,8 +14,8 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', WelcomeController::class);
 Route::view('/privacy', 'privacy');
 
-// There is no route that changes or deletes a confession, on purpose. There is no
-// limit on sending either.
+// No route changes a confession, on purpose, and only Onin's own page can delete one.
+// There is no limit on sending either.
 Route::middleware(NeverStore::class)->group(function (): void {
     Route::get('/name', [NameController::class, 'show']);
     Route::post('/name', [NameController::class, 'store']);
@@ -39,6 +39,7 @@ Route::middleware(NeverStore::class)->group(function (): void {
         Route::middleware('auth')->group(function (): void {
             Route::get('/', [AdminController::class, 'show']);
             Route::post('/switch', [AdminController::class, 'accept']);
+            Route::post('/delete', [AdminController::class, 'delete']);
             Route::get('/csv', [AdminController::class, 'csv']);
             Route::post('/logout', [LoginController::class, 'destroy']);
         });

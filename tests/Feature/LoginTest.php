@@ -6,6 +6,7 @@ use App\Confessions\Confessions;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Routing\Route;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route as Router;
 use Tests\TestCase;
 use Tests\Visitor;
@@ -41,13 +42,15 @@ class LoginTest extends TestCase
         $pages = collect(Router::getRoutes()->getRoutes())
             ->filter(fn (Route $route): bool => str_starts_with($route->uri(), 'admin') && $route->uri() !== 'admin/login');
         $this->assertEqualsCanonicalizing(
-            ['admin', 'admin/csv', 'admin/switch', 'admin/logout'],
+            ['admin', 'admin/csv', 'admin/switch', 'admin/delete', 'admin/logout'],
             $pages->map(fn (Route $route): string => $route->uri())->values()->all(),
         );
 
+        $fields = ['is_open' => '0', 'confession' => DB::table('confessions')->sole('id')->id];
+
         foreach ($pages as $page) {
             $visitor = new Visitor($this);
-            $ask = fn (array $headers = []) => $visitor->request($page->methods()[0], '/'.$page->uri(), ['is_open' => '0'], $headers);
+            $ask = fn (array $headers = []) => $visitor->request($page->methods()[0], '/'.$page->uri(), $fields, $headers);
 
             $answer = $ask()->assertRedirect('/admin/login')->getContent();
             $this->assertStringNotContainsString('Salamat', $answer);
@@ -57,6 +60,7 @@ class LoginTest extends TestCase
         }
 
         $this->assertTrue($this->app->make(Confessions::class)->isOpen());
+        $this->assertSame(1, DB::table('confessions')->count());
     }
 
     /**

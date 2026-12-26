@@ -14,8 +14,8 @@ use stdClass;
  * Everything the site does with confessions in the database.
  *
  * For visitors, confessions are looked up by code, never by name, because two
- * people can use the same name (SPEC.md, section 5). page(), all() and
- * anyPicture() give everyone's, so they are only for Onin.
+ * people can use the same name (SPEC.md, section 5). page(), all(), anyPicture()
+ * and delete() work on everyone's, so they are only for Onin.
  */
 class Confessions
 {
@@ -41,65 +41,48 @@ class Confessions
     }
 
     /**
-     * Whether there's room for more pictures. They take up far more than words, and
-     * a full database couldn't save anyone's words either.
-     */
-    public function hasRoomForPictures(): bool
-    {
-        return DB::scalar("select pg_total_relation_size('pictures')") < config('confession.pictures_room_mb') * 1024 ** 2;
-    }
-
-    /**
      * Saves a confession and returns its code_hash and confessed_at. Sending the
-     * same thing with the same key again saves nothing new and returns the row from
+     * same text with the same key again saves nothing new and returns the row from
      * the first time. That row can be under another name, if the sender changed it
      * before trying again.
-     *
-     * @param  list<Picture>  $pictures
      */
-    public function save(MyName $from, string $confession, string $submitKey, array $pictures = []): stdClass
+    public function save(MyName $from, string $confession, string $submitKey): stdClass
     {
-        $save = function () use ($from, $confession, $submitKey, $pictures): ?stdClass {
-            $saved = DB::table('confessions')->insertOrIgnoreReturning(
-                [
-                    'anonymous_name' => $from->name,
-                    'confession' => $confession,
-                    'code_hash' => $from->code->hash(),
-                    'submit_key' => $this->keyFor($submitKey, $confession, $pictures),
-                ],
-                ['id', 'code_hash', 'confessed_at'],
-                'submit_key',
-            )->first();
+        $saved = DB::table('confessions')->insertOrIgnoreReturning(
+            [
+                'anonymous_name' => $from->name,
+                'confession' => $confession,
+                'code_hash' => $from->code->hash(),
+                'submit_key' => $this->keyForText($submitKey, $confession),
+            ],
+            ['code_hash', 'confessed_at'],
+            'submit_key',
+        );
 
-            if ($saved !== null && $pictures !== []) {
-                DB::table('pictures')->insert(array_map(fn (Picture $picture, int $i): array => [
-                    'confession_id' => $saved->id,
-                    'position' => $i + 1,
-                    'width' => $picture->width,
-                    'height' => $picture->height,
-                    'jpeg' => '\x'.bin2hex($picture->jpeg),
-                ], $pictures, array_keys($pictures)));
-            }
-
-            return $saved;
-        };
-
-        // The words and their pictures are saved together or not at all.
-        $saved = $pictures === [] ? $save() : DB::transaction($save);
-
-        return $saved ?? $this->findSent($confession, $submitKey, $pictures);
+        return $saved->first() ?? $this->findSent($confession, $submitKey);
     }
 
     /**
-     * The row from an earlier try at sending this, if that try got through.
-     *
-     * @param  list<Picture>  $pictures
+     * The row from an earlier try at sending this text, if that try got through.
      */
-    public function findSent(string $confession, string $submitKey, array $pictures = []): ?stdClass
+    public function findSent(string $confession, string $submitKey): ?stdClass
     {
         return DB::table('confessions')
-            ->where('submit_key', $this->keyFor($submitKey, $confession, $pictures))
+            ->where('submit_key', $this->keyForText($submitKey, $confession))
             ->first(['code_hash', 'confessed_at']);
+    }
+
+    /**
+     * Deletes one confession for good, with its pictures.
+     */
+    public function delete(int $id): void
+    {
+        DB::transaction(function () use ($id): void {
+            // Without this, the database refuses (SPEC.md, section 10). It ends together
+            // with the transaction.
+            DB::statement("set local confession.delete = 'allowed'");
+            DB::table('confessions')->where('id', $id)->delete();
+        });
     }
 
     /**
@@ -112,7 +95,8 @@ class Confessions
 
     /**
      * What was sent with these codes, newest first, grouped by the code's hash. Each
-     * one has a list of its pictures, with an id, a width and a height.
+     * one has a list of its pictures, with an id, a width and a height. Nobody can
+     * add pictures anymore, but the ones that were sent before that still show.
      *
      * @param  list<Code>  $codes
      * @return Collection<string, Collection<int, stdClass>>
@@ -132,13 +116,14 @@ class Confessions
     }
 
     /**
-     * One page of Onin's table, with each confession's pictures.
+     * One page of Onin's table, with each confession's id and pictures.
      *
      * @return LengthAwarePaginator<int, stdClass>
      */
     public function page(): LengthAwarePaginator
     {
         return $this->withPictures($this->newestFirst())
+            ->addSelect('id')
             ->paginate(self::PER_PAGE)
             ->through($this->readPictures(...));
     }
@@ -215,18 +200,12 @@ class Confessions
     }
 
     /**
-     * Mixes the browser's key with what is being sent. The same key, text and
-     * pictures always give the same result, and anything else gives another one. So
-     * a retry is saved once and something new is always saved, even when an old page
-     * sends its key again.
-     *
-     * @param  list<Picture>  $pictures
+     * Mixes the browser's key with the text. The same key and text always give the
+     * same result, and any other text gives another one. So a retry is saved once
+     * and new text is always saved, even when an old page sends its key again.
      */
-    private function keyFor(string $submitKey, string $confession, array $pictures): string
+    private function keyForText(string $submitKey, string $confession): string
     {
-        // Text can't contain "\0", so it can't be mistaken for a picture.
-        $sent = implode("\0", [$confession, ...array_map(fn (Picture $picture): string => $picture->fingerprint, $pictures)]);
-
-        return Uuid::uuid5($submitKey, $sent)->toString();
+        return Uuid::uuid5($submitKey, $confession)->toString();
     }
 }

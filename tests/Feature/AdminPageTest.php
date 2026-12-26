@@ -7,12 +7,12 @@ use DOMDocument;
 use DOMElement;
 use DOMXPath;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\LazyCollection;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use RuntimeException;
+use Tests\OldPicture;
 use Tests\TestCase;
 use Tests\Visitor;
 
@@ -38,7 +38,7 @@ class AdminPageTest extends TestCase
      */
     public function test_a_thousand_confessions_are_shown_25_per_page_newest_first_in_manila_time(): void
     {
-        $this->saveAThousand();
+        $this->save(1000);
 
         $page = $this->onin->get('/admin')->assertSeeText(['Confessions: 1,000', 'Page 1 of 40']);
         $this->assertSame(['Anonymous Name', 'Confession', 'Date Confessed'], $this->texts($page, '//table//th'));
@@ -76,7 +76,8 @@ class AdminPageTest extends TestCase
 
         $page = $this->onin->get('/admin');
 
-        $this->assertStringContainsString('<bdi>'.e($name).'</bdi>', $page->getContent());
+        $this->assertSame(1, preg_match('~<bdi[^>]*>(.*?)</bdi>~s', $page->getContent(), $shown));
+        $this->assertSame(e($name), $shown[1]);
         $this->assertStringContainsString('data-fold>'.e($confession).'</p>', $page->getContent());
         $this->assertStringNotContainsString('<script>alert', $page->getContent());
     }
@@ -84,10 +85,12 @@ class AdminPageTest extends TestCase
     /**
      * Check 27, for Onin. PicturesTest covers everyone else.
      */
-    public function test_pictures_are_under_the_text_and_only_onin_can_open_all_of_them(): void
+    public function test_pictures_from_before_are_under_the_text_and_only_onin_can_open_all_of_them(): void
     {
-        $sender = (new Visitor($this))->writeAs('Secret Admirer');
-        $sender->send('Look', pictures: [UploadedFile::fake()->image('a.jpg', 40, 30), UploadedFile::fake()->image('b.jpg', 30, 50)]);
+        (new Visitor($this))->writeAs('Secret Admirer')->send('Look');
+        $confession = DB::table('confessions')->sole('id')->id;
+        OldPicture::add($confession, 40, 30);
+        OldPicture::add($confession, 30, 50);
 
         $page = $this->onin->get('/admin');
         $images = $this->find($page, '//tbody/tr/td[2]/p[2]/a/img');
@@ -109,6 +112,79 @@ class AdminPageTest extends TestCase
 
         $this->onin->post('/admin/logout');
         $this->onin->get($images[0]->getAttribute('src'))->assertNotFound();
+    }
+
+    /**
+     * Check 28.
+     */
+    public function test_onin_can_delete_one_confession_and_the_others_stay(): void
+    {
+        $sender = (new Visitor($this))->writeAs('Secret Admirer');
+        $ids = $pictures = [];
+
+        foreach (['First', 'Second', 'Third'] as $confession) {
+            $sender->send($confession);
+            $ids[$confession] = DB::table('confessions')->max('id');
+            $pictures[$confession] = OldPicture::add($ids[$confession]);
+        }
+
+        $page = $this->onin->get('/admin')->assertSeeText('Confessions: 3');
+        $this->assertSame(['Third', 'Second', 'First'], array_column($this->rows($page), 1));
+        $this->assertEquals([$ids['Third'], $ids['Second'], $ids['First']], $this->idsToDelete($page));
+
+        $this->onin->post('/admin/delete', ['confession' => $ids['Second'], 'page' => '1'])->assertRedirect('/admin?page=1');
+
+        $page = $this->onin->get('/admin')->assertSeeText('Confessions: 2');
+        $this->assertSame(['Third', 'First'], array_column($this->rows($page), 1));
+        $this->assertStringNotContainsString('Second', $this->onin->get('/admin/csv')->streamedContent());
+        $sender->get('/mine')->assertSeeText(['First', 'Third'])->assertDontSeeText('Second');
+
+        // Its picture went with it.
+        $this->assertSame(2, DB::table('pictures')->count());
+        $sender->get($pictures['Second'])->assertNotFound();
+        $sender->get($pictures['Third'])->assertOk();
+    }
+
+    public function test_after_deleting_onin_is_back_in_the_same_place(): void
+    {
+        $this->save(26);
+
+        // The browser keeps the "#", so it scrolls to the row above the one that's gone.
+        $first = $this->onin->get('/admin');
+        $rows = $this->find($first, '//tbody/tr');
+        $forms = $this->find($first, '//tbody//form');
+        $this->assertSame('/admin/delete', $forms[0]->getAttribute('action'));
+        $this->assertSame('/admin/delete#'.$rows[23]->getAttribute('id'), $forms[24]->getAttribute('action'));
+
+        // The only one on the last page, so that page is gone too.
+        $second = $this->onin->get('/admin?page=2');
+        [$id] = $this->idsToDelete($second);
+        [$page] = $this->find($second, '//tbody//input[@name = "page"]');
+        $this->onin->post('/admin/delete', ['confession' => $id, 'page' => $page->getAttribute('value')])->assertRedirect('/admin?page=2');
+        $this->onin->get('/admin?page=2')->assertRedirect('/admin?page=1');
+        $this->onin->get('/admin?page=1')->assertSeeText('Confessions: 25');
+    }
+
+    public function test_only_the_button_of_one_confession_deletes_anything(): void
+    {
+        $this->save(2);
+        [$id] = $this->idsToDelete($this->onin->get('/admin'));
+
+        foreach ([null, '', 'all', "{$id} or true", '1.5', str_repeat('9', 30), '0', '-1', [$id]] as $wrong) {
+            $this->onin->post('/admin/delete', ['confession' => $wrong])->assertRedirect();
+        }
+        $this->assertSame(2, DB::table('confessions')->count());
+
+        // A double tap asks for the same one twice.
+        $this->onin->post('/admin/delete', ['confession' => $id])->assertRedirect('/admin?page=1');
+        $this->onin->post('/admin/delete', ['confession' => $id])->assertRedirect('/admin?page=1');
+        $this->assertSame(1, DB::table('confessions')->count());
+
+        // Another site can't use Onin's login. Laravel skips the page's token while testing,
+        // unless the site runs as "local".
+        $this->app->detectEnvironment(fn (): string => 'local');
+        $this->onin->post('/admin/delete', ['confession' => DB::table('confessions')->sole('id')->id])->assertRedirect();
+        $this->assertSame(1, DB::table('confessions')->count());
     }
 
     public function test_the_switch_works_from_the_next_request_on(): void
@@ -219,15 +295,28 @@ class AdminPageTest extends TestCase
         $this->assertStringNotContainsString('Salamat', $answer->getContent());
     }
 
-    private function saveAThousand(): void
+    private function save(int $howMany): void
     {
         // Saved in a mixed order, one an hour. Sender 1 is the newest.
         DB::insert(<<<'SQL'
             insert into confessions (anonymous_name, confession, confessed_at, code_hash, submit_key)
             select 'Sender ' || n, 'Confession ' || n, timestamptz '2026-12-28 21:14+08' - (n - 1) * interval '1 hour',
                    repeat('0', 64), gen_random_uuid()
-            from generate_series(1, 1000) n order by random()
-            SQL);
+            from generate_series(1, ?::int) n order by random()
+            SQL, [$howMany]);
+    }
+
+    /**
+     * What each "Yes, delete it" button would delete, row by row.
+     *
+     * @return list<string>
+     */
+    private function idsToDelete(TestResponse $page): array
+    {
+        return array_map(
+            fn (DOMElement $button): string => $button->getAttribute('value'),
+            $this->find($page, '//tbody/tr/td[3]//form[@method = "post"]//button[@name = "confession"]'),
+        );
     }
 
     private function assertSwitch(string $state, string $button, string $value): void
@@ -261,8 +350,13 @@ class AdminPageTest extends TestCase
     {
         return array_map(
             fn (DOMElement $row): array => array_map(
-                // "Read all" is hidden until the page's script shows it.
-                fn (DOMElement $cell): string => preg_replace(['/\s+/', '/ Read all$/'], [' ', ''], trim($cell->textContent)),
+                // "Read all" is hidden until the page's script shows it, and "Delete" has the
+                // question in it that comes next.
+                fn (DOMElement $cell): string => preg_replace(
+                    ['/\s+/', "/ (Read all|Delete Cancel Delete this\? You can't get it back\. Yes, delete it)$/"],
+                    [' ', ''],
+                    trim($cell->textContent),
+                ),
                 iterator_to_array($row->getElementsByTagName('td')),
             ),
             $this->find($page, '//tbody/tr'),

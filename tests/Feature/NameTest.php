@@ -44,7 +44,6 @@ class NameTest extends TestCase
             'What do you want to say to ONIN before 2026 ends?',
             "Make it an honest confession. Onin can't reply here.",
             'Thought', 'Question', 'Opinion', 'Admiration', 'Displeasure', 'Criticism',
-            'Add pictures',
             'Send to ONIN',
             "Send this? You can't edit or delete it after.",
             'Keep writing',

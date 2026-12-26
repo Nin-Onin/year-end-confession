@@ -1,4 +1,4 @@
-# Year End Confession to ONIN: plan and build prompt
+# Say It to Onin: plan and build prompt
 
 Part 1 is the plan, for Onin to read and approve. Part 2 is the build prompt that Claude Code works from.
 
@@ -24,29 +24,29 @@ Onin builds and tests the site on his own computer first and puts it online when
 
 ## Gaps in the idea, and how the prompt settles them
 
-| Your idea | The problem | What the prompt does |
-|---|---|---|
-| People view their confession by their anonymous name | Two people can pick the same name. Anyone could also type someone else's name and read their message. | The name is only a label. The sender's browser remembers them, and a private code opens their confessions on another phone. |
-| "Open message free to all" | It could mean anyone can send, or anyone can read. | Anyone can send. Only the sender and you can read. A public wall would publish claims about real people that nobody has checked. |
-| No edit or delete button | Hiding the buttons doesn't stop someone from sending the request directly. | The database itself refuses edits and deletes. The sender gets a last "Send this?" step. |
-| Anonymous | By default, a new Laravel project saves every visitor's IP address, so the promise would be false. | That is switched off, nothing that identifies the sender is saved with a confession, and a page tells senders exactly what you can see. |
-| People can ask questions | You have no way to answer an anonymous sender. | No replies in this version. The writing page tells senders that before they send. |
-| Confess as many times as they want | One prankster could send thousands. | No limit at all. If someone floods the site, a switch on the admin page stops new confessions at once. |
-| All Android and all iOS phones | No website runs on every version ever made. | iOS 15 and Android 8 or newer, including the browsers inside Messenger, Facebook and Instagram. |
-| Open anytime, with a "before 2026 ends" question | The question is out of date on 1 January, and a free database goes to sleep when few people visit. | The site has no closing date. From 1 January 2027 the question becomes "What do you want to say to ONIN?" by itself. Once the site is live, a small automatic check keeps the database awake. |
-| 100 users | It could be a limit or a target. | At least 100 people at the same time, with no limit on the total. |
-| Button on the left, animation on the right | They don't fit side by side on a phone. | Side by side on wide screens. On phones the button comes first, with the animation under it. |
-| Dark and light mode | It's listed only under the admin side. | Both the public pages and the admin page have it. |
+| Your idea                                            | The problem                                                                                           | What the prompt does                                                                                                                                                                          |
+| ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| People view their confession by their anonymous name | Two people can pick the same name. Anyone could also type someone else's name and read their message. | The name is only a label. The sender's browser remembers them, and a private code opens their confessions on another phone.                                                                   |
+| "Open message free to all"                           | It could mean anyone can send, or anyone can read.                                                    | Anyone can send. Only the sender and you can read. A public wall would publish claims about real people that nobody has checked.                                                              |
+| No edit or delete button                             | Hiding the buttons doesn't stop someone from sending the request directly.                            | The database itself refuses edits, and deletes from anyone but you. The sender gets a last "Send this?" step.                                                                                 |
+| Anonymous                                            | By default, a new Laravel project saves every visitor's IP address, so the promise would be false.    | That is switched off, nothing that identifies the sender is saved with a confession, and a page tells senders exactly what you can see.                                                       |
+| People can ask questions                             | You have no way to answer an anonymous sender.                                                        | No replies in this version. The writing page tells senders that before they send.                                                                                                             |
+| Confess as many times as they want                   | One prankster could send thousands.                                                                   | No limit at all. If someone floods the site, a switch on the admin page stops new confessions at once.                                                                                        |
+| All Android and all iOS phones                       | No website runs on every version ever made.                                                           | iOS 15 and Android 8 or newer, including the browsers inside Messenger, Facebook and Instagram.                                                                                               |
+| Open anytime, with a "before 2026 ends" question     | The question is out of date on 1 January, and a free database goes to sleep when few people visit.    | The site has no closing date. From 1 January 2027 the question becomes "What do you want to say to ONIN?" by itself. Once the site is live, a small automatic check keeps the database awake. |
+| 100 users                                            | It could be a limit or a target.                                                                      | At least 100 people at the same time, with no limit on the total.                                                                                                                             |
+| Button on the left, animation on the right           | They don't fit side by side on a phone.                                                               | Side by side on wide screens. On phones the button comes first, with the animation under it.                                                                                                  |
+| Dark and light mode                                  | It's listed only under the admin side.                                                                | Both the public pages and the admin page have it.                                                                                                                                             |
 
-Your two questions ("Before 2026 what you want to say to ONIN" and "What you want to say ONIN before 2026 end") keep their meaning, with the grammar fixed for visitors.
+Your question "What you want to say ONIN before 2026 end" keeps its meaning on the writing page, with the grammar fixed for visitors. Welcome has your newer line, "Before 2026 ends, say what you never said."
 
 ## Design concepts
 
-| Concept | Good | Bad |
-|---|---|---|
-| **The last page of 2026 (chosen).** A wall calendar with big date numbers. People write on today's page, and sending tears it off. | It's about the year ending. It suits criticism as well as admiration. A torn page explains why there's no edit or delete. It's mostly text and flat color, so it's fast on old phones. | The tear effect needs care to look right. |
-| Sealed letter. An envelope with a wax seal. | Everyone understands it. | It looks like a love letter, which doesn't suit displeasure or criticism. |
-| New Year sky. Each confession rises as a lantern. | Pretty and festive. | Heavy for old phones, and it only works in dark mode. |
+| Concept                                                                                                                            | Good                                                                                                                                                                                   | Bad                                                                       |
+| ---------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| **The last page of 2026 (chosen).** A wall calendar with big date numbers. People write on today's page, and sending tears it off. | It's about the year ending. It suits criticism as well as admiration. A torn page explains why there's no edit or delete. It's mostly text and flat color, so it's fast on old phones. | The tear effect needs care to look right.                                 |
+| Sealed letter. An envelope with a wax seal.                                                                                        | Everyone understands it.                                                                                                                                                               | It looks like a love letter, which doesn't suit displeasure or criticism. |
+| New Year sky. Each confession rises as a lantern.                                                                                  | Pretty and festive.                                                                                                                                                                    | Heavy for old phones, and it only works in dark mode.                     |
 
 ## Features
 
@@ -58,20 +58,20 @@ Your two questions ("Before 2026 what you want to say to ONIN" and "What you wan
 - A "Send this?" step, because nothing can be changed afterwards.
 - A switch on the admin page that stops new confessions. With no sending limit, this is how you stop someone who floods the site.
 - "Hide from this device", for people who borrow a phone to write.
-- A page that says exactly what Onin can see, with a crisis hotline number.
+- A page that says what Onin can see.
 - A link preview, so the link looks trustworthy in Messenger.
 - A CSV download, so you always have your own copy.
 
-**Added later, because you asked for it:** pictures with a confession, up to 4, and a short explanation of what the code is for.
+**Added later, because you asked for it:** a short explanation of what the code is for, the name "Say It to Onin" with its logo, and a Delete button for you in the admin table. Pictures with a confession were in for a day, and then you took them out.
 
 **Left out on purpose:** public wall, replies, reactions, sender accounts, voice messages, email alerts. None of them is needed for the first version.
 
 ## Tech stack
 
-| | Laravel + JavaScript + Supabase (chosen) | Next.js + Supabase (the other good option) |
-|---|---|---|
-| Your request | Uses all three | Uses JavaScript and Supabase, not Laravel |
-| Oldest iPhone software | iOS 15, so an iPhone 7 still works | [iOS 16.4](https://nextjs.org/docs/architecture/supported-browsers) |
+|                                | Laravel + JavaScript + Supabase (chosen)                                                   | Next.js + Supabase (the other good option)                                                   |
+| ------------------------------ | ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| Your request                   | Uses all three                                                                             | Uses JavaScript and Supabase, not Laravel                                                    |
+| Oldest iPhone software         | iOS 15, so an iPhone 7 still works                                                         | [iOS 16.4](https://nextjs.org/docs/architecture/supported-browsers)                          |
 | Hosting cost, once you go live | [Laravel Cloud](https://laravel.com/cloud/pricing): first month free, then from $5 a month | [Vercel Hobby](https://vercel.com/docs/plans/hobby): free for personal, non-commercial sites |
 
 **Laravel fits better** because you want the site to work on as many phones as possible, and it reaches older ones. On localhost both cost nothing, so hosting only matters when you go live. Part 2 covers Laravel only, so Claude Code has one path to follow.
@@ -80,26 +80,26 @@ Your two questions ("Before 2026 what you want to say to ONIN" and "What you wan
 
 ## Order of work
 
-| Stage | What gets done | Where |
-|---|---|---|
-| Setup | Install the tools, create the database and the project | Your computer |
-| Phase 1 | Foundation: database connection, tables, settings | localhost |
-| Phase 2 | Sending: Name, Write, Sent, My confessions | localhost |
-| Phase 3 | Admin page | localhost |
-| Phase 4 | Design, light and dark mode | localhost |
-| Phase 5 | How-to animation | localhost |
-| Phase 6 | All checks, and a test on your phone | localhost and your Wi-Fi |
-| Go live | Hosting, a clean live database, last checks | Online, when you decide |
+| Stage   | What gets done                                         | Where                    |
+| ------- | ------------------------------------------------------ | ------------------------ |
+| Setup   | Install the tools, create the database and the project | Your computer            |
+| Phase 1 | Foundation: database connection, tables, settings      | localhost                |
+| Phase 2 | Sending: Name, Write, Sent, My confessions             | localhost                |
+| Phase 3 | Admin page                                             | localhost                |
+| Phase 4 | Design, light and dark mode                            | localhost                |
+| Phase 5 | How-to animation                                       | localhost                |
+| Phase 6 | All checks, and a test on your phone                   | localhost and your Wi-Fi |
+| Go live | Hosting, a clean live database, last checks            | Online, when you decide  |
 
 ---
 
 # Part 2. Build prompt
 
-*Claude Code builds from this part, one phase at a time.*
+_Claude Code builds from this part, one phase at a time._
 
 ## 1. Role and goal
 
-Act as a senior product team in one: lead full-stack engineer, UI/UX designer, security reviewer and QA tester. Design, build and test **Year End Confession to ONIN**, a small website where anyone with the link can send Onin an anonymous message. It's made for the end of 2026 and stays open after that, with no closing date.
+Act as a senior product team in one: lead full-stack engineer, UI/UX designer, security reviewer and QA tester. Design, build and test **Say It to Onin**, a small website where anyone with the link can send Onin an anonymous message. It's made for the end of 2026 and stays open after that, with no closing date.
 
 Build it on localhost. Onin will put it online himself later and post the link in group chats. Most people will open it on a phone, inside the Messenger, Facebook or Instagram browser, on mobile data. They will decide in seconds whether it's easy to use and whether it's really anonymous.
 
@@ -119,14 +119,15 @@ Work one phase at a time (section 14). Start each phase with a short plan, inclu
 
 Keep the values the site uses in environment variables or one config file, so Onin can change them without touching page code. If a character limit changes, change the matching database check in section 10 too.
 
-| Setting | Value |
-|---|---|
-| `APP_URL` | `http://localhost:8000` until the site goes live |
-| `DB_SCHEMA` | `app` (automated tests use `app_test`) |
-| `NAME_MAX` | 40 characters |
-| `CONFESSION_MAX` | 5,000 characters |
-| `PICTURES_MAX` | 4 pictures in one confession (from 0 to 10, where 0 turns pictures off) |
-| `PICTURES_ROOM_MB` | 350 MB for all pictures together |
+| Setting          | Value                                            |
+| ---------------- | ------------------------------------------------ |
+| `APP_NAME`       | `"Say It to Onin"`                               |
+| `APP_URL`        | `http://localhost:8000` until the site goes live |
+| `DB_SCHEMA`      | `app` (automated tests use `app_test`)           |
+| `NAME_MAX`       | 40 characters                                    |
+| `CONFESSION_MAX` | 5,000 characters                                 |
+
+The pages take the site name from `config/app.php`, where it's fixed, because it's also drawn in the logo and in the link preview. `APP_NAME` only names the site's cookies.
 
 Onin fills in `.env` himself. Never open or print it. If a value is missing, tell him its name.
 
@@ -134,18 +135,17 @@ Onin fills in `.env` himself. Never open or print it. If a value is missing, tel
 
 Build the public screens in section 4, the admin page in section 6 and the how-to animation in section 9.
 
-Do not build sender accounts, a public wall, replies, reactions, edit or delete controls, voice messages, email alerts, analytics or a native app. Onin wants no sending limit and no closing date, so don't add either. If you think of something useful, list it in your final report instead of adding it.
+Do not build sender accounts, a public wall, replies, reactions, edit or delete controls for senders, pictures, voice messages, email alerts, analytics or a native app. Onin wants no sending limit and no closing date, so don't add either. If you think of something useful, list it in your final report instead of adding it.
 
 ## 4. Screens and copy
 
-Use this copy as written. Every public screen has a header with the site name (it links to Welcome), a "My confessions" link and the light/dark switch, which is a sun and a moon. On phones the header keeps only the switch and the site name, shortened to "Confession to ONIN", and the "My confessions" link sits under the main button on Welcome.
+Use this copy as written. Every public screen has a header with the logo (it links to Welcome), a "My confessions" link and the light/dark button. On phones the header keeps only the logo and the light/dark button, and the "My confessions" link sits under the main button on Welcome.
 
 **Welcome** (`/`)
 
-- Heading: "Before 2026 ends, what do you want to say to ONIN?"
-- Text: "A thought, a question, an opinion, admiration, displeasure, criticism. Say it honestly. Onin sees only the name you make up, your message, any pictures you add and the time you sent it."
+- Heading: "Before 2026 ends, say what you never said."
+- Text: "A thank-you, a question, a secret, even something that hurt. You don't need an account or your real name. Onin sees only the name you make up, your message and the time you sent it."
 - Main button: "Message as Anonymous"
-- Countdown, by Manila date, until 31 December: "3 days left in 2026", then "1 day left in 2026" on 30 December and "Last day of 2026" on 31 December.
 - The how-to animation (section 9).
 - Footer link: "What Onin can see"
 
@@ -161,8 +161,6 @@ Use this copy as written. Every public screen has a header with the site name (i
 - Heading: "What do you want to say to ONIN before 2026 ends?" Help: "Make it an honest confession. Onin can't reply here."
 - Six starters: Thought, Question, Opinion, Admiration, Displeasure, Criticism. Tapping one only changes the hint inside the empty box, for example "I've always wanted to ask you…" for Question. Write the other five in the same voice. The choice isn't saved.
 - A text box that grows as people type. Show "480 characters left" only for the last 500.
-- Button: "Add pictures", which says "Adding…" while it works. Each picture appears small, with a "Remove" button, until the confession is sent. After the fourth one, "Add pictures" disappears. Picking a picture while "Send this?" is showing brings back "Send to ONIN", so nothing is sent before the sender has seen it.
-- Words are still needed. Pictures alone get "Write something first."
 - Button, in the center: "Send to ONIN". Tapping it replaces the button with "Send this? You can't edit or delete it after." and two buttons, "Keep writing" and "Yes, send it".
 - If empty: "Write something first."
 
@@ -174,7 +172,7 @@ Use this copy as written. Every public screen has a header with the site name (i
 
 **My confessions** (`/mine`)
 
-- Everything sent from this browser, grouped by anonymous name, newest first, with the full text, its pictures, the date with its year, and the time. Tapping a picture opens it in full. Show each name's code with a "Copy" button. No edit, delete or share controls.
+- Everything sent from this browser, grouped by anonymous name, newest first, with the full text, the date with its year, and the time. Show each name's code with a "Copy" button. No edit, delete or share controls.
 - Above the list: "Each name has its own code. Use it to open that name's confessions on another phone or browser."
 - "Have a code?" with a box and an "Open" button. Help: "You get a code after you send a confession. Type it here to read what you sent." For a wrong code: "That code doesn't open anything. Check it and try again." After too many wrong codes: "Too many wrong codes. Wait 10 minutes and try again." Accept lowercase letters and a missing dash.
 - "Hide from this device", for people who borrowed a phone. Ask first: "Copy your code first. Onin still has your confessions, and your code still opens them." with "Cancel" and "Hide".
@@ -182,21 +180,11 @@ Use this copy as written. Every public screen has a header with the site name (i
 
 **What Onin can see** (`/privacy`)
 
-> Onin can see the name you made up, your message, any pictures you add and when you sent it.
->
-> This site doesn't ask for or save your real name, email, phone number, location or device. It doesn't save your IP address when you send a confession. It removes hidden details from your pictures, such as where they were taken. If you type a wrong code, it keeps a scrambled form of your IP address for up to a day, so nobody can keep guessing codes. The company that hosts the site may keep its own visitor logs. Onin doesn't connect them to confessions.
->
-> Onin may still guess who you are from what you write or the pictures you add.
->
-> After you send a confession, you can't edit or delete it. Onin can't reply here, and nobody watches this page around the clock.
->
-> If you're in crisis or thinking about hurting yourself, please call the NCMH Crisis Hotline, open 24 hours a day: 1553 (toll-free from landlines), 0919-057-1553 (Smart/TNT) or 0917-899-8727 (Globe/TM). In an emergency, call 911.
-
-Check the hotline numbers against the National Center for Mental Health's own page before launch.
+> Onin can see only the anonymous name you made up, your message and when you sent it. This site doesn't ask for or use your personal information. Onin may still guess who you are from what you write. After you send a confession, you can't edit or delete it. Onin can't reply here, and nobody watches this page around the clock.
 
 **After New Year**
 
-The site stays open. From 1 January 2027, Manila time, the headings on Welcome and Write both become "What do you want to say to ONIN?" and the countdown disappears. Everything else stays the same.
+The site stays open. From 1 January 2027, Manila time, the headings on Welcome and Write both become "What do you want to say to ONIN?" Everything else stays the same.
 
 **Switched off by Onin**
 
@@ -210,13 +198,10 @@ Each one shows its heading and text on the calendar sheet, with the button "Go t
 - This page has expired: "It was open for too long. Go to the first page and start again." Visitors shouldn't get this one, because the site opens an expired page again by itself.
 - Something went wrong: "It isn't your fault. Wait a few minutes and try again."
 
-**Never lose what someone wrote.** Send in the background and keep the text in the box until the server confirms it was saved. If a script fails to load, the forms must still work as ordinary form posts. Pictures stay on the page the same way, but adding them needs the script.
+**Never lose what someone wrote.** Send in the background and keep the text in the box until the server confirms it was saved. If a script fails to load, the forms must still work as ordinary form posts.
 
 - No connection, or a server error: "Not sent. Your message is still here. Check your connection and try again."
 - Too long: "That's over 5,000 characters. Shorten it a little and send again."
-- Too many pictures: "You can add up to 4 pictures." If someone picks more at once, add the first ones up to 4.
-- Not a picture: "That picture can't be opened. Try a JPG or PNG."
-- Pictures turned off, or no room left for them (section 10): "Pictures can't be sent right now. Remove them and send just your words."
 
 ## 5. Names, codes and anonymity
 
@@ -226,7 +211,7 @@ Each one shows its heading and text on the calendar sheet, with the button "Go t
 4. The database stores only an HMAC-SHA-256 of the code, keyed with Laravel's `APP_KEY`. Once the site is live, that key must never change, or every code stops working.
 5. Nothing in the database links two names to the same person or browser.
 6. Send codes only in POST bodies, never in a URL.
-7. Never save an IP address, browser details, location or referrer in any table, session or log the app controls. The only exception is the scrambled, short-lived key that counts wrong codes and failed logins (section 11). Never write names, confessions or codes to logs or error reports. A photo file hides where it was taken and on which phone, so draw every picture again on the server and save only the result.
+7. Never save an IP address, browser details, location or referrer in any table, session or log the app controls. The only exception is the scrambled, short-lived key that counts wrong codes and failed logins (section 11). Never write names, confessions or codes to logs or error reports.
 8. No analytics, ad pixels, outside fonts or embeds.
 
 ## 6. Admin page
@@ -236,38 +221,37 @@ Each one shows its heading and text on the calendar sheet, with the button "Go t
 - "Log out" ends the login in every browser, not only in this one. The login is kept in the browser's cookies (section 13), so a copy of them would still work otherwise.
 - `/admin` shows a table with exactly three columns: **Anonymous Name**, **Confession** and **Date Confessed**. Newest first, 25 per page, with the total at the top. Times are in Manila time.
 - Long confessions show three lines and a "Read all" link that opens the rest in place.
-- Pictures appear small under the text in the Confession column. Tapping one opens it in full.
 - Below 700 px, each row becomes a card.
-- The table is read-only: no edit, delete or hide.
+- Each row has a "Delete" button beside the date. Tapping it asks "Delete this? You can't get it back." with "Yes, delete it", and the button itself becomes "Cancel", so a double tap deletes nothing. Opening another one closes it. A deleted confession is gone for good, from the CSV and from the sender's My confessions too, and Onin stays at the same place in the table. There's no edit or hide, and no way to delete more than one at a time.
 - Above the table: "Senders make up their names. A real person's name here doesn't prove they wrote it."
 - An "Accept new confessions" switch that works on the next request, without a redeploy. It shows "Accept new confessions: ON" with a "Turn off" button, or "OFF" with "Turn on".
 - "Download CSV" with every confession, newest first, in the same three columns. Write dates like `2026-12-28, 21:14`. They sort correctly, and without the comma Excel shows "########" until the column is made wider. Save the file as UTF-8 with a BOM, so ñ and emoji open correctly in Excel. Put an apostrophe before any cell that starts with `=`, `+`, `-`, `@` or a tab, so a message can't run as a formula.
 - When empty: "No confessions yet. Share your link to get the first one." with a "Copy link" button.
-- Light and dark mode, the same as the public pages.
+- Light and dark mode, with the same button as the public pages.
 
 ## 7. Wireframes
 
-These set the layout and the order of things, as the site looks on 28 December 2026. Styling follows section 8. On a computer, Name, Sent and My confessions use the same centered sheet as Write. The captions under the animation are shortened here. Section 9 has the real ones. "Sun", "Moon" and "||" stand for icons.
+These set the layout and the order of things, as the site looks on 28 December 2026. Styling follows section 8. On a computer, Name, Sent and My confessions use the same centered sheet as Write. The captions under the animation are shortened here. Section 9 has the real ones. "Say It [Onin]" stands for the logo, and "Moon" and "||" for icons.
 
 ### Computer: Welcome
 
 ```text
 ┌────────────────────────────────────────────────────────────────────────────┐
-│  Year End Confession to ONIN                My confessions     Sun | Moon  │
+│  Say It [Onin]                                    My confessions     Moon  │
 │                                                                            │
 │  Before 2026 ends,                     ┌──────────────────────────────┐    │
-│  what do you want                      │ - - - - - - - - - - - - - -  │    │
-│  to say to ONIN?                       │ DECEMBER 2026             28 │    │
+│  say what you                          │ - - - - - - - - - - - - - -  │    │
+│  never said.                           │ DECEMBER 2026             28 │    │
 │                                        │                              │    │
-│  A thought, a question, an opinion,    │ Your anonymous name          │    │
-│  admiration, displeasure, criticism.   │ [ Friend|                  ] │    │
-│  Say it honestly. Onin sees only the   │                              │    │
-│  name you make up, your message, any   │                 [ Continue ] │    │
-│  pictures you add and the time you     │                              │    │
+│  A thank-you, a question, a secret,    │ Your anonymous name          │    │
+│  even something that hurt. You don't   │ [ Friend|                  ] │    │
+│  need an account or your real name.    │                              │    │
+│  Onin sees only the name you make      │                 [ Continue ] │    │
+│  up, your message and the time you     │                              │    │
 │  sent it.                              └──────────────────────────────┘    │
 │  [ Message as Anonymous ]                                                  │
 │                                        (1) Pick a name  2 Write  3 Read    │
-│  3 days left in 2026                                             [ || ]    │
+│                                                                  [ || ]    │
 │                                                                            │
 │  What Onin can see                                                         │
 └────────────────────────────────────────────────────────────────────────────┘
@@ -277,7 +261,7 @@ These set the layout and the order of things, as the site looks on 28 December 2
 
 ```text
 ┌────────────────────────────────────────────────────────────────────────────┐
-│  Year End Confession to ONIN                My confessions     Sun | Moon  │
+│  Say It [Onin]                                    My confessions     Moon  │
 │                                                                            │
 │        Writing as Secret Admirer   Change name                             │
 │        ┌──────────────────────────────────────────────────────────┐        │
@@ -295,8 +279,6 @@ These set the layout and the order of things, as the site looks on 28 December 2
 │        │                                                          │        │
 │        │  ______________________________________________________  │        │
 │        │                                                          │        │
-│        │  [ Add pictures ]                                        │        │
-│        │                                                          │        │
 │        │                     [ Send to ONIN ]                     │        │
 │        └──────────────────────────────────────────────────────────┘        │
 │                                                                            │
@@ -307,20 +289,20 @@ These set the layout and the order of things, as the site looks on 28 December 2
 
 ```text
 ┌────────────────────────────────────────────────────────────────────────────┐
-│  Confessions: 128                                    Sun | Moon   Log out  │
+│  Confessions: 128                                          Moon   Log out  │
 │  Senders make up their names. A real person's name here doesn't prove      │
 │  they wrote it.                                                            │
 │                                                                            │
 │  Accept new confessions: ON  [ Turn off ]                [ Download CSV ]  │
 │                                                                            │
-│  Anonymous Name      Confession                          Date Confessed    │
+│  Anonymous Name       Confession                      Date Confessed       │
 │  ────────────────────────────────────────────────────────────────────────  │
-│  Secret Admirer      Salamat, Onin. You helped me        28 Dec 2026       │
-│                      more than you know.                 9:14 PM           │
+│  Secret Admirer       Salamat, Onin. You helped me    28 Dec 2026 [Delete] │
+│                       more than you know.             9:14 PM              │
 │  ────────────────────────────────────────────────────────────────────────  │
-│  Seatmate            It bothered me when you stopped     28 Dec 2026       │
-│                      replying. I thought I did           8:52 PM           │
-│                      something wrong...  Read all                          │
+│  Seatmate             It bothered me when you         28 Dec 2026 [Delete] │
+│                       stopped replying. I thought     8:52 PM              │
+│                       I did something...  Read all                         │
 │  ────────────────────────────────────────────────────────────────────────  │
 │  Page 1 of 6                                                Newer   Older  │
 └────────────────────────────────────────────────────────────────────────────┘
@@ -330,23 +312,22 @@ These set the layout and the order of things, as the site looks on 28 December 2
 
 ```text
 ┌────────────────────────────────┐  ┌────────────────────────────────┐
-│ Confession to ONIN        Moon │  │ Confession to ONIN        Moon │
+│ Say It [Onin]             Moon │  │ Say It [Onin]             Moon │
 │                                │  │                                │
 │ Before 2026 ends,              │  │ ┌────────────────────────────┐ │
-│ what do you want               │  │ │ - - - - - - - - - - - - -  │ │
-│ to say to ONIN?                │  │ │ DECEMBER 2026           28 │ │
+│ say what you                   │  │ │ - - - - - - - - - - - - -  │ │
+│ never said.                    │  │ │ DECEMBER 2026           28 │ │
 │                                │  │ │                            │ │
-│ A thought, a question, an      │  │ │ Your anonymous name        │ │
-│ opinion, admiration,           │  │ │ [ Secret Admirer        ]  │ │
-│ displeasure, criticism.        │  │ │ Make one up. Anything      │ │
-│ Say it honestly...             │  │ │ works.                     │ │
+│ A thank-you, a question, a     │  │ │ Your anonymous name        │ │
+│ secret, even something that    │  │ │ [ Secret Admirer        ]  │ │
+│ hurt. You don't need an        │  │ │ Make one up. Anything      │ │
+│ account or your real name...   │  │ │ works.                     │ │
 │                                │  │ │                            │ │
 │ [   Message as Anonymous   ]   │  │ │ [       Continue        ]  │ │
 │ My confessions                 │  │ │                            │ │
-│ 3 days left in 2026            │  │ └────────────────────────────┘ │
-│                                │  │                                │
-│ ┌────────────────────────────┐ │  │ What Onin can see              │
-│ │ - - - - - - - - - - - - -  │ │  │                                │
+│                                │  │ └────────────────────────────┘ │
+│ ┌────────────────────────────┐ │  │                                │
+│ │ - - - - - - - - - - - - -  │ │  │ What Onin can see              │
 │ │ DECEMBER 2026           28 │ │  │                                │
 │ │ Your anonymous name        │ │  │                                │
 │ │ [ Friend|               ]  │ │  │                                │
@@ -362,7 +343,7 @@ These set the layout and the order of things, as the site looks on 28 December 2
 
 ```text
 ┌────────────────────────────────┐  ┌────────────────────────────────┐
-│ Confession to ONIN        Moon │  │ Confession to ONIN        Moon │
+│ Say It [Onin]             Moon │  │ Say It [Onin]             Moon │
 │                                │  │                                │
 │ Writing as Secret Admirer      │  │ Sent to ONIN.                  │
 │ Change name                    │  │ As Secret Admirer              │
@@ -384,8 +365,6 @@ These set the layout and the order of things, as the site looks on 28 December 2
 │ │ __________________________ │ │  │                                │
 │ │                            │ │  │                                │
 │ │ __________________________ │ │  │                                │
-│ │                            │ │  │                                │
-│ │ [ Add pictures ]           │ │  │                                │
 │ └────────────────────────────┘ │  │                                │
 │                                │  │                                │
 │ [       Send to ONIN       ]   │  │                                │
@@ -396,7 +375,7 @@ These set the layout and the order of things, as the site looks on 28 December 2
 
 ```text
 ┌────────────────────────────────┐  ┌────────────────────────────────┐
-│ Confession to ONIN        Moon │  │ Confessions: 128          Moon │
+│ Say It [Onin]             Moon │  │ Confessions: 128          Moon │
 │                                │  │ Senders make up their names.   │
 │ My confessions                 │  │ A real person's name here      │
 │ Each name has its own code...  │  │ doesn't prove they wrote it.   │
@@ -407,14 +386,16 @@ These set the layout and the order of things, as the site looks on 28 December 2
 │ │ 28   Salamat, Onin. You    │ │  │ │ Secret Admirer             │ │
 │ │ DEC  helped me more than   │ │  │ │ Salamat, Onin. You helped  │ │
 │ │ 2026 you know.             │ │  │ │ me more than you know.     │ │
-│ │      9:14 PM               │ │  │ │ 28 Dec 2026, 9:14 PM       │ │
-│ └────────────────────────────┘ │  │ └────────────────────────────┘ │
-│                                │  │ ┌────────────────────────────┐ │
-│ Have a code?                   │  │ │ Seatmate                   │ │
-│ You get a code after you...    │  │ │ It bothered me when you    │ │
-│ [ _____-_____ ]       [ Open ] │  │ │ stopped replying. I...     │ │
-│                                │  │ │ Read all                   │ │
-│ Hide from this device          │  │ │ 28 Dec 2026, 8:52 PM       │ │
+│ │      9:14 PM               │ │  │ │ 28 Dec 2026,    [ Delete ] │ │
+│ └────────────────────────────┘ │  │ │ 9:14 PM                    │ │
+│                                │  │ └────────────────────────────┘ │
+│ Have a code?                   │  │ ┌────────────────────────────┐ │
+│ You get a code after you...    │  │ │ Seatmate                   │ │
+│ [ _____-_____ ]       [ Open ] │  │ │ It bothered me when you    │ │
+│                                │  │ │ stopped replying. I...     │ │
+│ Hide from this device          │  │ │ Read all                   │ │
+│                                │  │ │ 28 Dec 2026,    [ Delete ] │ │
+│                                │  │ │ 8:52 PM                    │ │
 │                                │  │ └────────────────────────────┘ │
 │                                │  │ Page 1 of 6      Newer   Older │
 └────────────────────────────────┘  └────────────────────────────────┘
@@ -422,22 +403,22 @@ These set the layout and the order of things, as the site looks on 28 December 2
 
 ## 8. Visual design
 
-**Concept: the last page of 2026.** The site is a wall calendar with big date numbers, like the ones that hang in Filipino homes. People write on today's page. Sending tears the page off, and a torn page can't go back, which is why there's no edit or delete. Use this one object everywhere: the sheet on Welcome, the writing page and the torn pages in My confessions.
+**Concept: the last page of 2026.** The site is a wall calendar with big date numbers, like the ones that hang in Filipino homes. People write on today's page. Sending tears the page off, and a torn page can't go back, which is why senders can't edit or delete. Use this one object everywhere: the sheet on Welcome, the writing page and the torn pages in My confessions.
 
 - **Sheet:** square corners. A narrow binding strip in the line color runs across the top, with a dashed tear line under it. Below that, the current month sits on the left and today's date on the right, as the largest thing on the sheet. When the page tears off, the strip stays.
 - **Date numbers:** red on Sundays, on 25, 30 and 31 December and on 1 January, and the ink color on other days, the way printed calendars mark Sundays and holidays.
 - **Background:** one flat color.
 
-| Color | Light | Dark | Use |
-|---|---|---|---|
-| wall | `#DDE8E4` | `#111926` | Page background |
-| sheet | `#FFFFFF` | `#1C2737` | Calendar sheet, inputs, table |
-| ink | `#17202E` | `#F1F4F7` | Main text, date numbers |
-| soft | `#475467` | `#B3BECC` | Help text, times |
-| red | `#C0141C` | `#FF7D76` | Main button, holiday numbers |
-| on-red | `#FFFFFF` | `#1B0B0B` | Text on the red button |
-| blue | `#1B4B9B` | `#93B8FF` | Links, focus ring |
-| line | `#6F7F7B` | `#6B7C94` | Input borders, tear line |
+| Color  | Light     | Dark      | Use                           |
+| ------ | --------- | --------- | ----------------------------- |
+| wall   | `#DDE8E4` | `#111926` | Page background               |
+| sheet  | `#FFFFFF` | `#1C2737` | Calendar sheet, inputs, table |
+| ink    | `#17202E` | `#F1F4F7` | Main text, date numbers       |
+| soft   | `#475467` | `#B3BECC` | Help text, times              |
+| red    | `#C0141C` | `#FF7D76` | Main button, holiday numbers  |
+| on-red | `#FFFFFF` | `#1B0B0B` | Text on the red button        |
+| blue   | `#1B4B9B` | `#93B8FF` | Links, focus ring             |
+| line   | `#6F7F7B` | `#6B7C94` | Input borders, tear line      |
 
 Every text color above passes WCAG AA contrast on both the wall and the sheet. Recheck if you change one.
 
@@ -445,7 +426,8 @@ Every text color above passes WCAG AA contrast on both the wall and the sheet. R
 - **Buttons:** one red button per screen, for the main action. Every other action is a link or an outlined button.
 - **Motion:** two moments only, the how-to animation and the page tearing off after a confession is saved (600 ms). Animate only `transform` and `opacity`. Skip the tear when reduced motion is on.
 - **Theme:** follow the phone's light or dark setting on the first visit, then remember the visitor's choice. Store the choice in a cookie, so the server sends the right theme and nothing flashes.
-- **Icons:** only these four, which everyone knows: a sun and a moon for the light/dark switch, and the signs for Pause and Play on the animation. The sun or moon that's on is solid, and the other one is an outline. Phones show only the other one. Draw them as SVG in the colors above, and give each button its name for screen readers: "Light", "Dark", "Pause" or "Play".
+- **Logo:** "Say It" and an envelope with "Onin" on it, from `assets/logo/logo_2300by832.png`. `php resources/logo.php` makes the two small ones for the pages: Onin's own black one for light pages, and the same one with light letters for dark pages, where black can't be seen.
+- **Icons:** only these four, which everyone knows: a sun and a moon for light and dark, and the signs for Pause and Play on the animation. There's a single light/dark button. It shows a moon on a light page and a sun on a dark one, and tapping it switches to the other. Draw the icons as SVG in the colors above, and give each button its name for screen readers: "Light", "Dark", "Pause" or "Play".
 - **Avoid:** gradients, glass effects, fireworks, confetti, emoji as icons and stock illustrations.
 
 ## 9. How-to animation
@@ -455,7 +437,7 @@ It sits to the right of the main button on wide screens and under it on phones. 
 ```text
 1 Pick a name             2 Write it                3 Read it later
 ┌──────────────────────┐  ┌──────────────────────┐  ┌──────────────────────┐
-│ - - - - - - - - - -  │  │ - - - - - - - - - -  │  │ My confessions       │
+│ - - - - - - - - - -  │  │ - - - - - - - - - -  │  │ How to use           │
 │ DECEMBER 2026     28 │  │ DECEMBER 2026     28 │  │                      │
 │ Your anonymous name  │  │ Salamat, Onin. You   │  │ 28   Friend          │
 │ [ Friend|         ]  │  │ helped me more than  │  │ DEC  Salamat, Onin.  │
@@ -464,12 +446,12 @@ It sits to the right of the main button on wide screens and under it on phones. 
 └──────────────────────┘  └──────────────────────┘  └──────────────────────┘
 ```
 
-| Time | Caption | What happens |
-|---|---|---|
-| 0 to 3.5 s | 1 Pick a name | "Friend" types itself into the name box. A tap mark presses Continue. |
-| 3.5 to 8.5 s | 2 Write it | The same sheet becomes the writing page. "Salamat, Onin. You helped me more than you know." types itself. The tap mark presses Send to ONIN, and the sheet tears off along the dashed line. |
-| 8.5 to 12 s | 3 Read it later | The torn sheet lands in My confessions with the date, name and text. |
-| 12 to 13 s | | Hold, then start again. |
+| Time         | Caption         | What happens                                                                                                                                                                                |
+| ------------ | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0 to 3.5 s   | 1 Pick a name   | "Friend" types itself into the name box. A tap mark presses Continue.                                                                                                                       |
+| 3.5 to 8.5 s | 2 Write it      | The same sheet becomes the writing page. "Salamat, Onin. You helped me more than you know." types itself. The tap mark presses Send to ONIN, and the sheet tears off along the dashed line. |
+| 8.5 to 12 s  | 3 Read it later | The torn sheet lands among the sent ones, with the date, name and text. Above it is "How to use", underlined, not bold and at 80% opacity.                                                  |
+| 12 to 13 s   |                 | Hold, then start again.                                                                                                                                                                     |
 
 - Build it from the site's own HTML and CSS, so it follows the theme and loads fast. No video, GIF or Lottie file.
 - Show today's Manila date on the sheet.
@@ -482,7 +464,7 @@ It sits to the right of the main button on wide screens and under it on phones. 
 
 ## 10. Data
 
-Use Postgres on Supabase. One table holds the confessions, one holds their pictures, and a one-row table holds the "Accept new confessions" switch. Create them in a schema named `app`. Write this as a migration:
+Use Postgres on Supabase. One table holds the confessions, and a one-row table holds the "Accept new confessions" switch. A third one holds the pictures that were sent on 25 and 26 December 2026, while senders could still add them. Create them in a schema named `app`. The migrations together make this:
 
 ```sql
 create table confessions (
@@ -508,6 +490,11 @@ alter table site_settings enable row level security;
 
 create or replace function block_change() returns trigger language plpgsql as $$
 begin
+  -- Only the Delete button on /admin says this, for one confession at a time.
+  if tg_op = 'DELETE' and current_setting('confession.delete', true) = 'allowed' then
+    return null;
+  end if;
+
   raise exception 'Confessions cannot be edited or deleted';
 end;
 $$;
@@ -535,28 +522,25 @@ for each statement execute function block_change();
 ```
 
 - Row level security is on with no policies, so Supabase's public API can never read these tables. Only the server can.
-- `submit_key` stops double sends. Make a new UUID whenever the text changes or a confession is saved, and reuse it only to retry the same text. Build it with `crypto.getRandomValues`, because `crypto.randomUUID` is missing on early iOS 15 and on pages without https. Insert with `on conflict (submit_key) do nothing` and treat a repeat of the same text with the same pictures as success. If a repeat arrives with different text or pictures, save it as a new confession.
-- The page turns every picture into a small JPEG before sending it: at most 1.5 megapixels and around 300 KB, so it sends quickly on mobile data. Save a confession and its pictures together or not at all.
-- Supabase's free plan stops saving anything at 500 MB. Refuse new pictures at `PICTURES_ROOM_MB`, long before that, so people can always send words.
+- `submit_key` stops double sends. Make a new UUID whenever the text changes or a confession is saved, and reuse it only to retry the same text. Build it with `crypto.getRandomValues`, because `crypto.randomUUID` is missing on early iOS 15 and on pages without https. Insert with `on conflict (submit_key) do nothing` and treat a repeat of the same text as success. If a repeat arrives with different text, save it as a new confession.
+- Senders can't add pictures anymore. The ones in the table still show, small and under their confession, on My confessions and on `/admin`, and tapping one opens it in full. The live site starts with an empty database (section 17), so it won't have any.
 - Count length the same way in the browser and on the server: turn line breaks into `\n` first, then count characters, not bytes.
 - Save times in UTC and show them in Asia/Manila.
 - Automated tests run in a second schema, `app_test`, so they never touch real confessions. The table refuses deletes, so tests reset by rebuilding `app_test` (`RefreshDatabase`), not by emptying tables. A rebuild drops tables but not functions, which is why the function is `create or replace`.
 
-The trigger stops the app, a leaked key and a slip in the dashboard from changing a confession. If Onin must remove one (a threat, someone's home address), he runs this in the Supabase SQL editor:
+The trigger stops the app, a leaked key and a slip in the dashboard from changing a confession. Only the Delete button (section 6) gets past it, by saying so first. That counts for a single transaction, so the table is protected again right after it:
 
 ```sql
-alter table app.confessions disable trigger confessions_are_final;
-alter table app.pictures disable trigger pictures_are_final;
-delete from app.confessions where id = 123; -- its pictures go with it
-alter table app.confessions enable trigger confessions_are_final;
-alter table app.pictures enable trigger pictures_are_final;
+begin;
+set local confession.delete = 'allowed';
+delete from confessions where id = 123; -- its pictures go with it
+commit;
 ```
 
 ## 11. Security and abuse
 
 - Treat every name and confession as hostile input. Show it as plain text with its line breaks (`white-space: pre-wrap`). Never render it as HTML, and never turn web addresses in it into links.
 - Protect every POST against CSRF, and validate on the server even when the browser already did.
-- Accept a picture only as a JPEG of at most 1.5 megapixels, and check that before opening it. A tiny file can unpack into a picture so big that the server runs out of memory.
 - Send a picture only to a browser that has the confession's code, or to Onin when he's logged in. To anyone else, answer as if it doesn't exist. Tell browsers not to keep a copy (`no-store`).
 - Sending confessions has no limit. If someone floods the site, Onin turns off "Accept new confessions".
 - Limit guessing only: 10 wrong codes in 10 minutes and 5 failed logins in 15 minutes for each network. Correct codes and logins don't count.
@@ -576,20 +560,20 @@ alter table app.pictures enable trigger pictures_are_final;
 - Handle at least 100 people at the same time once the site is live. There's no cap on people or confessions.
 - Keep the first load under 250 KB, font included, with a Lighthouse mobile performance score of 90 or more.
 - Meet WCAG 2.2 AA: real labels, visible focus, errors announced to screen readers, everything usable by keyboard.
-- Add a link preview: Open Graph title, description and a 1200 × 630 image of the calendar sheet with the site name. The title is the site name, and the description is the question from Welcome.
+- Add a link preview: Open Graph title, description and a 1200 × 630 image of the calendar sheet with the logo. The title is the site name, and the description is the heading from Welcome.
 
 ## 13. Tech stack
 
 Check the current docs before installing or configuring anything.
 
-- Laravel 13 on PHP 8.3 or newer with its `gd` extension (for pictures), Blade pages, and plain JavaScript modules built with Vite. The site runs locally with `composer run dev`.
+- Laravel 13 on PHP 8.3 or newer, Blade pages, and plain JavaScript modules built with Vite. The site runs locally with `composer run dev`.
 - Tailwind CSS 3.4 through PostCSS, with Vite's `build.target` set to `['chrome100', 'safari15', 'ios15']`. New Laravel projects install Tailwind 4 and a Vite whose defaults [need Safari 16.4](https://tailwindcss.com/docs/compatibility), which breaks the iOS 15 support in section 12. Remove `@tailwindcss/vite` and the starter project's default web font. For the same reason, don't rely on `<dialog>`, `:has()`, container queries or CSS nesting.
 - Supabase Postgres in the Singapore region, through the [Session pooler](https://supabase.com/docs/guides/getting-started/quickstarts/laravel) on port 5432 with `DB_SSLMODE=require`. In `config/database.php`, change the fixed `'search_path' => 'public'` to read `DB_SCHEMA`, because Supabase can expose `public` through its API. Create the `app` and `app_test` schemas before the first migration.
 - The pooler accepts only as many clients as the project's pool size, so keep the number of PHP workers below it and leave persistent connections off.
 - `SESSION_DRIVER=cookie`, `SESSION_LIFETIME=1440`, `CACHE_STORE=file` and `QUEUE_CONNECTION=sync`. Remove the `sessions` table from the default migration, because it saves every visitor's IP address and browser details. Remove the password reset, cache and jobs tables too, and leave the queue worker out of `composer run dev` with `DevCommands::except('queue')`.
 - A confession is too big for a cookie session, so never flash the text back through the session. Return errors as JSON, or render the page again with the text in it.
 - Admin login with Laravel's session auth and one user, created by `php artisan admin:create`.
-- Test the server rules with PHPUnit, which comes with Laravel. Its default test database is SQLite, which can't run the migration in section 10, so point `phpunit.xml` at Postgres and `app_test`. Test the screens with Playwright in Chromium and WebKit, on a separate test server that also uses `app_test`.
+- Test the server rules with PHPUnit, which comes with Laravel. Its default test database is SQLite, which can't run the migration in section 10, so point `phpunit.xml` at Postgres and `app_test`. Test the screens with Playwright in Chromium and WebKit, on a separate test server that also uses `app_test`. The tests and `resources/logo.php` need PHP's `gd` extension. The site doesn't.
 
 ## 14. Build order
 
@@ -600,7 +584,7 @@ Everything runs on localhost. Do one phase, then stop and wait for Onin. At the 
 3. **Admin.** Login, table, switch, CSV.
 4. **Design.** Calendar look on every screen, light and dark mode, the tear effect, the link preview image.
 5. **How-to animation.** Section 9.
-6. **Final checks.** Checks 1 to 21 and 27 to 30 on a built version, a review against this spec in each of the four roles from section 1, fixes, and the README.
+6. **Final checks.** Checks 1 to 21, 27 and 28 on a built version, a review against this spec in each of the four roles from section 1, fixes, and the README.
 
 Going live is a separate stage (section 17), and Onin starts it himself. When you need an account, a key or a password, write him the exact steps and carry on with whatever isn't blocked.
 
@@ -614,13 +598,13 @@ Run every check. Never mark one as passed if you didn't run it.
 2. Two browsers use the same name. Each sees only its own confessions.
 3. A code opens the same confessions in a fresh browser. A wrong code shows the error and reveals nothing. After 10 wrong codes in 10 minutes, the site asks for a wait.
 4. Page source, URLs and network responses never contain another sender's confession or code.
-5. No screen has an edit or delete control. PUT, PATCH and DELETE requests to confession routes are refused, and so are UPDATE and DELETE run as the app's database user.
+5. No sender's screen has an edit or delete control. PUT, PATCH and DELETE requests to confession routes are refused, and so are UPDATE and DELETE run as the app's database user without the step in section 10.
 6. Turn the network off and send: the text stays, with the "Not sent" message. Turn it on and send again: exactly one row is saved.
 7. After sending, press Back, change the text and send again: both confessions are saved.
 8. `<script>alert(1)</script>`, emoji, ñ and ten line breaks show exactly as typed, for the sender and for Onin.
 9. A 5,000-character confession with line breaks is accepted. One with 5,001 is refused with a clear message, and the text stays in the box.
 10. One browser sends 100 confessions in a row. Every one is saved, with no warning and no wait.
-11. With the clock set to 2 January 2027, the headings no longer mention 2026, the countdown is gone, and sending still works.
+11. With the clock set to 2 January 2027, the headings no longer mention 2026, and sending still works.
 12. With the switch off, a direct POST saves nothing and My confessions still works.
 13. "Hide from this device" empties the list, and the code brings it back.
 
@@ -633,7 +617,7 @@ Run every check. Never mark one as passed if you didn't run it.
 **Look and devices**
 
 17. Nothing scrolls sideways at 320, 360, 390, 430, 768, 1024 and 1440 px. From 900 px up, the button is on the left and the animation on the right. Below that, the button comes first.
-18. Light and dark mode work on every screen, including admin. The choice is remembered, and the wrong theme never flashes.
+18. Light and dark mode work on every screen, including admin, with one button that shows only the other choice. The choice is remembered, and the wrong theme never flashes.
 19. The animation loops through its three steps, pauses with its button, follows the theme and becomes three still pictures with reduced motion on.
 20. On a built version, the load size and Lighthouse targets in section 12 are met on Welcome and Write.
 
@@ -641,12 +625,10 @@ Run every check. Never mark one as passed if you didn't run it.
 
 21. Search every table and log the app controls. There are no IP addresses or browser details, and no confession text outside the `confessions` table.
 
-**Pictures** (added later, so the numbers go on after 26)
+**Changed later** (so the numbers go on after 26)
 
-27. Four photos from a phone arrive upright and in order. Only the sender and Onin can open them, and anyone else who has a picture's address gets "page not found".
-28. A photo taken with location turned on is saved without the place, the time or the phone's model.
-29. After a failed send, a reload or "Change name", the pictures are still there. Trying again saves one confession, with each picture once.
-30. With pictures turned off, or no room left for them, words can still be sent.
+27. Senders can't add a picture, and one that is sent anyway isn't saved. The pictures from before still show. Only their sender and Onin can open them, and anyone else who has a picture's address gets "page not found".
+28. "Delete" on `/admin` asks first. "Yes, delete it" removes only that confession, with its pictures, from the table, the CSV and the sender's list. Signed out, the same request does nothing.
 
 **After going live** (these can't be checked on localhost)
 
@@ -654,13 +636,13 @@ Run every check. Never mark one as passed if you didn't run it.
 23. 100 people send within the same minute, all from one network: every confession is saved once.
 24. The scheduled read of `site_settings` has run at least twice.
 25. The site opens only over https, its cookies are `Secure`, and HSTS is on. Wrong-code counts use each visitor's real IP address, not the host's.
-26. The whole sending flow, with a picture, works on a real iPhone and a real Android phone, inside Messenger, Facebook and Instagram.
+26. The whole sending flow works on a real iPhone and a real Android phone, inside Messenger, Facebook and Instagram.
 
 ## 16. When the phases are done
 
 - The whole site runs on localhost with `composer run dev`.
-- A README covers setting up on a new computer, environment variable names, creating Onin's login or changing its password, turning confessions off and on, removing a confession by hand, downloading the CSV, resuming a paused Supabase project and testing on a phone over Wi-Fi.
-- A table marks checks 1 to 21 and 27 to 30 as passed, failed or not tested, with the evidence for each. Checks 22 to 26 are listed as waiting for the live site.
+- A README covers setting up on a new computer, environment variable names, creating Onin's login or changing its password, turning confessions off and on, deleting a confession, downloading the CSV, resuming a paused Supabase project and testing on a phone over Wi-Fi.
+- A table marks checks 1 to 21, 27 and 28 as passed, failed or not tested, with the evidence for each. Checks 22 to 26 are listed as waiting for the live site.
 
 ## 17. Going live later
 
@@ -669,8 +651,6 @@ Onin starts this stage himself. Do none of it before he asks, and leave the step
 - Create a new, empty Supabase project in Singapore for the live site, so no test confessions go with it. The [free plan allows two active projects](https://supabase.com/pricing).
 - Host on [Laravel Cloud](https://laravel.com/cloud/pricing), Starter plan, Singapore region. Set a spending limit, but agree the amount with Onin first, because reaching it can take the site offline.
 - Make the app trust the host's proxy, so it sees https and each visitor's real IP address. Without this, every visitor shares one count of wrong codes and one of failed logins, so a stranger could keep Onin out.
-- Check that the host's PHP has `gd` with JPEG support, and set its [HTTP timeout](https://laravel.com/cloud/docs/environments) to the longest it allows, so four pictures can get through on a weak signal.
 - Keep the database awake, because the site has no closing date. Turn on Laravel Cloud's scheduler and read `site_settings` every six hours. The scheduler [wakes a sleeping app](https://laravel.com/cloud/docs/scheduled-tasks) to do it. Supabase says [a few requests a day is usually enough](https://supabase.com/kb/faqs/platform/free-project-pausing), with no guarantee.
-- Add a way to download the pictures, because the CSV has none. Onin chose to leave this until now.
 - Run checks 22 to 26.
-- Write Onin a short note on keeping the site open: the monthly hosting cost after the free period, how to tell if the database has paused, and a reminder to download the CSV now and then. Daily backups come only with Supabase's paid plan, so on the free plan the CSV is his backup. It has no pictures in it.
+- Write Onin a short note on keeping the site open: the monthly hosting cost after the free period, how to tell if the database has paused, and a reminder to download the CSV now and then. Daily backups come only with Supabase's paid plan, so on the free plan the CSV is his backup.
