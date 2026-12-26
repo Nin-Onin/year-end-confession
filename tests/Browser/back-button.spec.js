@@ -1,4 +1,4 @@
-import { box, button, expect, logIn, send, sendAndGetCode, sentHeading, test, unique, writeAs } from './site.js';
+import { box, button, expect, logIn, send, sendAndWait, sentHeading, test, unique, writeAs } from './site.js';
 
 /*
  * On a real phone, Back can show a page straight from memory, exactly as it was
@@ -35,31 +35,30 @@ test('check 7: a Write page back from memory is empty and sends again', async ({
     expect((await savedRows(mark)).map((row) => row.confession)).toEqual([`${mark} First`, `${mark} Second`]);
 });
 
-test('check 13: My confessions back from memory shows nothing after hiding', async ({ page }) => {
+test('check 13: My confessions back from memory shows nothing after logging out', async ({ page }) => {
     const text = unique();
     await writeAs(page, 'Secret Admirer');
-    await sendAndGetCode(page, text);
+    await sendAndWait(page, text);
     await button(page, 'My confessions').tap();
-    await page.getByText('Hide from this device').tap();
 
-    // The server does hide them, but this page never hears back.
-    const hidden = page.waitForResponse('**/mine/hide');
-    await page.route('**/mine/hide', async (route) => {
+    // The server does log them out, but this page never hears back.
+    const loggedOut = page.waitForResponse('**/logout');
+    await page.route('**/logout', async (route) => {
         await route.fetch({ maxRedirects: 0 });
         await route.fulfill({ status: NO_CONTENT });
     });
-    await button(page, 'Hide').tap();
-    await hidden;
+    await button(page, 'Log out').tap();
+    await loggedOut;
     await expect(page.getByText(text)).toBeVisible();
 
     expect(await comeBackFromMemory(page)).toBe('');
-    await expect(page.getByText('Nothing here yet.')).toBeVisible();
+    await expect(page.getByText('Log in to read what you sent.')).toBeVisible();
     await expect(page.getByText(text)).toHaveCount(0);
 });
 
 test('check 14: the admin page back from memory shows nothing after logging out', async ({ page, save }) => {
     const text = unique();
-    await save([{ anonymous_name: 'Secret Admirer', confession: text }]);
+    await save([{ preferred_name: 'Secret Admirer', confession: text }]);
     await logIn(page, text);
 
     // The server does log Onin out, but this page never hears back.

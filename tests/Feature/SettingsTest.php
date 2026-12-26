@@ -10,7 +10,7 @@ class SettingsTest extends TestCase
 {
     /**
      * An empty line in .env is easy to overlook. A session of 0 minutes would mean that
-     * nobody sees their code, and "prefer" that confessions can travel without encryption.
+     * nobody can log in, and "prefer" that confessions can travel without encryption.
      */
     #[TestWith(['SESSION_LIFETIME', 'session', 'lifetime', 1440])]
     #[TestWith(['DB_SSLMODE', 'database', 'connections.pgsql.sslmode', 'require'])]

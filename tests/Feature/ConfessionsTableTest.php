@@ -111,6 +111,20 @@ class ConfessionsTableTest extends TestCase
         $this->assertSaved(['Sent once.']);
     }
 
+    /**
+     * Confessions from before the Google login have no account. No new one gets in without it.
+     */
+    public function test_a_confession_without_a_google_account_is_refused(): void
+    {
+        foreach (['google_id', 'google_email'] as $missing) {
+            $this->assertRefused('confessions_have_a_sender', fn () => $this->insert([$missing => null]));
+        }
+
+        // Some accounts have no name.
+        $this->insert(['google_name' => null, 'confession' => 'From an account without a name.']);
+        $this->assertSaved(['From an account without a name.']);
+    }
+
     #[DataProvider('textsOf5000Characters')]
     public function test_5000_characters_are_accepted(string $text): void
     {
@@ -144,7 +158,7 @@ class ConfessionsTableTest extends TestCase
     }
 
     /**
-     * @param  array<string, string>  $values
+     * @param  array<string, ?string>  $values
      */
     private function insert(array $values): void
     {
@@ -152,15 +166,17 @@ class ConfessionsTableTest extends TestCase
     }
 
     /**
-     * @param  array<string, string>  $values
-     * @return array<string, string>
+     * @param  array<string, ?string>  $values
+     * @return array<string, ?string>
      */
     private function row(array $values): array
     {
         return $values + [
-            'anonymous_name' => 'Secret Admirer',
+            'preferred_name' => 'Secret Admirer',
             'confession' => 'Salamat, Onin. You helped me more than you know.',
-            'code_hash' => hash('sha256', 'a code made up for this test'),
+            'google_id' => '110169484474386276334',
+            'google_name' => 'Maria Santos',
+            'google_email' => 'maria@gmail.com',
             'submit_key' => (string) Str::uuid(),
         ];
     }

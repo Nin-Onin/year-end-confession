@@ -13,7 +13,7 @@
 
             <div class="picture" aria-hidden="true">
                 <x-sheet>
-                    <p class="font-bold">Your anonymous name</p>
+                    <p class="font-bold">What should Onin call you?</p>
                     <p class="box mt-2"><span class="typed">Friend</span><span class="rest"></span></p>
                     <div class="mt-4 text-right"><span class="button">Continue<span class="tap-mark"></span></span></div>
                 </x-sheet>

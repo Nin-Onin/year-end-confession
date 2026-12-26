@@ -1,28 +1,28 @@
 import {
-    alert,
     box,
     button,
     expect,
-    openCode,
+    logInWithGoogle,
+    nameBox,
+    passGoogle,
     send,
-    sendAndGetCode,
+    sendAndWait,
     sentHeading,
-    someNetwork,
+    someEmail,
     test,
-    TOO_MANY,
     unique,
     writeAs,
-    WRONG_CODE,
 } from './site.js';
 
 /*
- * SPEC.md, section 5: only the sender can read a confession.
+ * SPEC.md, section 5: only the sender can read a confession, besides Onin.
  */
 
 test('checks 2 and 4: two people with the same name get only their own', async ({ browser, page: ana, savedRows }) => {
     const fromAna = unique('From Ana.');
+    await logInWithGoogle(ana, someEmail('ana.reyes'));
     await writeAs(ana, 'Secret Admirer');
-    const codeOfAna = await sendAndGetCode(ana, fromAna);
+    await sendAndWait(ana, fromAna);
 
     // Everything the server sends to Ben: addresses, headers and pages.
     const ben = await (await browser.newContext()).newPage();
@@ -31,18 +31,18 @@ test('checks 2 and 4: two people with the same name get only their own', async (
 
     const fromBen = unique('From Ben.');
     await ben.goto('/');
+    await button(ben, 'Continue with Google').tap();
+    await passGoogle(ben, someEmail('ben.cruz'));
     await writeAs(ben, 'Secret Admirer');
-    await sendAndGetCode(ben, fromBen);
+    await sendAndWait(ben, fromBen);
     await button(ben, 'My confessions').tap();
     await expect(ben.getByText(fromBen)).toBeVisible();
-    await openCode(ben, 'ABCDE-FGH23');
-    await expect(alert(ben)).toHaveText(WRONG_CODE);
     await ben.goto('/privacy');
 
     const everything = (await Promise.all(received)).join('\n').toLowerCase();
-    const [{ code_hash: hashOfAna }] = await savedRows(fromAna);
+    const [account] = await savedRows(fromAna);
     expect(everything).toContain(fromBen.toLowerCase());
-    for (const secret of [fromAna, codeOfAna, codeOfAna.replace('-', ''), hashOfAna]) {
+    for (const secret of [fromAna, account.google_id, account.google_name, account.google_email]) {
         expect(everything).not.toContain(secret.toLowerCase());
     }
 
@@ -51,54 +51,53 @@ test('checks 2 and 4: two people with the same name get only their own', async (
     await expect(ana.getByText(fromAna)).toBeVisible();
 });
 
-test('check 3: a code opens the same confessions elsewhere, and ten wrong ones mean a wait', async ({ browser, page }) => {
+test('check 3: the same Google account opens the same confessions elsewhere', async ({ browser, page }) => {
     const text = unique();
+    const email = someEmail();
+    await logInWithGoogle(page, email);
     await writeAs(page, 'Secret Admirer');
-    const code = await sendAndGetCode(page, text);
+    await sendAndWait(page, text);
 
     const fresh = await (await browser.newContext()).newPage();
     await fresh.goto('/mine');
-
-    for (let i = 0; i < 10; i++) {
-        await openCode(fresh, `ABCDE-FGHJ${'23456789KM'[i]}`);
-        await expect(alert(fresh)).toHaveText(WRONG_CODE);
-        await expect(fresh.getByLabel('Have a code?')).toHaveValue(`ABCDE-FGHJ${'23456789KM'[i]}`);
-    }
-
-    await openCode(fresh, code);
-    await expect(alert(fresh)).toHaveText(TOO_MANY);
-    await expect(fresh.getByText('Nothing here yet.')).toBeVisible();
-
-    // The wait is per network. In lowercase and without the dash it works too.
-    await fresh.setExtraHTTPHeaders({ 'X-Test-Network': someNetwork() });
-    await openCode(fresh, code.toLowerCase().replace('-', ''));
+    await expect(fresh.getByText('Log in to read what you sent.')).toBeVisible();
+    await button(fresh, 'Continue with Google').tap();
+    await passGoogle(fresh, email);
     await expect(fresh.getByText(text)).toBeVisible();
-    await expect(fresh.getByRole('heading', { name: 'Secret Admirer' })).toBeVisible();
-    await expect(fresh.getByText(code)).toBeVisible();
+    await expect(fresh.getByText('Secret Admirer')).toBeVisible();
+
+    // The name from last time is filled in.
+    await fresh.goto('/name');
+    await expect(nameBox(fresh)).toHaveValue('Secret Admirer');
+
+    // Another account finds nothing, even with the same name.
+    const other = await (await browser.newContext()).newPage();
+    await writeAs(other, 'Secret Admirer');
+    await other.goto('/mine');
+    await expect(other.getByText('Nothing sent with this account yet.')).toBeVisible();
 });
 
-test('check 13: hiding empties the list, Back does not undo it, and the code does', async ({ page }) => {
+test('check 13: logging out hides everything, Back does not undo it, and the same account brings it back', async ({ page }) => {
     const text = unique();
+    const email = someEmail();
     // Not "Friend": the animation on Welcome shows that name to everyone.
     const name = 'Quiet Seatmate';
+    await logInWithGoogle(page, email);
     await writeAs(page, name);
-    const code = await sendAndGetCode(page, text);
+    await sendAndWait(page, text);
     await button(page, 'Write another').tap();
     await box(page).fill('Not sent yet');
 
     await page.goto('/mine');
     await expect(page.getByText(text)).toBeVisible();
-    await page.getByText('Hide from this device').tap();
-    await expect(
-        page.getByText('Copy your code first. Onin still has your confessions, and your code still opens them.'),
-    ).toBeVisible();
-    await button(page, 'Hide').tap();
-    await expect(page.getByText('Nothing here yet.')).toBeVisible();
+    await button(page, 'Log out').tap();
+    await expect(page).toHaveURL('/');
+    await expect(page.getByText("You're logged out. If this isn't your phone, log out of Google too.")).toBeVisible();
 
     for (let i = 0; i < 4; i++) {
         await page.goBack();
         const left = await page.content();
-        for (const hidden of [text, code, name, 'Not sent yet']) {
+        for (const hidden of [text, email, name, 'Not sent yet']) {
             expect(left, `after going back to ${page.url()}`).not.toContain(hidden);
         }
     }
@@ -106,12 +105,12 @@ test('check 13: hiding empties the list, Back does not undo it, and the code doe
     await writeAs(page, 'The next person');
     await expect(box(page)).toHaveValue('');
 
+    await logInWithGoogle(page, email);
     await page.goto('/mine');
-    await openCode(page, code);
     await expect(page.getByText(text)).toBeVisible();
 });
 
-test('confessions are under the name they were sent as, newest first', async ({ page }) => {
+test('confessions show newest first, each with the name it was sent under', async ({ page }) => {
     const mark = unique();
     for (const [name, words] of [
         ['Seatmate', 'One'],
@@ -124,10 +123,11 @@ test('confessions are under the name they were sent as, newest first', async ({ 
     }
 
     await button(page, 'My confessions').tap();
-    const groups = page.locator('main section');
-    await expect(groups).toHaveCount(2);
-    await expect(groups.nth(0)).toContainText(new RegExp(`Seatmate.*${mark} Three.*${mark} One`, 's'));
-    await expect(groups.nth(1)).toContainText(new RegExp(`Secret Admirer.*${mark} Two`, 's'));
+    await expect(page.getByRole('listitem')).toContainText([
+        new RegExp(`Seatmate\\s+${mark} Three`),
+        new RegExp(`Secret Admirer\\s+${mark} Two`),
+        new RegExp(`Seatmate\\s+${mark} One`),
+    ]);
 });
 
 async function everythingIn(response) {

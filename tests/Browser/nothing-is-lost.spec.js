@@ -1,7 +1,22 @@
-import { alert, box, button, CLOSED, expect, NOT_SENT, send, sentHeading, test, typeName, unique, writeAs } from './site.js';
+import {
+    alert,
+    box,
+    button,
+    CLOSED,
+    expect,
+    nameBox,
+    NOT_SENT,
+    send,
+    sentHeading,
+    test,
+    typeName,
+    unique,
+    writeAs,
+} from './site.js';
 
 /*
- * SPEC.md, section 4: "Never lose what someone wrote."
+ * SPEC.md, section 4: "Never lose what someone wrote." google-login.spec.js covers someone
+ * who is logged out while writing.
  */
 
 test('check 6: offline the text stays, and online it is saved once', async ({ context, page, savedRows }) => {
@@ -61,7 +76,7 @@ for (const { problem, breakIt, fixIt = (page) => page.unroute('**/write'), alrea
     });
 }
 
-test('an expired page and a missing cookie are put right without the sender noticing', async ({ context, page, savedRows }) => {
+test('an expired page is put right without the sender noticing', async ({ context, page, savedRows }) => {
     const text = unique();
     const answers = [];
     page.on('response', (response) => response.url().endsWith('/write') && answers.push(response.status()));
@@ -69,16 +84,12 @@ test('an expired page and a missing cookie are put right without the sender noti
     // Phones older than iOS 16.4 still need the page's token.
     await page.setExtraHTTPHeaders({ 'X-Test-Old-Phone': '1' });
     await writeAs(page, 'Secret Admirer');
-    await context.clearCookies();
+    await context.clearCookies({ name: /session/ });
     answers.length = 0;
 
     await send(page, text);
     await expect(sentHeading(page)).toBeVisible();
-    expect(answers).toEqual([419, 409, 200]);
-
-    // The code on the screen is the one it was saved under.
-    await button(page, 'My confessions').tap();
-    await expect(page.getByText(text)).toBeVisible();
+    expect(answers).toEqual([419, 200]);
     expect(await savedRows(text)).toHaveLength(1);
 });
 
@@ -91,7 +102,7 @@ test('a reload and "Change name" keep the text, and sending lets go of it', asyn
     await expect(box(page)).toHaveValue(text);
 
     await page.getByRole('link', { name: 'Change name' }).tap();
-    await expect(page.getByLabel('Your anonymous name')).toHaveValue('Secret Admirer');
+    await expect(nameBox(page)).toHaveValue('Secret Admirer');
     await typeName(page, 'Seatmate');
     await expect(box(page)).toHaveValue(text);
 

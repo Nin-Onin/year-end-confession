@@ -55,6 +55,12 @@ function setUp(form) {
     // back by the server.
     keepDraft();
 
+    // Google's login opens in a new tab, so this one keeps the text. If the draft is kept,
+    // the login can use this tab, and the text is back after it.
+    if (readDraft()) {
+        form.querySelector('.button-google')?.removeAttribute('target');
+    }
+
     box.addEventListener('input', () => {
         keepDraft();
         clearError();
@@ -164,6 +170,9 @@ function setUp(form) {
             isOpen = false;
             show(null);
             say(answer.refused);
+        } else if (answer.isLoggedIn === false) {
+            show('login');
+            say(answer.refused);
         } else {
             show('write');
             say(answer.refused, [form.dataset.blank, form.dataset.tooLong].includes(answer.refused));
@@ -184,9 +193,8 @@ function setUp(form) {
     async function deliver(text, key) {
         let answer = {};
 
-        // An expired page, or a missing cookie, is put right by the server's answer.
-        // Each can happen once, so try again straight away.
-        for (let tries = 0; tries < 3; tries++) {
+        // An expired page is put right by the server's answer, so try again straight away.
+        for (let tries = 0; tries < 2; tries++) {
             answer = await post(text, key);
 
             if (typeof answer.token === 'string') {
@@ -211,8 +219,8 @@ function setUp(form) {
                 headers: { Accept: 'application/json' },
                 body: new URLSearchParams({
                     _token: form.elements._token.value,
-                    anonymous_name: form.elements.anonymous_name.value,
-                    subject: form.elements.subject.value,
+                    account: form.elements.account.value,
+                    preferred_name: form.elements.preferred_name.value,
                     confession: text,
                     submit_key: key,
                     step: 'send',
@@ -254,7 +262,7 @@ function setUp(form) {
         saveDraft({ text: box.value, key: keys.get(box.value) });
     }
 
-    /** Shows one set of buttons, or neither. */
+    /** Shows one set of buttons, or none. */
     function show(name) {
         steps.forEach((step) => (step.hidden = step.dataset.step !== name));
 
@@ -301,10 +309,12 @@ function setUp(form) {
     }
 
     function onClick(step, action) {
-        form.querySelector(`button[value="${step}"]`)?.addEventListener('click', (event) => {
-            event.preventDefault();
-            action();
-        });
+        form.querySelectorAll(`button[value="${step}"]`).forEach((button) =>
+            button.addEventListener('click', (event) => {
+                event.preventDefault();
+                action();
+            }),
+        );
     }
 }
 

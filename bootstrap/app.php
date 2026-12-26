@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 // Error traces are written to the log, so leave out the values that were passed
-// to each function. One of them could be a name, a confession or a code.
+// to each function. One of them could be a name, an email address or a confession.
 ini_set('zend.exception_ignore_args', '1');
 
 return Application::configure(basePath: dirname(__DIR__))

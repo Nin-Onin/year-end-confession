@@ -23,6 +23,8 @@ class AdminPageTest extends TestCase
 {
     use RefreshDatabase;
 
+    private const COLUMNS_OF_THE_FILE = ['Preferred Name', 'Google Name', 'Google Email', 'Confession', 'Date Confessed'];
+
     private Visitor $onin;
 
     protected function setUp(): void
@@ -41,7 +43,7 @@ class AdminPageTest extends TestCase
         $this->save(1000);
 
         $page = $this->onin->get('/admin')->assertSeeText(['Confessions: 1,000', 'Page 1 of 40']);
-        $this->assertSame(['Anonymous Name', 'Confession', 'Date Confessed'], $this->texts($page, '//table//th'));
+        $this->assertSame(['Preferred Name', 'Confession', 'Date Confessed'], $this->texts($page, '//table//th'));
         $rows = $this->rows($page);
         $this->assertCount(25, $rows);
         $this->assertSame(['Sender 1', 'Confession 1', '28 Dec 2026, 9:14 PM'], $rows[0]);
@@ -80,6 +82,75 @@ class AdminPageTest extends TestCase
         $this->assertSame(e($name), $shown[1]);
         $this->assertStringContainsString('data-fold>'.e($confession).'</p>', $page->getContent());
         $this->assertStringNotContainsString('<script>alert', $page->getContent());
+    }
+
+    /**
+     * Check 30. The eye is the browser's own <details>, so it works without a script.
+     */
+    public function test_the_eye_shows_the_google_account_under_the_name(): void
+    {
+        (new Visitor($this))->logInWithGoogle('maria.santos@gmail.com')->writeAs('Secret Admirer')->send('Salamat, Onin.');
+
+        [$details] = $this->find($this->onin->get('/admin'), '//tbody/tr/td[1]/details');
+
+        $this->assertFalse($details->hasAttribute('open'));
+        [$button] = iterator_to_array($details->getElementsByTagName('summary'));
+        $this->assertSame('Secret Admirer Google account', $this->textOf($button));
+        $this->assertSame('Secret Admirer Google account Maria Santos maria.santos@gmail.com', $this->textOf($details));
+        $this->assertSame(['mailto:maria.santos@gmail.com'], $this->linksIn($details));
+    }
+
+    public function test_the_eye_works_for_any_google_account(): void
+    {
+        $this->save(2);
+        foreach ([
+            1 => ['google_name' => '<script>alert(1)</script>', 'google_email' => 'a?bcc=b&c#d%e+"f"@example.com'],
+            2 => ['google_name' => null, 'google_email' => 'ana@gmail.com'],
+        ] as $day => $account) {
+            DB::table('confessions')->insert($account + [
+                'preferred_name' => 'Seatmate',
+                'confession' => 'Hello',
+                'confessed_at' => "2027-01-0{$day} 00:00:00+00",
+                'google_id' => '7',
+                'submit_key' => (string) Str::uuid(),
+            ]);
+        }
+
+        $page = $this->onin->get('/admin')->assertDontSee('<script>alert', false);
+        [$noName, $hostile] = $this->find($page, '//tbody/tr/td[1]/details');
+
+        $this->assertSame('Seatmate Google account ana@gmail.com', $this->textOf($noName));
+        $this->assertSame('Seatmate Google account <script>alert(1)</script> a?bcc=b&c#d%e+"f"@example.com', $this->textOf($hostile));
+        // In a link, these would add another reader, or a text that Onin didn't write.
+        $this->assertSame(['mailto:a%3Fbcc%3Db%26c%23d%25e%2B%22f%22@example.com'], $this->linksIn($hostile));
+    }
+
+    public function test_a_confession_from_before_the_google_login_has_no_eye(): void
+    {
+        // The table refuses a new one like this.
+        DB::statement('alter table confessions drop constraint confessions_have_a_sender');
+        DB::table('confessions')->insert([
+            'preferred_name' => 'Secret Admirer',
+            'confession' => 'From before',
+            'confessed_at' => '2026-12-25 13:14:00+00',
+            'code_hash' => str_repeat('0', 64),
+            'submit_key' => (string) Str::uuid(),
+        ]);
+        $this->save(1);
+
+        $page = $this->onin->get('/admin');
+
+        $this->assertSame(['Secret Admirer', 'From before', '25 Dec 2026, 9:14 PM'], $this->rows($page)[1]);
+        $this->assertCount(1, $this->find($page, '//tbody/tr[1]/td[1]/details'));
+        $this->assertSame([], $this->find($page, '//tbody/tr[2]/td[1]/details'));
+        $this->assertSame(
+            ['Secret Admirer', '', '', 'From before', '2026-12-25, 21:14'],
+            $this->read($this->onin->get('/admin/csv')->streamedContent())[2],
+        );
+
+        // It can still be deleted.
+        $this->onin->post('/admin/delete', ['confession' => $this->idsToDelete($page)[1]])->assertRedirect('/admin?page=1');
+        $this->onin->get('/admin')->assertSeeText('Confessions: 1')->assertDontSeeText('From before');
     }
 
     /**
@@ -141,8 +212,8 @@ class AdminPageTest extends TestCase
 
         // Its picture went with it.
         $this->assertSame(2, DB::table('pictures')->count());
-        $sender->get($pictures['Second'])->assertNotFound();
-        $sender->get($pictures['Third'])->assertOk();
+        $this->onin->get($pictures['Second'])->assertNotFound();
+        $this->onin->get($pictures['Third'])->assertOk();
     }
 
     public function test_after_deleting_onin_is_back_in_the_same_place(): void
@@ -215,7 +286,7 @@ class AdminPageTest extends TestCase
         $page = $this->onin->get('/admin')
             ->assertSeeText([
                 'Confessions: 0',
-                "Senders make up their names. A real person's name here doesn't prove they wrote it.",
+                'Senders pick their own names. Tap the eye to see the Google account.',
                 'No confessions yet. Share your link to get the first one.',
             ])
             ->assertDontSee('<table', false);
@@ -227,7 +298,7 @@ class AdminPageTest extends TestCase
             $this->find($page, '//button[normalize-space() = "Copy link"]'),
         ));
 
-        $this->assertSame([['Anonymous Name', 'Confession', 'Date Confessed']], $this->read($this->onin->get('/admin/csv')->streamedContent()));
+        $this->assertSame([self::COLUMNS_OF_THE_FILE], $this->read($this->onin->get('/admin/csv')->streamedContent()));
     }
 
     /**
@@ -240,7 +311,8 @@ class AdminPageTest extends TestCase
 
         $expected = [];
         foreach ([
-            // The name and the confession, and both as they should be in the file.
+            // The name and the confession, and both as they should be in the file. The names
+            // stand for the name and the email of the Google account too.
             ['=1+1', '=1+1', "'=1+1", "'=1+1"],
             ['+1+1', '+1+1', "'+1+1", "'+1+1"],
             ['-1+1', '-1+1', "'-1+1", "'-1+1"],
@@ -251,14 +323,16 @@ class AdminPageTest extends TestCase
             ['0', '0', '0', '0'],
         ] as $i => [$name, $confession, $nameInFile, $confessionInFile]) {
             DB::table('confessions')->insert([
-                'anonymous_name' => $name,
+                'preferred_name' => $name,
                 'confession' => $confession,
                 'confessed_at' => "2026-12-28 13:0{$i}:00+00",
-                'code_hash' => str_repeat('0', 64),
+                'google_id' => '7',
+                'google_name' => $name,
+                'google_email' => $name,
                 'submit_key' => (string) Str::uuid(),
             ]);
             // Newest first, in Manila time.
-            array_unshift($expected, [$nameInFile, $confessionInFile, "2026-12-28, 21:0{$i}"]);
+            array_unshift($expected, [$nameInFile, $nameInFile, $nameInFile, $confessionInFile, "2026-12-28, 21:0{$i}"]);
         }
 
         $file = $this->onin->get('/admin/csv')
@@ -268,12 +342,12 @@ class AdminPageTest extends TestCase
             ->assertHeader('Content-Disposition', 'attachment; filename=confessions-2026-12-29.csv');
         $content = $file->streamedContent();
 
-        $this->assertSame([['Anonymous Name', 'Confession', 'Date Confessed'], ...$expected], $this->read($content));
+        $this->assertSame([self::COLUMNS_OF_THE_FILE, ...$expected], $this->read($content));
         $this->assertSame((string) strlen($content), $file->headers->get('Content-Length'));
 
         // Excel needs the first three bytes to show ñ and emoji. Every cell is in quotes,
         // so a ";" can't split one and start a formula.
-        $this->assertStringStartsWith("\xEF\xBB\xBF\"Anonymous Name\",\"Confession\",\"Date Confessed\"\r\n\"0\",\"0\",", $content);
+        $this->assertStringStartsWith("\xEF\xBB\xBF\"Preferred Name\",\"Google Name\",\"Google Email\",\"Confession\",\"Date Confessed\"\r\n\"0\",\"0\",", $content);
         $this->assertSame(1, substr_count($content, "\xEF\xBB\xBF"));
     }
 
@@ -284,7 +358,13 @@ class AdminPageTest extends TestCase
             public function all(): LazyCollection
             {
                 return LazyCollection::make(function () {
-                    yield (object) ['anonymous_name' => 'Secret Admirer', 'confession' => 'Salamat, Onin.', 'confessed_at' => now()];
+                    yield (object) [
+                        'preferred_name' => 'Secret Admirer',
+                        'google_name' => 'Maria Santos',
+                        'google_email' => 'maria@gmail.com',
+                        'confession' => 'Salamat, Onin.',
+                        'confessed_at' => now(),
+                    ];
 
                     throw new RuntimeException('The database went away.');
                 });
@@ -299,9 +379,9 @@ class AdminPageTest extends TestCase
     {
         // Saved in a mixed order, one an hour. Sender 1 is the newest.
         DB::insert(<<<'SQL'
-            insert into confessions (anonymous_name, confession, confessed_at, code_hash, submit_key)
+            insert into confessions (preferred_name, confession, confessed_at, google_id, google_name, google_email, submit_key)
             select 'Sender ' || n, 'Confession ' || n, timestamptz '2026-12-28 21:14+08' - (n - 1) * interval '1 hour',
-                   repeat('0', 64), gen_random_uuid()
+                   n, 'Person ' || n, 'person' || n || '@gmail.com', gen_random_uuid()
             from generate_series(1, ?::int) n order by random()
             SQL, [$howMany]);
     }
@@ -350,16 +430,35 @@ class AdminPageTest extends TestCase
     {
         return array_map(
             fn (DOMElement $row): array => array_map(
-                // "Read all" is hidden until the page's script shows it, and "Delete" has the
+                // What the eye shows and "Read all" are hidden at first, and "Delete" has the
                 // question in it that comes next.
                 fn (DOMElement $cell): string => preg_replace(
-                    ['/\s+/', "/ (Read all|Delete Cancel Delete this\? You can't get it back\. Yes, delete it)$/"],
-                    [' ', ''],
-                    trim($cell->textContent),
+                    "/ (Google account .*|Read all|Delete Cancel Delete this\? You can't get it back\. Yes, delete it)$/",
+                    '',
+                    $this->textOf($cell),
                 ),
                 iterator_to_array($row->getElementsByTagName('td')),
             ),
             $this->find($page, '//tbody/tr'),
+        );
+    }
+
+    /**
+     * On one line.
+     */
+    private function textOf(DOMElement $element): string
+    {
+        return trim(preg_replace('/\s+/', ' ', $element->textContent));
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function linksIn(DOMElement $element): array
+    {
+        return array_map(
+            fn (DOMElement $link): string => $link->getAttribute('href'),
+            iterator_to_array($element->getElementsByTagName('a')),
         );
     }
 

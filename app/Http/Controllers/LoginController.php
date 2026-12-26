@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Confessions\FailedLogins;
 use App\Confessions\Text;
-use App\Confessions\WrongGuesses;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -29,8 +29,8 @@ class LoginController extends Controller
         $password = is_string($password) ? trim($password) : '';
 
         // Even the right password has to wait here, or guessing could simply go on.
-        if (WrongGuesses::Logins->areTooMany($request)) {
-            return $this->page($email, WrongGuesses::Logins->message(), 429);
+        if (FailedLogins::areTooMany($request)) {
+            return $this->page($email, FailedLogins::TOO_MANY, 429);
         }
 
         if (Auth::attempt(['email' => Str::lower($email), 'password' => $password])) {
@@ -38,7 +38,7 @@ class LoginController extends Controller
         }
 
         if ($email !== '' && $password !== '') {
-            WrongGuesses::Logins->add($request);
+            FailedLogins::add($request);
         }
 
         return $this->page($email, "That email or password isn't right. Try again.", 422);

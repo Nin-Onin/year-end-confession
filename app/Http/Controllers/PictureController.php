@@ -3,23 +3,20 @@
 namespace App\Http\Controllers;
 
 use App\Confessions\Confessions;
-use App\Confessions\MyNames;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
 /**
- * One picture, for the browser that sent it or opened its code, and for Onin.
+ * One picture from the days when senders could still add them, for Onin.
  */
 class PictureController extends Controller
 {
     public function __invoke(Request $request, Confessions $confessions, string $picture): Response
     {
-        // Only Onin has an account.
-        $jpeg = $request->user() === null
-            ? $confessions->picture($picture, MyNames::from($request)->codes())
-            : $confessions->anyPicture($picture);
+        // Only Onin has an account on the site itself.
+        $jpeg = $request->user() === null ? null : $confessions->picture($picture);
 
-        // Someone else's picture gets the same answer as one that doesn't exist.
+        // Everyone else gets the same answer as for a picture that doesn't exist.
         abort_if($jpeg === null, 404);
 
         return response($jpeg)->header('Content-Type', 'image/jpeg');

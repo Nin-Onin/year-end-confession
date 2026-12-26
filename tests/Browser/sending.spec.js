@@ -1,11 +1,28 @@
-import { alert, box, button, expect, send, sentHeading, test, typeName, unique, writeAs } from './site.js';
+import {
+    alert,
+    box,
+    button,
+    expect,
+    logInWithGoogle,
+    nameBox,
+    passGoogle,
+    send,
+    sentHeading,
+    someEmail,
+    test,
+    typeName,
+    unique,
+    writeAs,
+} from './site.js';
 
-test('check 1: a first-time visitor sends in four button taps', async ({ page, savedRows }) => {
+test("check 1: a first-time visitor sends in four button taps, besides Google's page", async ({ page, savedRows }) => {
     const text = unique();
+    const email = someEmail();
 
     await page.goto('/');
-    await button(page, 'Message as Anonymous').tap();
-    await page.getByLabel('Your anonymous name').fill('Secret Admirer');
+    await button(page, 'Continue with Google').tap();
+    await passGoogle(page, email);
+    await nameBox(page).fill('Secret Admirer');
     await button(page, 'Continue').tap();
     await box(page).fill(text);
     await button(page, 'Send to ONIN').tap();
@@ -13,7 +30,10 @@ test('check 1: a first-time visitor sends in four button taps', async ({ page, s
 
     await expect(sentHeading(page)).toBeVisible();
     await expect(page.getByText(/^As Secret Admirer, \d{1,2} \w{3} \d{4}, \d{1,2}:\d\d [AP]M\.$/)).toBeVisible();
-    expect(await savedRows(text)).toHaveLength(1);
+    await expect(page.getByText(`Onin may contact you at ${email}.`)).toBeVisible();
+    expect(await savedRows(text)).toMatchObject([
+        { preferred_name: 'Secret Admirer', google_name: expect.stringContaining('Maria Santos'), google_email: email },
+    ]);
 });
 
 test('check 7: after sending, Back and other text: both are saved', async ({ page, savedRows }) => {
@@ -46,9 +66,10 @@ test('check 8: a confession shows exactly as typed', async ({ page, savedRows })
     await expect(page.getByText(`As ${name},`)).toBeVisible();
     await button(page, 'My confessions').tap();
 
+    const sent = page.getByRole('listitem').locator('p');
+    await expect(sent.first()).toHaveText(name);
     // innerText is what's on the screen, line breaks and spaces included.
-    await expect(page.getByRole('heading', { name })).toBeVisible();
-    expect(await page.getByRole('listitem').locator('p').first().innerText()).toBe(text);
+    expect(await sent.nth(1).innerText()).toBe(text);
     expect((await savedRows(mark))[0].confession).toBe(text);
     expect(alerts).toBe(0);
 });
@@ -73,13 +94,14 @@ test('check 9: 5,000 characters are saved, 5,001 are refused and stay in the box
 
 test('check 11: after New Year the year is gone, and sending still works', async ({ page, savedRows }) => {
     const text = unique();
+    await logInWithGoogle(page, someEmail());
     await page.setExtraHTTPHeaders({ 'X-Test-Clock': '2027-01-02 09:00' });
 
     await page.goto('/');
     await expect(page.getByRole('heading')).toHaveText('What do you want to say to ONIN?');
     await expect(page.locator('main')).not.toContainText(/2026|left in|Last day/);
 
-    await button(page, 'Message as Anonymous').tap();
+    await button(page, 'Message Onin').tap();
     await typeName(page, 'Secret Admirer');
     await expect(page.getByRole('heading')).toHaveText('What do you want to say to ONIN?');
     await expect(page.locator('main')).not.toContainText('2026');
@@ -105,7 +127,9 @@ test('a quick double tap never sends by accident, or twice', async ({ page, save
     // The next buttons appear in the same place: one on the left, one on the right.
     for (const across of [0.2, 0.5, 0.8]) {
         await doubleTap('Send to ONIN', across);
-        await expect(page.getByText("Send this? You can't edit or delete it after.")).toBeVisible();
+        await expect(
+            page.getByText("Send this? Onin will see your Google name and email. You can't edit or delete it after."),
+        ).toBeVisible();
         await expect(button(page, 'Yes, send it')).toBeVisible();
         expect(await savedRows(text)).toHaveLength(0);
 
@@ -157,31 +181,3 @@ test('the box grows, and the counter shows only for the last 500', async ({ page
     await box(page).fill('one more line\n'.repeat(60));
     expect(await box(page).evaluate((box) => box.scrollHeight - box.clientHeight)).toBeLessThanOrEqual(0);
 });
-
-for (const isOverHttps of [true, false]) {
-    test(`"Copy" copies the code ${isOverHttps ? 'with the clipboard' : 'on plain http too'}`, async ({ page }) => {
-        // A stand-in, so the tests never touch the real clipboard. Browsers offer
-        // "navigator.clipboard" only over https and on localhost.
-        await page.addInitScript((isOverHttps) => {
-            const writeText = async (text) => (window.copied = text);
-            Object.defineProperty(navigator, 'clipboard', { value: isOverHttps ? { writeText } : undefined });
-
-            document.execCommand = (command) => {
-                const { value, selectionStart, selectionEnd } = document.activeElement;
-                window.copied = `${command}: ${value.slice(selectionStart, selectionEnd)}`;
-
-                return true;
-            };
-        }, isOverHttps);
-
-        await writeAs(page, 'Secret Admirer');
-        await send(page, unique());
-        const code = await page.locator('strong').textContent();
-        expect(code).toMatch(/^[A-HJKMNP-Z2-9]{5}-[A-HJKMNP-Z2-9]{5}$/);
-
-        await button(page, 'Copy').tap();
-        await expect(button(page, 'Copied')).toBeVisible();
-        expect(await page.evaluate(() => window.copied)).toBe(isOverHttps ? code : `copy: ${code}`);
-        await expect(button(page, 'Copy')).toBeVisible();
-    });
-}

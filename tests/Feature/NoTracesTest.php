@@ -10,13 +10,14 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use RuntimeException;
+use Tests\FakeGoogle;
 use Tests\OldPicture;
 use Tests\TestCase;
 use Tests\Visitor;
 
 /**
- * Check 21: someone uses every page. Then nothing the site keeps, in any table or file,
- * says who that was.
+ * Check 21: someone uses every page. Then nothing the site keeps, in any table or file, says
+ * who that was, except the confession itself.
  */
 class NoTracesTest extends TestCase
 {
@@ -26,6 +27,8 @@ class NoTracesTest extends TestCase
 
     // Not the examples from the how-to animation, because those are in the site's own files.
     private const NAME = 'Somebody Else';
+
+    private const EMAIL = 'some.person@gmail.com';
 
     private const TEXT = 'A text that only this test sends.';
 
@@ -55,21 +58,22 @@ class NoTracesTest extends TestCase
     {
         Route::get('/_test/error', fn () => throw new RuntimeException('Something broke.'));
 
-        $visitor = (new Visitor($this, self::IP))->writeAs(self::NAME);
+        $visitor = (new Visitor($this, self::IP))->logInWithGoogle(self::EMAIL)->writeAs(self::NAME);
         $visitor->send(self::TEXT)->assertExactJson(['saved' => true]);
-        $code = $visitor->code();
         $picture = OldPicture::add(DB::table('confessions')->sole('id')->id);
 
-        foreach (['/', '/privacy', '/write', '/mine', $picture] as $page) {
+        foreach (['/', '/privacy', '/name', '/write', '/sent', '/mine'] as $page) {
             $visitor->get($page)->assertOk();
         }
 
         $visitor->get('/_test/error')->assertServerError();
-        $visitor->post('/mine', ['code' => 'WRONG-CODE2'])->assertUnprocessable();
-        $visitor->post('/mine', ['code' => $code])->assertRedirect('/mine#top');
-        $visitor->post('/mine/hide')->assertRedirect('/mine');
+        $visitor->post('/logout')->assertRedirect('/');
+        $visitor->get('/login/google/callback?error=access_denied')->assertRedirect('/');
+        // Someone who logs in and sends nothing.
+        $visitor->logInWithGoogle('another.person@gmail.com');
         $visitor->post('/admin/login', ['email' => 'guess@example.com', 'password' => 'a guess'])->assertUnprocessable();
         $visitor->logIn();
+        $visitor->get($picture)->assertOk();
         $visitor->get('/admin')->assertOk()->assertSeeText(self::TEXT);
         $this->assertStringContainsString(self::TEXT, $visitor->get('/admin/csv')->assertOk()->streamedContent());
         $visitor->post('/admin/delete', ['confession' => 0])->assertRedirect('/admin?page=1');
@@ -79,16 +83,21 @@ class NoTracesTest extends TestCase
         // It looked in the right places.
         $this->assertStringContainsString(self::TEXT, $kept['the table confessions']);
         $this->assertStringContainsString('Something broke.', $kept['the file laravel.log']);
-        $this->assertCount(5, preg_grep('/^the file limits/', array_keys($kept)), 'Two counts, when each runs out, and when old ones were last deleted');
+        $this->assertCount(3, preg_grep('/^the file limits/', array_keys($kept)), 'A count, when it runs out, and when old ones were last deleted');
 
         foreach ($kept as $place => $content) {
-            foreach ([...$this->formsOf(self::IP), Visitor::BROWSER, 'TestBrowser', 'SomePhone', $code, str_replace('-', '', $code)] as $private) {
-                $this->assertStringNotContainsStringIgnoringCase($private, $content, "In {$place}");
+            $private = [
+                ...$this->formsOf(self::IP), Visitor::BROWSER, 'TestBrowser', 'SomePhone',
+                'another.person', 'Another Person', FakeGoogle::account('another.person@gmail.com')['sub'],
+            ];
+
+            // Only a confession says who sent it.
+            if ($place !== 'the table confessions') {
+                $private = [...$private, self::TEXT, self::NAME, 'some.person', 'Some Person', FakeGoogle::account(self::EMAIL)['sub']];
             }
 
-            if ($place !== 'the table confessions') {
-                $this->assertStringNotContainsStringIgnoringCase(self::TEXT, $content, "In {$place}");
-                $this->assertStringNotContainsStringIgnoringCase(self::NAME, $content, "In {$place}");
+            foreach ($private as $words) {
+                $this->assertStringNotContainsStringIgnoringCase($words, $content, "In {$place}");
             }
         }
     }

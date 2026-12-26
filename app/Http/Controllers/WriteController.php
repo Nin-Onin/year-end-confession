@@ -4,10 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Confessions\Confessions;
 use App\Confessions\Manila;
-use App\Confessions\MyName;
-use App\Confessions\MyNames;
+use App\Confessions\Sender;
 use App\Confessions\Text;
-use DateTimeInterface;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -27,6 +25,8 @@ class WriteController extends Controller
 
     public const NOT_SENT = 'Not sent. Your message is still here. Check your connection and try again.';
 
+    public const LOGGED_OUT = "You're logged out. Your message is still here. Log in again, then send it.";
+
     public function __construct(private readonly Confessions $confessions) {}
 
     public static function tooLong(): string
@@ -36,21 +36,23 @@ class WriteController extends Controller
 
     public function show(Request $request): Response|RedirectResponse
     {
-        $mine = MyNames::from($request)->current();
+        $sender = Sender::from($request);
 
-        if ($mine === null) {
+        if ($sender->name === null) {
             return redirect('/name');
         }
 
-        return self::page($mine->name, isOpen: $this->confessions->isOpen());
+        return self::page($sender->name, $sender->email, isOpen: $this->confessions->isOpen());
     }
 
     public function store(Request $request): JsonResponse|RedirectResponse|Response
     {
-        // People can't see this field, so only a bot fills it in. Answer as if it
-        // worked, and save nothing (SPEC.md, section 11).
-        if ($request->filled('subject')) {
-            return $this->sent($request, MyNames::from($request)->current(), now());
+        $sender = Sender::from($request);
+
+        // The login has ended since this page was opened, or another account is logged in now.
+        // Saving would put these words under the wrong person's name, or under nobody's.
+        if ($sender === null || $sender->email !== $request->post('account')) {
+            return $this->refuse($request, self::LOGGED_OUT, 401, step: 'login');
         }
 
         $confession = Text::confession($request->post('confession'));
@@ -65,46 +67,34 @@ class WriteController extends Controller
         }
 
         // If an earlier try got through before Onin turned this off, say so.
-        if (! $this->confessions->isOpen() && ! $this->confessions->findSent($confession, $submitKey)) {
+        if (! $this->confessions->isOpen() && ! $this->confessions->findSent($sender, $confession, $submitKey)) {
             return $this->refuse($request, Confessions::CLOSED, 403, isOpen: false);
         }
 
         // Without the script, "Send to ONIN" and "Keep writing" are posts too.
         if ($request->post('step') !== 'send') {
-            return self::pageFrom($request, isConfirming: $request->post('step') === 'review');
+            return self::pageFrom($request, step: $request->post('step') === 'review' ? 'confirm' : 'write');
         }
 
         // The name comes from the page and not from the cookie, so what the page says
         // is what's saved, even if another tab has changed the name since.
-        $names = MyNames::from($request);
-        $name = Text::name($request->post('anonymous_name'));
+        $name = Text::name($request->post('preferred_name'));
 
         if ($name === '' || Text::length($name) > config('confession.name_max')) {
-            return $request->expectsJson() ? $this->refuse($request, NameController::BLANK) : redirect('/name');
+            return $this->refuse($request, NameController::BLANK);
         }
 
-        // The cookie with this name's code is gone, for example after "Hide from this
-        // device" in another tab. Give the browser a new code before saving anything,
-        // or the confession could end up under a code that nobody has.
-        if (($mine = $names->named($name)) === null) {
-            $names->writeAs($name);
+        $saved = $this->confessions->save($sender->called($name), $confession, $submitKey);
 
-            return $this->askAgain($request)->withCookie($names->cookie());
-        }
+        // What the Sent page has to show. A retry gives back the row from the first try, so
+        // the name can be an older one.
+        $request->session()->put('sent', [
+            'name' => $saved->preferred_name,
+            'email' => $sender->email,
+            'at' => Manila::time($saved->confessed_at)->toIso8601String(),
+        ]);
 
-        $saved = $this->confessions->save($mine, $confession, $submitKey);
-
-        // A retry gives back the row from the first try. If the sender changed names
-        // in between, that row is under the old one.
-        $sentAs = $names->withCodeHash($saved->code_hash) ?? $mine;
-        $response = $this->sent($request, $sentAs, $saved->confessed_at);
-
-        if ($sentAs !== $names->current()) {
-            $names->putFirst($sentAs);
-            $response->withCookie($names->cookie());
-        }
-
-        return $response;
+        return $request->expectsJson() ? response()->json(['saved' => true]) : redirect('/sent');
     }
 
     /**
@@ -120,34 +110,19 @@ class WriteController extends Controller
             return response()->json(['again' => $status === 419, 'token' => csrf_token()], $status);
         }
 
-        return self::pageFrom($request, self::NOT_SENT, $status, isConfirming: $request->post('step') !== 'edit');
+        return self::pageFrom($request, self::NOT_SENT, $status, step: $request->post('step') === 'edit' ? 'write' : 'confirm');
     }
 
-    /**
-     * Remembers what the Sent page has to show, and sends the visitor there.
-     */
-    private function sent(Request $request, ?MyName $as, DateTimeInterface|string $at): JsonResponse|RedirectResponse
-    {
-        $request->session()->put('sent', [
-            'code_hash' => $as?->code->hash(),
-            'at' => Manila::time($at)->toIso8601String(),
-        ]);
-
-        return $request->expectsJson() ? response()->json(['saved' => true]) : redirect('/sent');
-    }
-
-    private function refuse(Request $request, string $message, int $status = 422, bool $isOpen = true): JsonResponse|Response
-    {
+    private function refuse(
+        Request $request,
+        string $message,
+        int $status = 422,
+        bool $isOpen = true,
+        string $step = 'write',
+    ): JsonResponse|Response {
         return $request->expectsJson()
-            ? response()->json(['refused' => $message, 'isOpen' => $isOpen], $status)
-            : self::pageFrom($request, $message, $status, $isOpen);
-    }
-
-    private function askAgain(Request $request): JsonResponse|Response
-    {
-        return $request->expectsJson()
-            ? response()->json(['again' => true, 'token' => csrf_token()], 409)
-            : self::pageFrom($request, isConfirming: true);
+            ? response()->json(['refused' => $message, 'isOpen' => $isOpen, 'isLoggedIn' => $step !== 'login'], $status)
+            : self::pageFrom($request, $message, $status, $isOpen, $step);
     }
 
     /**
@@ -158,35 +133,41 @@ class WriteController extends Controller
         ?string $message = null,
         int $status = 200,
         bool $isOpen = true,
-        bool $isConfirming = false,
+        string $step = 'write',
     ): Response {
         return self::page(
-            Text::name($request->post('anonymous_name')),
+            Text::name($request->post('preferred_name')),
+            Text::name($request->post('account')),
             Text::confession($request->post('confession')),
             self::submitKey($request),
             $message,
             $status,
             $isOpen,
-            $isConfirming,
+            $step,
         );
     }
 
+    /**
+     * @param  string  $step  Which buttons are under the text: "write", "confirm" or "login".
+     */
     private static function page(
         string $name,
+        string $email,
         string $confession = '',
         ?string $submitKey = null,
         ?string $message = null,
         int $status = 200,
         bool $isOpen = true,
-        bool $isConfirming = false,
+        string $step = 'write',
     ): Response {
         return response()->view('write', [
             'name' => $name,
+            'email' => $email,
             'confession' => $confession,
             'submitKey' => $submitKey ?? (string) Str::uuid(),
             'message' => $message ?? ($isOpen ? null : Confessions::CLOSED),
             'isOpen' => $isOpen,
-            'isConfirming' => $isConfirming,
+            'step' => $step,
         ], $status);
     }
 

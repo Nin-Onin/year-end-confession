@@ -11,8 +11,8 @@ use Tests\TestCase;
 use Tests\Visitor;
 
 /**
- * SPEC.md, check 27: senders can't add pictures, and the ones from before still show.
- * PicturesTableTest covers the table itself.
+ * SPEC.md, check 27: senders can't add pictures, and nobody but Onin can open the ones from
+ * before. AdminPageTest covers what Onin sees, and PicturesTableTest the table itself.
  */
 class PicturesTest extends TestCase
 {
@@ -44,52 +44,17 @@ class PicturesTest extends TestCase
         $this->assertSame([1, 0], [DB::table('confessions')->count(), DB::table('pictures')->count()]);
     }
 
-    public function test_pictures_from_before_show_in_order_under_their_confession(): void
+    public function test_for_everyone_but_onin_a_picture_does_not_exist(): void
     {
-        $sizes = [[40, 30], [30, 50], [20, 60]];
         $this->visitor->send('Look');
-        $addresses = array_map(fn (array $size): string => OldPicture::add($this->confession(), ...$size), $sizes);
+        $picture = OldPicture::add(DB::table('confessions')->sole('id')->id);
 
-        $page = $this->visitor->get('/mine')->assertSeeText('Look')->getContent();
-        preg_match_all('~<img\s+src="(/pictures/[^"]+)"\s+width="(\d+)"\s+height="(\d+)"~', $page, $shown);
-
-        $this->assertSame($addresses, $shown[1]);
-        $this->assertSame($sizes, array_map(null, array_map(intval(...), $shown[2]), array_map(intval(...), $shown[3])));
-
-        foreach ($addresses as $i => $address) {
-            $picture = $this->visitor->get($address)->assertOk()->assertHeader('Content-Type', 'image/jpeg');
-
-            $this->assertSame($sizes[$i], array_slice(getimagesizefromstring($picture->getContent()), 0, 2));
-            // Otherwise the phone would still have it after "Hide from this device".
-            $this->assertStringContainsString('no-store', $picture->headers->get('Cache-Control'));
+        // The one who sent the confession, and someone who isn't logged in at all.
+        foreach ([$this->visitor, new Visitor($this)] as $visitor) {
+            $doesNotExist = $visitor->get('/pictures/'.Str::uuid())->assertNotFound()->getContent();
+            $this->assertSame($doesNotExist, $visitor->get($picture)->assertNotFound()->getContent());
         }
-    }
 
-    public function test_only_a_browser_with_the_code_can_open_a_picture(): void
-    {
-        $this->visitor->send('Look');
-        $picture = OldPicture::add($this->confession());
-
-        // Someone who uses the same name and has sent something too.
-        $other = (new Visitor($this))->writeAs('Secret Admirer');
-        $other->send('Hello');
-
-        $doesNotExist = $other->get('/pictures/'.Str::uuid())->assertNotFound()->getContent();
-        $this->assertSame($doesNotExist, $other->get($picture)->assertNotFound()->getContent());
-        (new Visitor($this))->get($picture)->assertNotFound();
-
-        $other->post('/mine', ['code' => $this->visitor->code()]);
-        $other->get($picture)->assertOk();
-
-        $other->post('/mine/hide');
-        $other->get($picture)->assertNotFound();
-    }
-
-    /**
-     * The id of the only confession so far.
-     */
-    private function confession(): int
-    {
-        return DB::table('confessions')->sole('id')->id;
+        (new Visitor($this))->logIn()->get($picture)->assertOk();
     }
 }

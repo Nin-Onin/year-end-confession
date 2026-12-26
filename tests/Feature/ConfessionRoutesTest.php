@@ -55,6 +55,8 @@ class ConfessionRoutesTest extends TestCase
             'GET /admin',
             'GET /admin/csv',
             'GET /admin/login',
+            'GET /login/google',
+            'GET /login/google/callback',
             'GET /mine',
             'GET /name',
             'GET /pictures/{picture}',
@@ -65,8 +67,7 @@ class ConfessionRoutesTest extends TestCase
             'POST /admin/login',
             'POST /admin/logout',
             'POST /admin/switch',
-            'POST /mine',
-            'POST /mine/hide',
+            'POST /logout',
             'POST /name',
             'POST /write',
         ], $this->routes()

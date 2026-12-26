@@ -2,6 +2,8 @@
 
 The phases come from SPEC.md, Part 2, section 14. Do one phase, then stop and wait for Onin.
 
+Phases 1 to 6 made the anonymous site, with private codes for reading later. Phase 7 took all of that out. The newest results are there.
+
 ## Phase 1: Foundation
 
 - [x] Deny rule for .env, and the project rules in CLAUDE.md
@@ -26,8 +28,6 @@ Run the browser tests with `npm run test:browser`, never at the same time as `ph
 
 Onin approved these, and they aren't in SPEC.md:
 
-- A code opened with "Have a code?" is for reading only. Writing under the same name in that browser gets a new code.
-- A name over 40 characters: "That's over 40 characters. Shorten it a little and try again."
 - "Copy" says "Copied" for two seconds, and "Yes, send it" says "Sending…" while it sends.
 - The other five hints: "I've been thinking about…" (Thought), "If you ask me, I think…" (Opinion), "I've always admired how you…" (Admiration), "It bothered me when you…" (Displeasure) and "I think you could be better at…" (Criticism).
 
@@ -84,62 +84,23 @@ The times are at the top of `resources/js/how-to.js`. What moves is at the end o
 
 ## Phase 6: Final checks
 
-- [x] Checks 1 to 21, 27 and 28 in section 15, on a built version. The results are below.
+- [x] Checks 1 to 21, 27 and 28 in section 15, on a built version. All passed. The newest results are under Phase 7.
 - [x] Review against the spec in each of the four roles from section 1. What it found is fixed.
 - [x] Text at twice its size: no word breaks and nothing sticks out, from 320 px wide. The layout check now looks at this on every screen.
 - [x] README
-
-### Results of the checks, 26 December 2026
-
-Run again after the changes at the end of this file. All 178 PHP tests pass, and all 149 browser tests in Chromium and WebKit. Check 10 runs only in Chromium: any limit would be on the server, so one browser is enough.
-
-"B" is a browser test (`tests/Browser`) and "P" a PHP test (`tests/Feature`).
-
-| Check | Result | Evidence |
-|---|---|---|
-| 1. Four taps to send | Passed | B `sending`: on a 360 × 640 screen, with no account |
-| 2. Same name, two browsers | Passed | B `my-confessions`, P `MyConfessionsTest` |
-| 3. Codes, right and wrong | Passed | B `my-confessions`, P `WrongCodesTest`: after 10 wrong codes even a right one waits 10 minutes |
-| 4. Nothing of other senders | Passed | B `my-confessions` searches every address, header and page that the second browser gets |
-| 5. No edit or delete for senders | Passed | P `ConfessionRoutesTest`, `ConfessionsTableTest`, `PicturesTableTest`. B `layout` looks for such a button on every screen. The triggers are on in the real tables too. |
-| 6. No network, then again | Passed | B `nothing-is-lost`: the text stays, and one row is saved |
-| 7. Back, and send again | Passed | B `sending`, `back-button`: both are saved |
-| 8. Shown exactly as typed | Passed | B `sending`, `admin`, P `SendingTest`, `AdminPageTest` |
-| 9. 5,000 characters | Passed | B `sending`, P `SendingTest`, `ConfessionsTableTest`: 5,001 are refused and stay in the box |
-| 10. 100 in a row | Passed | B `a-hundred-in-a-row`, only in Chromium: 100 rows, no warning, no wait |
-| 11. 2 January 2027 | Passed | B `sending`, P `WelcomePageTest` |
-| 12. Switched off | Passed | B `nothing-is-lost`, `admin`, P `SendingTest` |
-| 13. Hide from this device | Passed | B `my-confessions`, `back-button`, P `MyConfessionsTest` |
-| 14. Login needed, no register | Passed | B `admin`, `back-button`, P `LoginTest`, `ConfessionRoutesTest` |
-| 15. 1,000 confessions | Passed | P `AdminPageTest`: 25 on a page, newest first, Manila time, three columns |
-| 16. CSV in Excel | Passed | P `AdminPageTest`. Opened in Excel 16 on 25 December: a heading and 11 confessions, and no formula ran. The file is made the same way since then. |
-| 17. Nothing sideways | Passed | B `screens`, `how-to`: every screen at 11 widths from 320 to 1440 px |
-| 18. Light and dark | Passed | B `theme`, P `ThemeTest`, and `screens` in both |
-| 19. The animation | Passed | B `how-to` |
-| 20. Size and speed | Passed | Lighthouse for phones: 99 to 100 on Welcome and Write, and accessibility 100 on both. About one run in four gave 72 to 78, because Chrome itself stood still for a moment on this computer: the trace shows no work of the page in that time. The first load is 144 and 145 KB, and 250 is allowed. |
-| 21. No traces | Passed | P `NoTracesTest`. All tables and files were also searched after the browser tests: 264 confessions, 16 pictures and the logs of every test server, with no IP address, browser name or copied confession in them. In the real database, only the structure and counts were read, never a confession. |
-| 27. No new pictures, and old ones stay private | Passed | B `pictures`, `admin`, P `PicturesTest` |
-| 28. Delete asks first, and removes only that one | Passed | B `admin`, P `AdminPageTest`, `ConfessionsTableTest`, `LoginTest` |
-
-Checks 22 to 26 wait for the live site: the link in Messenger, 100 people in one minute, the scheduled read of the database, https with secure cookies, and a real iPhone and Android phone.
 
 ### What the review found
 
 Fixed. All but the last two have a test, and those two were tried by hand:
 
-- After a name change, the Sent page showed the new name with a code that opens nothing.
-- Under the name "send", pictures were left out without a word, and went along with the next confession.
-- A file made to do harm could open as a much bigger picture than allowed.
-- With `SESSION_LIFETIME` or `DB_SSLMODE` left empty in `.env`, nobody would have seen their code, and confessions could have traveled without encryption.
+- With `SESSION_LIFETIME` or `DB_SSLMODE` left empty in `.env`, the site wouldn't have worked, and confessions could have traveled without encryption.
 - With confessions turned off, Sent still offered "Write another", and Name showed "Continue" again after an error.
 - Wide pictures were squeezed on Write.
 - Laravel's own page at `/up` loaded things from other sites. It's gone.
 - When the database didn't answer at all, visitors could wait 30 seconds and get no page. Now "Something went wrong" shows within 15.
-- `composer run setup` made a new `APP_KEY`. On a copied project that would have broken every code. Now it leaves `.env` alone.
+- `composer run setup` made a new `APP_KEY`. On a copied project that would have logged everybody out. Now it leaves `.env` alone.
 
 Onin then opened the site on his Android phone, inside Messenger, and the pages had no design. When `composer run dev` was stopped with Ctrl+C, its file `public/hot` had stayed behind, and it sent the phone to a dev server that was gone. Other devices now always get the built version, and that has a test too.
-
-Left as it is: someone who sends many guesses at exactly the same moment gets a few more than 10. A code is 10 characters long, out of 31 different ones, so a few more guesses don't help.
 
 ## Changes after Phase 6
 
@@ -171,3 +132,59 @@ The database still refuses every other delete. The migration `let_onin_delete_a_
 "Download CSV" used to fail on Windows once the file was bigger than 2 MB. That's fixed too, with a test (`DevServerTest`).
 
 - [ ] Onin changes one line in `.env` to `APP_NAME="Say It to Onin"`, and can delete the two lines that start with `PICTURES_`.
+
+## Phase 7: Google login
+
+Onin decided this on 26 December 2026: the site isn't anonymous anymore, everyone logs in with Google, and Onin can see who wrote.
+
+- [x] "Continue with Google" is the way in. Nobody can write or read without it.
+- [x] Everything anonymous is gone from the design, the texts and the code: the old button, the anonymous name, the private codes, "Have a code?" and "Hide from this device".
+- [x] Senders pick a preferred name. "What should Onin call you?"
+- [x] Every confession is saved with the Google name, email and ID number of its sender. The migration `say_who_sent_a_confession` ran on the real table too.
+- [x] Onin's table has "Preferred Name", with an eye button that shows and hides the Google name and email. The CSV has them too.
+- [x] People read that Onin sees their Google name and email before they log in, while they pick a name, and once more before they send.
+- [x] Someone who was logged out while writing keeps the text. One person's words are never saved under another person's account.
+- [x] In the browsers inside Messenger, Facebook and Instagram, where Google refuses its login, the site says how to open it in Chrome or Safari.
+- [x] New tests, and every screen looked at again
+- [ ] Onin makes the two Google keys and puts them in `.env`. README.md has the steps. Until then, "Continue with Google" shows an error page.
+- [ ] Onin tries the real login. The tests can't: in them, a stand-in plays Google's part.
+
+The 3 confessions from before are still there, exactly as they were. They have no Google account, so they have no eye. Their senders can't open them anymore, because the codes are gone.
+
+### Results of the checks, 26 December 2026
+
+On a built version, after everything above. All 220 PHP tests pass, and all 165 browser tests in Chromium and WebKit. Check 10 runs only in Chromium: any limit would be on the server, so one browser is enough.
+
+"B" is a browser test (`tests/Browser`) and "P" a PHP test (`tests/Feature`).
+
+| Check | Result | Evidence |
+|---|---|---|
+| 1. Four taps to send | Passed | B `sending`: on a 360 × 640 screen, besides Google's own page |
+| 2. Same name, two people | Passed | B `my-confessions`, P `MyConfessionsTest` |
+| 3. Same Google account in another browser | Passed | B `my-confessions`, P `MyConfessionsTest` |
+| 4. Nothing of other senders | Passed | B `my-confessions` searches every address, header and page that the second browser gets |
+| 5. No edit or delete for senders | Passed | P `ConfessionRoutesTest`, `ConfessionsTableTest`, `PicturesTableTest`. B `layout` looks for such a button on every screen. The triggers are on in the real tables too. |
+| 6. No network, then again | Passed | B `nothing-is-lost`: the text stays, and one row is saved |
+| 7. Back, and send again | Passed | B `sending`, `back-button`: both are saved |
+| 8. Shown exactly as typed | Passed | B `sending`, `admin`, P `SendingTest`, `AdminPageTest` |
+| 9. 5,000 characters | Passed | B `sending`, P `SendingTest`, `ConfessionsTableTest`: 5,001 are refused and stay in the box |
+| 10. 100 in a row | Passed | B `a-hundred-in-a-row`, only in Chromium: 100 rows, no warning, no wait |
+| 11. 2 January 2027 | Passed | B `sending`, P `WelcomePageTest` |
+| 12. Switched off | Passed | B `nothing-is-lost`, `admin`, P `SendingTest` |
+| 13. Log out | Passed | B `my-confessions`, `back-button`, P `MyConfessionsTest`, `GoogleLoginTest` |
+| 14. Login needed on /admin, no register | Passed | B `admin`, `back-button`, P `LoginTest`, `ConfessionRoutesTest` |
+| 15. 1,000 confessions | Passed | P `AdminPageTest`: 25 on a page, newest first, Manila time, three columns |
+| 16. CSV in Excel | Passed | P `AdminPageTest`. A file with made-up rows was opened in Excel again, with the two new columns, and no formula ran. |
+| 17. Nothing sideways | Passed | B `screens`, `how-to`: every screen at 11 widths from 320 to 1440 px, also with a very long email address |
+| 18. Light and dark | Passed | B `theme`, P `ThemeTest`, and `screens` in both |
+| 19. The animation | Passed | B `how-to` |
+| 20. Size and speed | Passed, with a remark | The first load is 149 and 150 KB, and 250 is allowed. Lighthouse for phones: 100 on Welcome and 97 to 100 on Write, with the setting that [its documentation](https://github.com/GoogleChrome/lighthouse/blob/main/docs/throttling.md) suggests for a computer as slow as this one was then (2 times slower). With the usual setting (4 times), Welcome got 93 to 99 in seven runs, and Write 88 to 99 in nine, three of them under 90. Accessibility is 100 on both. Measure again on the live site. |
+| 21. No traces | Passed | P `NoTracesTest`. All test tables and the logs of the test servers were also searched after 590 made-up confessions. Google accounts are only in the `confessions` table, and IP addresses and browser names are nowhere. |
+| 27. No new pictures, and old ones stay private | Passed | B `admin`, P `PicturesTest` |
+| 28. Delete asks first, and removes only that one | Passed | B `admin`, P `AdminPageTest`, `ConfessionsTableTest`, `LoginTest` |
+| 29. Nobody writes without Google's login | Passed, with a stand-in for Google | B `google-login`, P `GoogleLoginTest`, `SendingTest`, `NothingIsLostTest`. Not tried with the real Google, because the keys are still missing. |
+| 30. The eye | Passed | B `admin`, P `AdminPageTest` |
+
+An accessibility check (axe-core) found no mistakes in 21 pages and states, in light and dark, at 360 and 1440 px.
+
+Checks 22 to 26 wait for the live site: the link in Messenger, 100 people in one minute, the scheduled read of the database, https with secure cookies, and a real iPhone and Android phone with Google's real login.

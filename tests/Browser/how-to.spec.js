@@ -98,7 +98,7 @@ test('check 19: each step shows what the spec says', async ({ page }) => {
     const picture = pictures(page);
 
     // The name types itself, and a tap mark presses Continue.
-    await expect(picture).toContainText('Your anonymous name');
+    await expect(picture).toContainText('What should Onin call you?');
     await expect(typed(page)).toHaveText('');
     await goTo(1.1);
     await expect(typed(page)).toHaveText(/^Frie?$/);
@@ -207,7 +207,7 @@ test('check 19: with reduced motion on, it is three still pictures with their ca
 
     const expectStill = async () => {
         await expect(howTo(page).getByRole('listitem')).toHaveText([
-            `${PICK} December 2026 28 Your anonymous name Friend Continue`,
+            `${PICK} December 2026 28 What should Onin call you? Friend Continue`,
             `${WRITE} December 2026 28 ${MESSAGE} Send to ONIN`,
             `${READ} How to use 28 Dec 2026 Friend ${MESSAGE}`,
         ]);
@@ -374,11 +374,11 @@ test('the main button works even if the script never loads', async ({ page }) =>
     await page.goto('/');
 
     // The first picture is there, with the three captions.
-    await expect(pictures(page)).toHaveText(/Your anonymous name\s+Friend\s+Continue/);
+    await expect(pictures(page)).toHaveText(/What should Onin call you\?\s+Friend\s+Continue/);
     await expect(howTo(page).getByRole('listitem')).toHaveText([PICK, WRITE, READ].map((caption) => new RegExp(`^\\s*${caption}`)));
     await expect(button(page, 'Pause')).toBeHidden();
-    await button(page, 'Message as Anonymous').tap();
-    await expect(page.getByLabel('Your anonymous name')).toBeVisible();
+    await button(page, 'Continue with Google').tap();
+    await expect(page).toHaveTitle("Google's login page");
 });
 
 test('with text at twice its size, the captions stay apart and the date stays whole', async ({ page }) => {

@@ -1,5 +1,5 @@
 import { WALL } from './layout.js';
-import { button, expect, logIn, sendAndGetCode, test, unique, writeAs } from './site.js';
+import { button, expect, logIn, sendAndWait, test, unique, writeAs } from './site.js';
 
 /*
  * SPEC.md, section 15, check 18: light and dark. The tests in screens.spec.js look at every
@@ -45,7 +45,7 @@ for (const [phone, choice] of [
         };
 
         await writeAs(page, 'Secret Admirer');
-        await sendAndGetCode(page, text);
+        await sendAndWait(page, text);
         await look(['/', '/name', '/write', '/sent', '/mine', '/privacy', '/no-such-page', '/admin/login']);
         await logIn(page, text);
         await look(['/admin']);
@@ -81,7 +81,7 @@ test('check 18: Back opens a page in the last choice from the start', async ({ p
     await expect(page.getByRole('heading', { name: 'What Onin can see' })).toBeVisible();
     await button(page, 'Dark').tap();
     await page.goBack();
-    await expect(button(page, 'Message as Anonymous')).toBeVisible();
+    await expect(button(page, 'Continue with Google')).toBeVisible();
 
     expect(await page.evaluate(() => window.startsIn)).toBe('dark');
 });

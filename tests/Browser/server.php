@@ -10,6 +10,7 @@
  */
 
 use App\Confessions\Confessions;
+use App\Confessions\Sender;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Database\Query\Builder;
@@ -20,6 +21,7 @@ use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\Str;
 use Pdo\Pgsql;
 use Tests\AppTestSchema;
+use Tests\FakeGoogle;
 use Tests\OldPicture;
 
 $root = dirname(__DIR__, 2);
@@ -29,7 +31,7 @@ if ($path !== '/' && is_file($root.'/public'.$path)) {
     return false; // PHP's server sends the file itself.
 }
 
-// Each test acts as a network of its own, so wrong codes in one can't lock
+// Each test acts as a network of its own, so failed logins in one can't lock
 // another out.
 if (isset($_SERVER['HTTP_X_TEST_NETWORK'])) {
     $_SERVER['REMOTE_ADDR'] = $_SERVER['HTTP_X_TEST_NETWORK'];
@@ -44,8 +46,8 @@ require $root.'/vendor/autoload.php';
 
 $app = require $root.'/bootstrap/app.php';
 
-// A folder of its own, so these tests can't lock Onin out of his own site for
-// typing wrong codes, and so their log can be searched.
+// A folder of its own, so these tests can't lock Onin out of his own site with
+// failed logins, and so their log can be searched.
 $storage = $root.'/storage/framework/testing/browser-'.$_SERVER['SERVER_PORT'];
 foreach (['logs', 'framework/views', 'framework/cache'] as $folder) {
     is_dir("$storage/$folder") || mkdir("$storage/$folder", recursive: true);
@@ -76,6 +78,14 @@ $app->booted(function () use ($app, $storage): void {
         config(['database.connections.pgsql.sslmode' => 'broken, so connecting fails at once']);
     }
 
+    // Nobody here talks to Google.
+    config([
+        'app.url' => 'http://'.$_SERVER['HTTP_HOST'],
+        'services.google.client_id' => 'the-id-of-the-tests',
+        'services.google.client_secret' => 'the-secret-of-the-tests',
+    ]);
+    FakeGoogle::takeOver();
+
     // All tests share one switch and one table. So a test can ask for a switch of its own,
     // and for Onin to see only its confessions. tests/Feature covers the real switch and
     // the whole table.
@@ -103,7 +113,7 @@ $app->booted(function () use ($app, $storage): void {
 
             return $words === null
                 ? parent::newestFirst()
-                : parent::newestFirst()->whereRaw('strpos(anonymous_name || confession, ?) > 0', [$words]);
+                : parent::newestFirst()->whereRaw('strpos(preferred_name || confession, ?) > 0', [$words]);
         }
 
         private function switchedOff(): string
@@ -117,14 +127,48 @@ $app->booted(function () use ($app, $storage): void {
     // Visitors shouldn't see this one, because the site opens an expired page again.
     Route::get('/_test/expired', fn () => response()->view('errors.419', status: 419));
 
+    // Plays Google's login page. FakeGoogle takes the email as the code.
+    Route::get(FakeGoogle::LOGIN_PAGE, fn (Request $request) => <<<HTML
+        <!DOCTYPE html>
+        <meta name="viewport" content="width=device-width">
+        <title>Google's login page</title>
+        <form action="/login/google/callback">
+            <input type="hidden" name="state" value="{$request->str('state')->pipe(e(...))}">
+            <label>Email or phone <input name="code"></label>
+            <button>Next</button>
+        </form>
+        <a href="/login/google/callback?error=access_denied">Cancel</a>
+        HTML);
+
+    // Logs in without that page, to save time. google-login.spec.js goes the whole way.
+    Route::get('/_test/log-in', function (Request $request) {
+        $account = FakeGoogle::account($request->query('email'));
+
+        return response('')->withCookie(Sender::loggedIn($account['sub'], $account['name'], $account['email'])->cookie());
+    })->middleware('web');
+
     // An account for one test, so logging out in one can't log out another.
     Route::post('/_test/account', fn () => User::factory()->create(['email' => Str::uuid().'@example.com'])->email);
 
-    // Saves these confessions as they are, with any name and time.
+    // Saves these confessions as they are, with any name, Google account and time.
     Route::post('/_test/save', fn (Request $request) => DB::table('confessions')->insert(array_map(
-        fn (array $row): array => $row + ['code_hash' => str_repeat('0', 64), 'submit_key' => (string) Str::uuid()],
+        fn (array $row): array => $row + [
+            'google_id' => '1',
+            'google_name' => 'Maria Santos',
+            'google_email' => 'maria.santos@gmail.com',
+            'submit_key' => (string) Str::uuid(),
+        ],
         $request->json()->all(),
     )));
+
+    // Saves one from before the Google login. The table refuses that, so take its rule away
+    // for a moment.
+    Route::post('/_test/save-old', fn (Request $request) => DB::transaction(function () use ($request): void {
+        DB::statement('alter table confessions drop constraint confessions_have_a_sender');
+        DB::table('confessions')->insert($request->json()->all() + ['submit_key' => (string) Str::uuid()]);
+        DB::statement('alter table confessions add constraint confessions_have_a_sender
+            check (google_id is not null and google_email is not null) not valid');
+    }));
 
     // The saved rows whose confession contains this text.
     $rows = fn (Request $request): array => DB::select(

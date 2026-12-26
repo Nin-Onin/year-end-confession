@@ -34,7 +34,7 @@ return [
     */
 
     // An empty line in .env means 1440 too. As 0, it would end every session at once,
-    // and nobody would see their code.
+    // and nobody could log in.
     'lifetime' => (int) (env('SESSION_LIFETIME') ?: 1440),
 
     'expire_on_close' => env('SESSION_EXPIRE_ON_CLOSE', false),

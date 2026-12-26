@@ -14,6 +14,16 @@ return [
     |
     */
 
+    // README.md says where the first two come from. The address is in the settings on Google's
+    // side too, so the two have to match. Socialite puts APP_URL in front of it.
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect' => '/login/google/callback',
+        // In seconds. Without these, a page could wait for Google forever.
+        'guzzle' => ['connect_timeout' => 5, 'timeout' => 10],
+    ],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],

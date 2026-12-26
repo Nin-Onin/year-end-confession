@@ -7,6 +7,7 @@ use Illuminate\Support\Carbon;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\FakeConfessions;
 use Tests\TestCase;
+use Tests\Visitor;
 
 /**
  * SPEC.md, section 8: the date on the calendar, and which days are red.
@@ -18,9 +19,10 @@ class CalendarTest extends TestCase
     {
         $this->instance(Confessions::class, new FakeConfessions);
         $this->travelTo(Carbon::parse($utcTime, 'UTC'));
+        $visitor = (new Visitor($this))->logInWithGoogle('maria@gmail.com');
 
         foreach (['/', '/name', '/privacy', '/no-such-page'] as $path) {
-            $this->get($path)
+            $visitor->get($path)
                 ->assertSee("<span class=\"month\">{$month}</span>", false)
                 ->assertSee('<span class="'.($isRed ? 'day text-red' : 'day')."\">{$day}</span>", false);
         }

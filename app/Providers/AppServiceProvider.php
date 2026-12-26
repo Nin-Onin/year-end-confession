@@ -2,7 +2,7 @@
 
 namespace App\Providers;
 
-use App\Confessions\WrongGuesses;
+use App\Confessions\FailedLogins;
 use Illuminate\Foundation\Console\ServeCommand;
 use Illuminate\Foundation\DevCommands;
 use Illuminate\Support\ServiceProvider;
@@ -29,10 +29,10 @@ class AppServiceProvider extends ServiceProvider
         // out, and then "Download CSV" fails once the file is bigger than 2 MB.
         array_push(ServeCommand::$passthroughVariables, 'TEMP', 'TMP');
 
-        // After a page is sent, delete the counts of wrong guesses that have run out. If
+        // After a page is sent, delete the counts of failed logins that have run out. If
         // that fails, it's logged, and the page that was just sent stays as it is.
         $this->app->terminating(function (): void {
-            rescue(WrongGuesses::deleteOld(...));
+            rescue(FailedLogins::deleteOld(...));
         });
     }
 }

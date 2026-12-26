@@ -2,9 +2,10 @@
 
 namespace Tests;
 
-use App\Confessions\Code;
 use App\Confessions\Confessions;
+use App\Confessions\Sender;
 use Illuminate\Support\Collection;
+use stdClass;
 
 /**
  * Stands in for the database in tests that aren't about it.
@@ -18,13 +19,23 @@ final class FakeConfessions extends Confessions
         return $this->isOpen;
     }
 
-    public function nameFor(Code $code): ?string
+    public function save(Sender $from, string $confession, string $submitKey): stdClass
+    {
+        return (object) ['preferred_name' => $from->name, 'confessed_at' => now()];
+    }
+
+    public function findSent(Sender $from, string $confession, string $submitKey): ?stdClass
     {
         return null;
     }
 
-    public function sentWith(array $codes): Collection
+    public function sentBy(Sender $sender): Collection
     {
         return collect();
+    }
+
+    public function lastNameOf(Sender $sender): ?string
+    {
+        return null;
     }
 }

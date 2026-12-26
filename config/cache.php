@@ -22,7 +22,7 @@ return [
     | Limiter Store
     |--------------------------------------------------------------------------
     |
-    | The store that counts wrong codes (SPEC.md, section 11). It has a folder
+    | The store that counts failed logins (SPEC.md, section 11). It has a folder
     | of its own, so old counts can be deleted without touching anything else.
     |
     */

@@ -3,8 +3,10 @@
 namespace Tests;
 
 use App\Models\User;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
+use Laravel\Socialite\Facades\Socialite;
 
 /**
  * One visitor's browser. It keeps its own cookies from page to page, so a test can
@@ -16,6 +18,9 @@ final class Visitor
 
     /** @var array<string, string> */
     public array $cookies = [];
+
+    /** The Google account that is logged in. */
+    public string $email = '';
 
     public string $name = '';
 
@@ -54,6 +59,10 @@ final class Visitor
         app('session')->driver()->flush();
         app('cookie')->flushQueuedCookies();
         app('auth')->forgetGuards();
+        Socialite::forgetDrivers();
+        foreach (Route::getRoutes()->getRoutes() as $route) {
+            $route->flushController();
+        }
 
         $server = ['REMOTE_ADDR' => $this->ip, 'HTTP_USER_AGENT' => self::BROWSER];
 
@@ -64,7 +73,8 @@ final class Visitor
         $response = $this->test->call($method, $path, $fields, $this->cookies, $files, $server);
 
         foreach ($response->headers->getCookies() as $cookie) {
-            if ($cookie->isCleared()) {
+            // By the clock of the test. Symfony's isCleared() goes by the real one.
+            if ($cookie->getExpiresTime() !== 0 && $cookie->getExpiresTime() <= now()->getTimestamp()) {
                 unset($this->cookies[$cookie->getName()]);
             } else {
                 $this->cookies[$cookie->getName()] = $cookie->getValue();
@@ -85,10 +95,33 @@ final class Visitor
         return $this;
     }
 
+    /**
+     * Logs in with Google, the whole way. FakeGoogle plays Google's part.
+     */
+    public function logInWithGoogle(string $email): self
+    {
+        FakeGoogle::takeOver();
+        $this->email = $email;
+
+        $loginPage = $this->get('/login/google')->assertRedirectContains(FakeGoogle::LOGIN_PAGE)->headers->get('Location');
+        parse_str(parse_url($loginPage, PHP_URL_QUERY), $asked);
+        $back = http_build_query(['code' => $email, 'state' => $asked['state']]);
+        $this->get("/login/google/callback?{$back}")->assertRedirect('/name');
+
+        return $this;
+    }
+
+    /**
+     * Someone who isn't logged in yet does that first, with a Google account of their own.
+     */
     public function writeAs(string $name): self
     {
+        if ($this->email === '') {
+            $this->logInWithGoogle(Str::lower(Str::random(16)).'@gmail.com');
+        }
+
         $this->name = $name;
-        $this->post('/name', ['anonymous_name' => $name])->assertRedirect('/write');
+        $this->post('/name', ['preferred_name' => $name])->assertRedirect('/write');
 
         return $this;
     }
@@ -110,20 +143,11 @@ final class Visitor
     public function writeForm(string $confession, array $fields = []): array
     {
         return $fields + [
-            'anonymous_name' => $this->name,
+            'account' => $this->email,
+            'preferred_name' => $this->name,
             'confession' => $confession,
             'submit_key' => (string) Str::uuid(),
             'step' => 'send',
         ];
-    }
-
-    /**
-     * The code on the Sent page.
-     */
-    public function code(): string
-    {
-        preg_match('/[A-Z0-9]{5}-[A-Z0-9]{5}/', $this->get('/sent')->assertOk()->getContent(), $found);
-
-        return $found[0];
     }
 }

@@ -2,11 +2,12 @@
 
 namespace Tests\Feature;
 
-use App\Confessions\Code;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Tests\FakeGoogle;
 use Tests\TestCase;
 use Tests\Visitor;
 
@@ -26,24 +27,22 @@ class SendingTest extends TestCase
     {
         parent::setUp();
 
-        $this->visitor = (new Visitor($this))->writeAs('Secret Admirer');
+        $this->visitor = (new Visitor($this))->logInWithGoogle('maria.santos@gmail.com')->writeAs('Secret Admirer');
     }
 
-    public function test_it_saves_the_name_the_text_and_only_the_hash_of_the_code(): void
+    public function test_it_saves_the_name_the_text_and_the_google_account(): void
     {
         $this->visitor->send('Salamat, Onin.')->assertExactJson(['saved' => true]);
 
-        $row = (array) DB::table('confessions')->sole();
-        $code = $this->visitor->code();
-
-        $this->assertSame('Secret Admirer', $row['anonymous_name']);
-        $this->assertSame('Salamat, Onin.', $row['confession']);
-        $this->assertSame(hash_hmac('sha256', str_replace('-', '', $code), config('app.key')), $row['code_hash']);
-        $this->assertSame(
-            ['id', 'anonymous_name', 'confession', 'confessed_at', 'code_hash', 'submit_key'],
-            array_keys($row),
-        );
-        $this->assertStringNotContainsString(str_replace('-', '', $code), json_encode($row));
+        $this->assertSame([
+            'preferred_name' => 'Secret Admirer',
+            'confession' => 'Salamat, Onin.',
+            // Only confessions from before the Google login have a code.
+            'code_hash' => null,
+            'google_id' => FakeGoogle::account('maria.santos@gmail.com')['sub'],
+            'google_name' => 'Maria Santos',
+            'google_email' => 'maria.santos@gmail.com',
+        ], Arr::except((array) DB::table('confessions')->sole(), ['id', 'confessed_at', 'submit_key']));
     }
 
     /**
@@ -83,13 +82,29 @@ class SendingTest extends TestCase
     {
         $key = ['submit_key' => (string) Str::uuid()];
         $this->visitor->send('Hello', $key);
-        $code = $this->visitor->code();
 
-        // Two copies would show Onin that both names are one person.
         $this->visitor->writeAs('Seatmate')->send('Hello', $key)->assertExactJson(['saved' => true]);
 
         $this->assertSaved(['Hello']);
-        $this->visitor->get('/sent')->assertSeeText('As Secret Admirer,')->assertSeeText($code);
+        $this->visitor->get('/sent')->assertSeeText('As Secret Admirer,');
+    }
+
+    /**
+     * An old page is still open when the next person on this phone logs in. Both of them get
+     * their own confession, even with the same words.
+     */
+    public function test_a_retry_from_another_account_is_a_confession_of_its_own(): void
+    {
+        $key = ['submit_key' => (string) Str::uuid()];
+        $this->visitor->send('Hello', $key)->assertExactJson(['saved' => true]);
+
+        $this->visitor->logInWithGoogle('ana@gmail.com')->writeAs('Seatmate')->send('Hello', $key)->assertExactJson(['saved' => true]);
+
+        $this->assertSame(
+            ['maria.santos@gmail.com', 'ana@gmail.com'],
+            DB::table('confessions')->orderBy('id')->pluck('google_email')->all(),
+        );
+        $this->visitor->get('/sent')->assertSeeTextInOrder(['As Seatmate,', 'Onin may contact you at ana@gmail.com.']);
     }
 
     /**
@@ -103,6 +118,7 @@ class SendingTest extends TestCase
         $this->visitor->send($longest.'x')->assertUnprocessable()->assertExactJson([
             'refused' => "That's over 5,000 characters. Shorten it a little and send again.",
             'isOpen' => true,
+            'isLoggedIn' => true,
         ]);
         $this->assertSaved([]);
 
@@ -125,6 +141,7 @@ class SendingTest extends TestCase
             $this->visitor->send('', ['confession' => $blank])->assertUnprocessable()->assertExactJson([
                 'refused' => 'Write something first.',
                 'isOpen' => true,
+                'isLoggedIn' => true,
             ]);
         }
 
@@ -152,11 +169,11 @@ class SendingTest extends TestCase
         $this->visitor->get('/sent')->assertSeeText('As Secret Admirer,');
         $this->assertSame(
             ['From the second tab' => 'Seatmate', 'From the first tab' => 'Secret Admirer'],
-            DB::table('confessions')->orderBy('id')->pluck('anonymous_name', 'confession')->all(),
+            DB::table('confessions')->orderBy('id')->pluck('preferred_name', 'confession')->all(),
         );
     }
 
-    public function test_the_sent_page_shows_the_name_the_manila_time_and_the_code(): void
+    public function test_the_sent_page_shows_the_name_the_manila_time_and_how_to_read_it_later(): void
     {
         // Postgres sets the time, so check against its clock.
         $this->visitor->send('Hello');
@@ -166,44 +183,27 @@ class SendingTest extends TestCase
             ->assertSeeTextInOrder([
                 'Sent to ONIN.',
                 'As Secret Admirer, '.$time->format('j M Y, g:i A').'.',
-                'Your code:',
-                $this->visitor->code(),
-                'What is this code for?',
-                'It opens your confessions on another phone or browser. Go to My confessions, type the code and tap Open.',
-                'Save it now and keep it private. Nobody can recover it.',
+                'Onin may contact you at maria.santos@gmail.com.',
+                'To read it later, log in with the same Google account and open My confessions.',
                 'Write another',
                 'My confessions',
             ]);
     }
 
     /**
-     * The sender picks another name and goes back to the Sent page to copy the code.
+     * The sender picks another name and goes back to the Sent page.
      */
-    public function test_the_sent_page_keeps_the_name_and_the_code_after_a_name_change(): void
+    public function test_the_sent_page_keeps_the_name_after_a_name_change(): void
     {
         $this->visitor->send('Hello');
-        $code = $this->visitor->code();
         $this->visitor->writeAs('Seatmate');
 
         $this->visitor->get('/sent')->assertSeeText('As Secret Admirer,')->assertDontSeeText('Seatmate');
-        $this->assertSame($code, $this->visitor->code());
     }
 
     public function test_there_is_no_sent_page_before_anything_is_sent(): void
     {
         $this->visitor->get('/sent')->assertRedirect('/');
-    }
-
-    /**
-     * SPEC.md, section 11.
-     */
-    public function test_a_bot_that_fills_in_the_hidden_field_is_told_it_worked(): void
-    {
-        $this->visitor->send('Buy now', ['subject' => 'Buy now'])->assertExactJson(['saved' => true]);
-        $this->visitor->post('/write', $this->visitor->writeForm('Buy now', ['subject' => 'x']))->assertRedirect('/sent');
-        $this->visitor->get('/sent')->assertSeeText('Sent to ONIN.');
-
-        $this->assertSaved([]);
     }
 
     /**
@@ -219,6 +219,7 @@ class SendingTest extends TestCase
         $this->visitor->send('After the switch')->assertForbidden()->assertExactJson([
             'refused' => "Onin isn't taking new confessions right now.",
             'isOpen' => false,
+            'isLoggedIn' => true,
         ]);
 
         // As an ordinary form post, the text comes back, so the sender can copy it.
@@ -239,23 +240,33 @@ class SendingTest extends TestCase
     }
 
     /**
-     * The cookie is gone but the page is still open. Saving first would put the
-     * confession under a code that nobody ever sees.
+     * Check 29. The page is still open, but the login is over, or it's another person's now.
      */
-    public function test_without_its_cookie_a_page_gets_a_new_code_before_anything_is_saved(): void
+    public function test_a_page_sends_only_for_the_account_it_shows(): void
     {
-        $this->visitor->cookies = [];
-        $form = ['submit_key' => (string) Str::uuid()];
+        $loggedOut = [
+            'refused' => "You're logged out. Your message is still here. Log in again, then send it.",
+            'isOpen' => true,
+            'isLoggedIn' => false,
+        ];
+        $page = $this->visitor->writeForm('From Maria');
 
-        $this->visitor->send('Hello', $form)->assertConflict()->assertJson(['again' => true]);
+        $this->visitor->post('/logout');
+        $this->visitor->send('', $page)->assertUnauthorized()->assertExactJson($loggedOut);
+        // Someone without a login who leaves the account out, or makes one up.
+        $this->visitor->send('', ['account' => null] + $page)->assertUnauthorized();
+        $this->visitor->send('', ['account' => ''] + $page)->assertUnauthorized();
+
+        $this->visitor->logInWithGoogle('ana@gmail.com')->writeAs('Seatmate');
+        $this->visitor->send('', $page)->assertUnauthorized()->assertExactJson($loggedOut);
+        $this->visitor->send('', ['account' => ['ana@gmail.com']] + $page)->assertUnauthorized();
         $this->assertSaved([]);
 
-        $this->visitor->send('Hello', $form)->assertExactJson(['saved' => true]);
-        $this->assertSaved(['Hello']);
-        $this->assertSame(
-            Code::read($this->visitor->code())->hash(),
-            DB::table('confessions')->value('code_hash'),
-        );
+        // Maria logs in again in another tab. The first page works again, name and all.
+        $this->visitor->logInWithGoogle('maria.santos@gmail.com');
+        $this->visitor->send('', $page)->assertExactJson(['saved' => true]);
+        $this->assertSaved(['From Maria']);
+        $this->visitor->get('/sent')->assertSeeText('As Secret Admirer,');
     }
 
     /**

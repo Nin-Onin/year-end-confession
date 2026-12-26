@@ -26,7 +26,7 @@ class ErrorPagesTest extends TestCase
     public function test_page_not_found(): void
     {
         // The last one takes only forms, so opening it by hand is refused.
-        foreach (['/no-such-page' => 404, '/pictures/1' => 404, '/mine/hide' => 405] as $path => $status) {
+        foreach (['/no-such-page' => 404, '/pictures/1' => 404, '/logout' => 405] as $path => $status) {
             $this->assertShows(
                 $this->get($path)->assertStatus($status),
                 'Page not found',

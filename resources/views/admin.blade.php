@@ -8,7 +8,7 @@
 
         <div class="ml-auto"><x-theme-switch /></div>
 
-        <p class="w-full tablet:order-1">Senders make up their names. A real person's name here doesn't prove they wrote it.</p>
+        <p class="w-full tablet:order-1">Senders pick their own names. Tap the eye to see the Google account.</p>
 
         <form method="post" action="/admin/switch" class="flex grow flex-wrap items-center gap-x-4 gap-y-2 phone:w-full tablet:order-1">
             @csrf
@@ -35,7 +35,7 @@
         <table class="confessions phone:mt-6" role="table">
             <thead class="phone:sr-only" role="rowgroup">
                 <tr role="row">
-                    <th role="columnheader" scope="col">Anonymous Name</th>
+                    <th role="columnheader" scope="col">Preferred Name</th>
                     <th role="columnheader" scope="col">Confession</th>
                     <th role="columnheader" scope="col">Date Confessed</th>
                 </tr>
@@ -44,7 +44,29 @@
                 @foreach ($page as $sent)
                     @php($time = Manila::time($sent->confessed_at))
                     <tr role="row" id="confession-{{ $sent->id }}">
-                        <td role="cell" class="font-bold"><bdi id="name-{{ $sent->id }}">{{ $sent->anonymous_name }}</bdi></td>
+                        <td role="cell">
+                            @if ($sent->google_email === null)
+                                {{-- From before the Google login. --}}
+                                <bdi id="name-{{ $sent->id }}" class="font-bold">{{ $sent->preferred_name }}</bdi>
+                            @else
+                                <details class="sender group phone:open:pb-2">
+                                    <summary>
+                                        <bdi id="name-{{ $sent->id }}">{{ $sent->preferred_name }}</bdi>
+                                        <span class="eye">
+                                            <span class="sr-only">Google account</span>
+                                            <svg class="icon group-open:hidden" viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 12S5 5 12 5s10.5 7 10.5 7-3.5 7-10.5 7S1.5 12 1.5 12z" /><circle cx="12" cy="12" r="3" /></svg>
+                                            <svg class="icon hidden group-open:block" viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 12S5 5 12 5s10.5 7 10.5 7-3.5 7-10.5 7S1.5 12 1.5 12z" /><circle cx="12" cy="12" r="3" /><path d="M4 21L20 3" /></svg>
+                                        </span>
+                                    </summary>
+
+                                    @if ($sent->google_name !== null)
+                                        <p><bdi>{{ $sent->google_name }}</bdi></p>
+                                    @endif
+                                    {{-- An address can have a "?" or an "&" in it, which mean something else in a link. --}}
+                                    <a href="mailto:{{ str_replace('%40', '@', rawurlencode($sent->google_email)) }}" class="tap mt-2 max-w-full"><span class="min-w-0">{{ $sent->google_email }}</span></a>
+                                </details>
+                            @endif
+                        </td>
                         <td role="cell">
                             <p class="whitespace-pre-wrap" dir="auto" tabindex="-1" data-fold>{{ $sent->confession }}</p>
                             <button type="button" class="link" hidden>Read all</button>

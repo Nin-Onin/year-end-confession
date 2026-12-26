@@ -13,6 +13,10 @@ const colors = {
     'on-red': ['#FFFFFF', '#1B0B0B'],
     blue: ['#1B4B9B', '#93B8FF'],
     line: ['#6F7F7B', '#6B7C94'],
+    // Google's own, only for "Continue with Google".
+    google: ['#FFFFFF', '#131314'],
+    'google-ink': ['#1F1F1F', '#E3E3E3'],
+    'google-line': ['#747775', '#8E918F'],
 };
 
 /** One theme, as CSS variables such as "--wall". */

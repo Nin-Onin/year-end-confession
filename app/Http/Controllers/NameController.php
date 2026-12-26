@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Confessions\Confessions;
-use App\Confessions\MyNames;
+use App\Confessions\Sender;
 use App\Confessions\Text;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -16,14 +16,19 @@ class NameController extends Controller
 {
     public const BLANK = 'Type a name first. Anything works.';
 
-    public function show(Request $request, Confessions $confessions): Response
+    public function __construct(private readonly Confessions $confessions) {}
+
+    public function show(Request $request): Response
     {
-        return $this->page(MyNames::from($request)->current()?->name, $confessions->isOpen());
+        $sender = Sender::from($request);
+
+        return $this->page($sender, $sender->name ?? $this->confessions->lastNameOf($sender));
     }
 
-    public function store(Request $request, Confessions $confessions): Response|RedirectResponse
+    public function store(Request $request): Response|RedirectResponse
     {
-        $name = Text::name($request->post('anonymous_name'));
+        $sender = Sender::from($request);
+        $name = Text::name($request->post('preferred_name'));
         $max = config('confession.name_max');
 
         $error = match (true) {
@@ -32,18 +37,18 @@ class NameController extends Controller
             default => null,
         };
 
-        if ($error !== null) {
-            return $this->page($name, $confessions->isOpen(), $error);
-        }
-
-        $names = MyNames::from($request);
-        $names->writeAs($name);
-
-        return redirect('/write')->withCookie($names->cookie());
+        return $error === null
+            ? redirect('/write')->withCookie($sender->called($name)->cookie())
+            : $this->page($sender, $name, $error);
     }
 
-    private function page(?string $name, bool $isOpen, ?string $error = null): Response
+    private function page(Sender $sender, ?string $name, ?string $error = null): Response
     {
-        return response()->view('name', compact('name', 'isOpen', 'error'), $error === null ? 200 : 422);
+        return response()->view('name', [
+            'sender' => $sender,
+            'name' => $name,
+            'error' => $error,
+            'isOpen' => $this->confessions->isOpen(),
+        ], $error === null ? 200 : 422);
     }
 }

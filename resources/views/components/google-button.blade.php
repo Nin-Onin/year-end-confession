@@ -1,0 +1,18 @@
+@use('App\Http\InAppBrowser')
+
+@props(['to', 'newTab' => false])
+
+{{-- The way to Google's login (SPEC.md, sections 4 and 8). "to" is the page that opens
+     after it. --}}
+<div {{ $attributes }}>
+    <p class="error" role="alert">{{ session('login_error') }}</p>
+
+    @if (InAppBrowser::isUsedFor(request()))
+        <p class="font-bold">To log in, open this page in Chrome or Safari.</p>
+        <p class="mt-1">Google doesn't let people log in inside this app. Use the app's menu to open the page there, or copy the link.</p>
+        {{-- Copying needs the script, so the script shows this button. --}}
+        <button type="button" class="button button-main mt-4 min-w-36 phone:w-full" data-copy="{{ url('/') }}" hidden><span aria-live="polite">Copy link</span></button>
+    @else
+        <a href="/login/google?to={{ $to }}" class="button button-google phone:w-full" @if ($newTab) target="_blank" @endif><img src="/google-g.webp" width="20" height="20" alt="">Continue with Google</a>
+    @endif
+</div>

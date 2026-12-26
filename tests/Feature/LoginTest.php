@@ -128,10 +128,7 @@ class LoginTest extends TestCase
         $wrong = ['password' => 'another password'] + self::RIGHT;
         $guesser = new Visitor($this, '203.0.113.9');
 
-        // Wrong codes are counted apart, and an empty form isn't a guess.
-        for ($i = 1; $i <= 10; $i++) {
-            $guesser->post('/mine', ['code' => 'WRONG'])->assertUnprocessable();
-        }
+        // An empty form isn't a guess.
         $guesser->post('/admin/login')->assertUnprocessable()->assertSeeText(self::WRONG);
 
         for ($i = 1; $i <= 4; $i++) {

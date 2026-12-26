@@ -2,17 +2,18 @@
 
 namespace Tests\Feature;
 
-use App\Confessions\MyNames;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use RuntimeException;
+use Tests\FakeGoogle;
 use Tests\TestCase;
 use Tests\Visitor;
 
 /**
- * SPEC.md, section 5: never write names, confessions or codes to logs.
+ * SPEC.md, section 5: never write names, Google accounts or confessions to logs.
+ * GoogleLoginTest covers a login that fails at Google.
  */
 class ErrorLogPrivacyTest extends TestCase
 {
@@ -42,41 +43,31 @@ class ErrorLogPrivacyTest extends TestCase
 
     public function test_a_failed_save_logs_the_error_code_and_nothing_private(): void
     {
-        $codeHash = hash('sha256', 'a code made up for this test');
-
         // Too long, so Postgres refuses it and quotes the row in its message.
         Route::post('/_test/save', fn () => DB::transaction(fn () => DB::table('confessions')->insert([
-            'anonymous_name' => 'Secret Admirer',
+            'preferred_name' => 'Secret Admirer',
             'confession' => 'Salamat, Onin. '.str_repeat('x', 5000),
-            'code_hash' => $codeHash,
+            'google_id' => '110169484474386276334',
+            'google_name' => 'Maria Santos',
+            'google_email' => 'maria@gmail.com',
             'submit_key' => (string) Str::uuid(),
         ])));
 
         $this->post('/_test/save')->assertServerError();
 
-        $log = file_get_contents($this->logFile);
-        $this->assertStringContainsString('SQLSTATE 23514', $log);
-        $this->assertStringNotContainsString('Secret Admirer', $log);
-        $this->assertStringNotContainsString('Salamat', $log);
-        $this->assertStringNotContainsString($codeHash, $log);
+        $this->assertLogged('SQLSTATE 23514', ['Secret', 'Salamat', 'xxxxx', '110169484474386276334', 'Maria', 'maria']);
     }
 
     public function test_a_failed_send_logs_nothing_private_either(): void
     {
         // The site accepts this text and the table refuses it, so saving fails.
         config(['confession.confession_max' => 6000]);
-        $visitor = (new Visitor($this))->writeAs('Secret Admirer');
-        $names = decrypt($visitor->cookies[MyNames::COOKIE], false);
+        $visitor = (new Visitor($this))->logInWithGoogle('maria.santos@gmail.com')->writeAs('Secret Admirer');
 
         DB::transaction(fn () => $visitor->send('Salamat, Onin. '.str_repeat('x', 5000))->assertServerError());
 
-        $log = file_get_contents($this->logFile);
-        $this->assertStringContainsString('SQLSTATE 23514', $log);
-        $this->assertSame(1, preg_match('/"([A-Z2-9]{10})"/', $names, $code));
-
-        foreach (['Secret', 'Salamat', 'xxxxx', $code[1], '203.0.113.1'] as $private) {
-            $this->assertStringNotContainsString($private, $log);
-        }
+        $id = FakeGoogle::account('maria.santos@gmail.com')['sub'];
+        $this->assertLogged('SQLSTATE 23514', ['Secret', 'Salamat', 'xxxxx', $id, 'Maria', 'maria', '203.0.113.1']);
     }
 
     public function test_a_login_that_breaks_logs_no_email_or_password(): void
@@ -88,25 +79,33 @@ class ErrorLogPrivacyTest extends TestCase
             ->post('/admin/login', ['email' => 'onin@example.com', 'password' => 'a made-up password'])
             ->assertServerError());
 
-        $log = file_get_contents($this->logFile);
-        $this->assertStringContainsString('SQLSTATE 42P01', $log);
-        $this->assertStringNotContainsString('onin@example.com', $log);
-        $this->assertStringNotContainsString('made-up', $log);
+        $this->assertLogged('SQLSTATE 42P01', ['onin@example.com', 'made-up']);
     }
 
     public function test_an_error_trace_leaves_out_the_values_passed_to_functions(): void
     {
-        Route::post('/_test/open', fn () => $this->openWithCode('K7QM2-XTA9B'));
+        Route::get('/_test/break', fn () => $this->breakFor('maria@gmail.com'));
 
-        $this->post('/_test/open')->assertServerError();
+        $this->get('/_test/break')->assertServerError();
 
-        $log = file_get_contents($this->logFile);
-        $this->assertStringContainsString('openWithCode', $log);
-        $this->assertStringNotContainsString('K7QM2-XTA9B', $log);
+        $this->assertLogged('breakFor', ['maria@gmail.com']);
     }
 
-    private function openWithCode(string $code): never
+    private function breakFor(string $email): never
     {
         throw new RuntimeException('Something else went wrong.');
+    }
+
+    /**
+     * @param  list<string>  $private
+     */
+    private function assertLogged(string $expected, array $private): void
+    {
+        $log = file_get_contents($this->logFile);
+        $this->assertStringContainsString($expected, $log);
+
+        foreach ($private as $words) {
+            $this->assertStringNotContainsString($words, $log);
+        }
     }
 }

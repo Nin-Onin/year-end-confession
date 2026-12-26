@@ -27,7 +27,7 @@ class NothingIsLostTest extends TestCase
         parent::setUp();
 
         $this->instance(Confessions::class, new FakeConfessions);
-        $this->visitor = (new Visitor($this))->writeAs('Secret Admirer');
+        $this->visitor = (new Visitor($this))->logInWithGoogle('maria@gmail.com')->writeAs('Secret Admirer');
     }
 
     public function test_send_to_onin_asks_first_and_keep_writing_goes_back(): void
@@ -35,7 +35,11 @@ class NothingIsLostTest extends TestCase
         $confirm = $this->visitor->post('/write', $this->form(['step' => 'review']))->assertOk();
         $this->assertTextIsInTheBox($confirm->getContent());
         $this->assertShows('confirm', $confirm->getContent());
-        $confirm->assertSeeTextInOrder(["Send this? You can't edit or delete it after.", 'Keep writing', 'Yes, send it']);
+        $confirm->assertSeeTextInOrder([
+            "Send this? Onin will see your Google name and email. You can't edit or delete it after.",
+            'Keep writing',
+            'Yes, send it',
+        ]);
 
         $writing = $this->visitor->post('/write', $this->form(['step' => 'edit']))->assertOk();
         $this->assertTextIsInTheBox($writing->getContent());
@@ -77,15 +81,14 @@ class NothingIsLostTest extends TestCase
     }
 
     /**
-     * Nobody can recover a code, so nothing may keep the sender from seeing it.
+     * Otherwise the sender would think it wasn't sent.
      */
-    public function test_the_code_still_shows_when_the_database_goes_down_after_sending(): void
+    public function test_the_sent_page_still_shows_when_the_database_goes_down_after_sending(): void
     {
-        // A bot's confession isn't saved, so this gets to the Sent page without a database.
-        $this->visitor->send(self::TEXT, ['subject' => 'x'])->assertExactJson(['saved' => true]);
+        $this->visitor->send(self::TEXT)->assertExactJson(['saved' => true]);
         $this->breakTheDatabase();
 
-        $this->visitor->get('/sent')->assertSeeText(['Your code:', $this->visitor->code(), 'Write another']);
+        $this->visitor->get('/sent')->assertSeeText(['Sent to ONIN.', 'As Secret Admirer,', 'Write another']);
     }
 
     /**
@@ -108,15 +111,30 @@ class NothingIsLostTest extends TestCase
         $this->visitor->send(self::TEXT, ['_token' => $answer->json('token'), 'step' => 'review'])->assertOk();
     }
 
-    public function test_the_text_comes_back_with_a_new_code_when_the_cookie_is_gone(): void
+    /**
+     * Check 29. The login opens in a new tab, so this page and its text stay.
+     */
+    public function test_the_text_comes_back_with_a_way_to_log_in_when_the_login_is_over(): void
     {
-        $this->visitor->cookies = [];
+        $form = $this->form();
+        $this->visitor->post('/logout');
 
-        $page = $this->visitor->post('/write', $this->form())->assertOk();
+        foreach (['review', 'send'] as $step) {
+            $page = $this->visitor->post('/write', ['step' => $step] + $form)
+                ->assertUnauthorized()
+                ->assertSeeText("You're logged out. Your message is still here. Log in again, then send it.");
 
+            $this->assertMatchesRegularExpression('~<a href="/login/google\?to=write"[^>]* target="_blank"~', $page->getContent());
+            $this->assertTextIsInTheBox($page->getContent());
+            $this->assertShows('login', $page->getContent());
+        }
+
+        // After the login in the other tab, "Send to ONIN" on this page goes on.
+        $this->visitor->logInWithGoogle('maria@gmail.com');
+        $page = $this->visitor->post('/write', ['step' => 'review'] + $form)->assertOk();
         $this->assertTextIsInTheBox($page->getContent());
         $this->assertShows('confirm', $page->getContent());
-        $this->visitor->get('/write')->assertSeeText('Writing as Secret Admirer');
+        $this->visitor->post('/write', $form)->assertRedirect('/sent');
     }
 
     private function breakTheDatabase(): void
@@ -146,7 +164,7 @@ class NothingIsLostTest extends TestCase
 
     private function assertShows(string $step, string $page): void
     {
-        foreach (['write', 'confirm'] as $each) {
+        foreach (['write', 'confirm', 'login'] as $each) {
             $this->assertSame(1, preg_match('/<div data-step="'.$each.'"([^>]*)>/', $page, $attributes));
             $this->assertSame($each !== $step, str_contains($attributes[1], 'hidden'), "The \"{$each}\" buttons");
         }

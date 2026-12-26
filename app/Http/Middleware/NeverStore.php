@@ -7,8 +7,8 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Tells browsers not to keep a copy of a personal page. Otherwise the Back
- * button could still show confessions after "Hide from this device".
+ * Tells browsers not to keep a copy of a personal page. Otherwise the Back button could
+ * still show confessions after "Log out".
  */
 class NeverStore
 {

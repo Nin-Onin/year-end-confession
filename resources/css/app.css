@@ -113,6 +113,16 @@
         padding-inline: min(1.75rem, 8.75vw);
     }
 
+    /* The main action where someone still has to log in, the way Google wants it to look. */
+    .button-google {
+        @apply min-h-[3.25rem] gap-3 border border-google-line bg-google text-google-ink;
+        padding-inline: min(1.25rem, 6vw);
+    }
+
+    .button-google img {
+        flex: none;
+    }
+
     @media (hover: hover) {
         .button:hover {
             border-color: var(--ink);
@@ -137,14 +147,6 @@
         margin-block: 0.75rem;
     }
 
-    /* Always on one line, so nobody misses the second half. */
-    .code {
-        font-size: min(1.375rem, 10vw);
-        font-weight: 800;
-        letter-spacing: 0.02em;
-        white-space: nowrap;
-    }
-
     /* In the color of its button. */
     .icon {
         width: 1.5rem;
@@ -161,7 +163,8 @@
         margin-right: calc(-1 * min(0.625rem, 0.6 * var(--edge)));
     }
 
-    .theme-switch .icon {
+    .theme-switch .icon,
+    .eye .icon {
         fill: none;
     }
 
@@ -347,9 +350,11 @@
 
 /* Single screens. */
 @layer components {
-    /* Phones show the animation under the button (SPEC.md, section 7). */
+    /* Phones show the animation under the button (SPEC.md, section 7). Without the zeros, a
+       long email address would make its column wider than the screen. */
     .welcome {
         display: grid;
+        grid-template-columns: minmax(0, 1fr);
         gap: 1.5rem;
     }
 
@@ -415,7 +420,7 @@
         padding-right: 0.25rem;
     }
 
-    /* Room for "Anonymous Name" and "Date Confessed" on one line, and with very large text
+    /* Room for "Preferred Name" and "Date Confessed" on one line, and with very large text
        still enough for the confessions between them. */
     .confessions th:first-child {
         width: min(11.5rem, 28vw);
@@ -429,13 +434,37 @@
         position: relative;
     }
 
+    /* The preferred name with its eye. Tapping either of them opens the Google account. The
+       eye is higher than a line of text, and this keeps the name on the first line of its
+       row. */
+    .sender {
+        --above: 0.55rem;
+    }
+
+    .sender summary {
+        @apply flex flex-wrap gap-x-2 font-bold text-ink no-underline;
+        margin-top: calc(-1 * var(--above));
+        cursor: pointer;
+    }
+
+    /* With very large text, the eye goes under the name. */
+    .sender summary bdi {
+        flex: 1 1 6rem;
+        min-width: 0;
+        padding-block: var(--above);
+    }
+
+    .eye {
+        @apply ml-auto flex h-11 w-11 flex-none items-center justify-end text-blue;
+    }
+
     /* As wide for "Cancel" as for "Delete". */
     .delete summary {
         min-width: 6rem;
     }
 
     /* Older Safari shows a triangle in the button. */
-    .delete summary::-webkit-details-marker {
+    .confessions summary::-webkit-details-marker {
         display: none;
     }
 
@@ -499,7 +528,7 @@
 
     @screen desktop {
         .welcome {
-            grid-template-columns: 1.1fr 1fr;
+            grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
             gap: min(4rem, 7.2vw);
         }
 

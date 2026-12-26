@@ -10,7 +10,7 @@ Part 1 is the plan, for Onin to read and approve. Part 2 is the build prompt tha
 
 Don't type passwords or API keys into any prompt. They go in the project's `.env` file, which you fill in yourself.
 
-Versions, prices and limits in this file were checked on 25 December 2026.
+Versions, prices and limits in this file were checked on 25 December 2026, and Google's rules for its login a day later.
 
 ---
 
@@ -18,7 +18,9 @@ Versions, prices and limits in this file were checked on 25 December 2026.
 
 ## The idea
 
-A website with one job: anyone with the link can tell Onin something honest. It launches for the end of 2026 and stays open after that. The sender makes up a name, writes and sends. They can come back to read what they sent, but they can't change it. Onin reads everything on a private page.
+A website with one job: anyone with the link can tell Onin something honest. It launches for the end of 2026 and stays open after that. People log in with their Google account, pick the name Onin will call them, write and send. They can come back to read what they sent, but they can't change it. Onin reads everything on a private page, and can see there which Google account each confession came from.
+
+**The site isn't anonymous.** The first version was. On 26 December 2026, Onin decided to know who writes, to be able to talk with them before the year ends. So everything anonymous went out, and people are told on the first page, before they log in, that Onin sees who they are.
 
 Onin builds and tests the site on his own computer first and puts it online when he's ready. Until then, only he can open it. If it goes live after 31 December, visitors see the New Year wording from the start.
 
@@ -26,13 +28,13 @@ Onin builds and tests the site on his own computer first and puts it online when
 
 | Your idea                                            | The problem                                                                                           | What the prompt does                                                                                                                                                                          |
 | ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| People view their confession by their anonymous name | Two people can pick the same name. Anyone could also type someone else's name and read their message. | The name is only a label. The sender's browser remembers them, and a private code opens their confessions on another phone.                                                                   |
+| People view their confession by their name           | Two people can pick the same name. Anyone could also type someone else's name and read their message. | The name is only a label. What someone can open depends on their Google account, on every phone.                                                                                              |
 | "Open message free to all"                           | It could mean anyone can send, or anyone can read.                                                    | Anyone can send. Only the sender and you can read. A public wall would publish claims about real people that nobody has checked.                                                              |
 | No edit or delete button                             | Hiding the buttons doesn't stop someone from sending the request directly.                            | The database itself refuses edits, and deletes from anyone but you. The sender gets a last "Send this?" step.                                                                                 |
-| Anonymous                                            | By default, a new Laravel project saves every visitor's IP address, so the promise would be false.    | That is switched off, nothing that identifies the sender is saved with a confession, and a page tells senders exactly what you can see.                                                       |
-| People can ask questions                             | You have no way to answer an anonymous sender.                                                        | No replies in this version. The writing page tells senders that before they send.                                                                                                             |
+| Knowing who wrote it, to talk about it               | People expect a link like this one to be anonymous, and could write something they'd never sign.      | They read that you see their Google name and email before they log in, while they pick a name, and once more before they send. A page lists everything you can see.                            |
+| People can ask questions                             | The site has no replies.                                                                              | You see the sender's email address, so you can answer there. The writing page tells senders which address that is.                                                                            |
 | Confess as many times as they want                   | One prankster could send thousands.                                                                   | No limit at all. If someone floods the site, a switch on the admin page stops new confessions at once.                                                                                        |
-| All Android and all iOS phones                       | No website runs on every version ever made.                                                           | iOS 15 and Android 8 or newer, including the browsers inside Messenger, Facebook and Instagram.                                                                                               |
+| All Android and all iOS phones                       | No website runs on every version ever made.                                                           | iOS 15 and Android 8 or newer. Google doesn't allow its login in the browsers inside Messenger, Facebook and Instagram, so there the site asks people to open it in Chrome or Safari.         |
 | Open anytime, with a "before 2026 ends" question     | The question is out of date on 1 January, and a free database goes to sleep when few people visit.    | The site has no closing date. From 1 January 2027 the question becomes "What do you want to say to ONIN?" by itself. Once the site is live, a small automatic check keeps the database awake. |
 | 100 users                                            | It could be a limit or a target.                                                                      | At least 100 people at the same time, with no limit on the total.                                                                                                                             |
 | Button on the left, animation on the right           | They don't fit side by side on a phone.                                                               | Side by side on wide screens. On phones the button comes first, with the animation under it.                                                                                                  |
@@ -50,21 +52,22 @@ Your question "What you want to say ONIN before 2026 end" keeps its meaning on t
 
 ## Features
 
-**From your idea, all included:** Welcome page with your question, Message as Anonymous button, any made-up name, unlimited confessions, reading your own confessions, no edit or delete, admin table (Anonymous Name, Confession, Date Confessed), light and dark mode, how-to animation beside the button, phone and computer layouts, open by link.
+**From your idea, all included:** Welcome page with your question, any name people like, unlimited confessions, reading your own confessions, no edit or delete, admin table (Preferred Name, Confession, Date Confessed), light and dark mode, how-to animation beside the button, phone and computer layouts, open by link.
 
 **Added, because the idea needs them:**
 
-- A private code for reading your confessions on another phone.
 - A "Send this?" step, because nothing can be changed afterwards.
 - A switch on the admin page that stops new confessions. With no sending limit, this is how you stop someone who floods the site.
-- "Hide from this device", for people who borrow a phone to write.
+- "Log out", for people who borrow a phone to write.
 - A page that says what Onin can see.
 - A link preview, so the link looks trustworthy in Messenger.
 - A CSV download, so you always have your own copy.
 
-**Added later, because you asked for it:** a short explanation of what the code is for, the name "Say It to Onin" with its logo, and a Delete button for you in the admin table. Pictures with a confession were in for a day, and then you took them out.
+**Added later, because you asked for it:** the name "Say It to Onin" with its logo, a Delete button for you in the admin table, the login with Google, and an eye button that shows you the Google account behind a name. Pictures with a confession were in for a day, and then you took them out.
 
-**Left out on purpose:** public wall, replies, reactions, sender accounts, voice messages, email alerts. None of them is needed for the first version.
+**Taken out with the Google login:** the private codes, "Have a code?" and "Hide from this device". The Google account does all of that now.
+
+**Left out on purpose:** public wall, replies on the site, reactions, passwords for senders, voice messages, email alerts. None of them is needed for the first version.
 
 ## Tech stack
 
@@ -89,6 +92,7 @@ Your question "What you want to say ONIN before 2026 end" keeps its meaning on t
 | Phase 4 | Design, light and dark mode                            | localhost                |
 | Phase 5 | How-to animation                                       | localhost                |
 | Phase 6 | All checks, and a test on your phone                   | localhost and your Wi-Fi |
+| Phase 7 | Login with Google, and nothing anonymous anymore       | localhost                |
 | Go live | Hosting, a clean live database, last checks            | Online, when you decide  |
 
 ---
@@ -99,16 +103,16 @@ _Claude Code builds from this part, one phase at a time._
 
 ## 1. Role and goal
 
-Act as a senior product team in one: lead full-stack engineer, UI/UX designer, security reviewer and QA tester. Design, build and test **Say It to Onin**, a small website where anyone with the link can send Onin an anonymous message. It's made for the end of 2026 and stays open after that, with no closing date.
+Act as a senior product team in one: lead full-stack engineer, UI/UX designer, security reviewer and QA tester. Design, build and test **Say It to Onin**, a small website where anyone with the link can log in with Google and send Onin an honest message. It's made for the end of 2026 and stays open after that, with no closing date.
 
-Build it on localhost. Onin will put it online himself later and post the link in group chats. Most people will open it on a phone, inside the Messenger, Facebook or Instagram browser, on mobile data. They will decide in seconds whether it's easy to use and whether it's really anonymous.
+Build it on localhost. Onin will put it online himself later and post the link in group chats. Most people will open it on a phone, inside the Messenger, Facebook or Instagram browser, on mobile data. They will decide in seconds whether it's easy to use and whether they can trust it.
 
 The build succeeds when:
 
-- a first-time visitor can send a confession in four button taps plus typing, with no account;
+- a first-time visitor can send a confession in four button taps plus typing, besides what Google's own page asks;
 - only the sender and Onin can read a confession;
-- every statement the site makes about anonymity is true;
-- Onin can read all confessions in one table, on a phone or a computer;
+- everyone knows before they log in, and again before they send, that Onin sees their Google name and email, and every other statement on the site is true too;
+- Onin can read all confessions in one table, on a phone or a computer, and see the Google account behind each one;
 - everything works on localhost, and going live later needs no rebuild.
 
 Work to a senior standard: finished code with no placeholders, the simplest design that meets this spec, and every check in section 15 actually run.
@@ -119,13 +123,17 @@ Work one phase at a time (section 14). Start each phase with a short plan, inclu
 
 Keep the values the site uses in environment variables or one config file, so Onin can change them without touching page code. If a character limit changes, change the matching database check in section 10 too.
 
-| Setting          | Value                                            |
-| ---------------- | ------------------------------------------------ |
-| `APP_NAME`       | `"Say It to Onin"`                               |
-| `APP_URL`        | `http://localhost:8000` until the site goes live |
-| `DB_SCHEMA`      | `app` (automated tests use `app_test`)           |
-| `NAME_MAX`       | 40 characters                                    |
-| `CONFESSION_MAX` | 5,000 characters                                 |
+| Setting                | Value                                                 |
+| ---------------------- | ----------------------------------------------------- |
+| `APP_NAME`             | `"Say It to Onin"`                                    |
+| `APP_URL`              | `http://localhost:8000` until the site goes live      |
+| `DB_SCHEMA`            | `app` (automated tests use `app_test`)                |
+| `GOOGLE_CLIENT_ID`     | From Onin's Google project. The README has the steps. |
+| `GOOGLE_CLIENT_SECRET` | From the same place. It's a password.                 |
+| `NAME_MAX`             | 40 characters                                         |
+| `CONFESSION_MAX`       | 5,000 characters                                      |
+
+Google sends people back to `APP_URL` after the login, so the login works only at that address.
 
 The pages take the site name from `config/app.php`, where it's fixed, because it's also drawn in the logo and in the link preview. `APP_NAME` only names the site's cookies.
 
@@ -135,7 +143,7 @@ Onin fills in `.env` himself. Never open or print it. If a value is missing, tel
 
 Build the public screens in section 4, the admin page in section 6 and the how-to animation in section 9.
 
-Do not build sender accounts, a public wall, replies, reactions, edit or delete controls for senders, pictures, voice messages, email alerts, analytics or a native app. Onin wants no sending limit and no closing date, so don't add either. If you think of something useful, list it in your final report instead of adding it.
+Do not build accounts or passwords of the site's own for senders, a public wall, replies, reactions, edit or delete controls for senders, pictures, voice messages, email alerts, analytics or a native app. Onin wants no sending limit and no closing date, so don't add either. If you think of something useful, list it in your final report instead of adding it.
 
 ## 4. Screens and copy
 
@@ -144,43 +152,57 @@ Use this copy as written. Every public screen has a header with the logo (it lin
 **Welcome** (`/`)
 
 - Heading: "Before 2026 ends, say what you never said."
-- Text: "A thank-you, a question, a secret, even something that hurt. You don't need an account or your real name. Onin sees only the name you make up, your message and the time you sent it."
-- Main button: "Message as Anonymous"
+- Text: "A thank-you, a question, a secret, even something that hurt. You pick the name Onin calls you. Onin also sees your Google name and email, and may contact you about your message."
+- Main button: "Continue with Google", in Google's own look (section 8). It leads through Google's login to Name.
+- For someone who is logged in already: "Message Onin" as the main button, and under it "Logged in as maria@gmail.com" with a "Log out" link.
+- After "Log out": "You're logged out. If this isn't your phone, log out of Google too."
 - The how-to animation (section 9).
 - Footer link: "What Onin can see"
 
+**The Google button**, wherever it is
+
+- Google doesn't allow its login in a browser inside another app, such as Messenger, Facebook or Instagram. There, this takes the place of the button: "To log in, open this page in Chrome or Safari. Google doesn't let people log in inside this app. Use the app's menu to open the page there, or copy the link." with a "Copy link" button, which copies the address of Welcome.
+- If Google sends someone back without a login: "Google didn't log you in. Try again, or use another Google account."
+- If the site is open at another address than `APP_URL`, such as on a phone over Wi-Fi: "Google login works only at http://localhost:8000."
+
 **Name** (`/name`)
 
-- Label: "Your anonymous name". Help: "Make one up. Anything works." Button: "Continue"
+- Top line: "Logged in as maria@gmail.com", with a "Log out" link.
+- Label: "What should Onin call you?" Help: "Your preferred name. Anything works. Onin also sees your Google name and email." Button: "Continue"
 - If empty: "Type a name first. Anything works."
-- If this browser has used a name before, fill it in.
+- Too long: "That's over 40 characters. Shorten it a little and try again."
+- If this account has used a name before, fill it in.
 
 **Write** (`/write`)
 
 - Top line: "Writing as Secret Admirer", with a "Change name" link.
-- Heading: "What do you want to say to ONIN before 2026 ends?" Help: "Make it an honest confession. Onin can't reply here."
+- Heading: "What do you want to say to ONIN before 2026 ends?" Help: "Make it an honest confession. Onin can't reply here, but may contact you at maria@gmail.com."
 - Six starters: Thought, Question, Opinion, Admiration, Displeasure, Criticism. Tapping one only changes the hint inside the empty box, for example "I've always wanted to ask you…" for Question. Write the other five in the same voice. The choice isn't saved.
 - A text box that grows as people type. Show "480 characters left" only for the last 500.
-- Button, in the center: "Send to ONIN". Tapping it replaces the button with "Send this? You can't edit or delete it after." and two buttons, "Keep writing" and "Yes, send it".
+- Button, in the center: "Send to ONIN". Tapping it replaces the button with "Send this? Onin will see your Google name and email. You can't edit or delete it after." and two buttons, "Keep writing" and "Yes, send it".
 - If empty: "Write something first."
 
 **Sent** (`/sent`)
 
 - Heading: "Sent to ONIN." Text: "As Secret Admirer, 28 Dec 2026, 9:14 PM."
-- "Your code: K7QM2-XTA9B" with a "Copy" button. Under it, a small heading, "What is this code for?", with "It opens your confessions on another phone or browser. Go to My confessions, type the code and tap Open." and "Save it now and keep it private. Nobody can recover it."
+- "Onin may contact you at maria@gmail.com."
+- "To read it later, log in with the same Google account and open My confessions."
 - Buttons: "Write another", which is the main button, and "My confessions"
 
 **My confessions** (`/mine`)
 
-- Everything sent from this browser, grouped by anonymous name, newest first, with the full text, the date with its year, and the time. Show each name's code with a "Copy" button. No edit, delete or share controls.
-- Above the list: "Each name has its own code. Use it to open that name's confessions on another phone or browser."
-- "Have a code?" with a box and an "Open" button. Help: "You get a code after you send a confession. Type it here to read what you sent." For a wrong code: "That code doesn't open anything. Check it and try again." After too many wrong codes: "Too many wrong codes. Wait 10 minutes and try again." Accept lowercase letters and a missing dash.
-- "Hide from this device", for people who borrowed a phone. Ask first: "Copy your code first. Onin still has your confessions, and your code still opens them." with "Cancel" and "Hide".
-- If there's nothing to show: "Nothing here yet." with the "Message as Anonymous" button.
+- "Logged in as maria@gmail.com", with a "Log out" link.
+- Everything sent with this Google account, newest first, each with the name it was sent under, the full text, the date with its year, and the time. No edit, delete or share controls.
+- If there's nothing to show: "Nothing sent with this account yet." with the "Message Onin" button.
+- For someone who isn't logged in: "Log in to read what you sent." with the Google button, which leads back here.
 
 **What Onin can see** (`/privacy`)
 
-> Onin can see only the anonymous name you made up, your message and when you sent it. This site doesn't ask for or use your personal information. Onin may still guess who you are from what you write. After you send a confession, you can't edit or delete it. Onin can't reply here, and nobody watches this page around the clock.
+> Onin can see your Google name and email address, the name you picked, your message and when you sent it. The site shows them to nobody else. If you log in but don't send anything, Onin sees nothing.
+>
+> The site never gets your Google password, and it can't read your emails, contacts or files. It saves the ID number of your Google account, so it can show you your own confessions later.
+>
+> After you send a confession, you can't edit or delete it. Onin can't reply here, but may contact you about it. Nobody watches this page around the clock.
 
 **After New Year**
 
@@ -202,16 +224,17 @@ Each one shows its heading and text on the calendar sheet, with the button "Go t
 
 - No connection, or a server error: "Not sent. Your message is still here. Check your connection and try again."
 - Too long: "That's over 5,000 characters. Shorten it a little and send again."
+- Logged out in the meantime, or logged in with another account: "You're logged out. Your message is still here. Log in again, then send it." with the Google button, which leads back to the text, and an outlined "Send to ONIN" under it, for someone who logged in again in another tab. Nothing is saved.
 
-## 5. Names, codes and anonymity
+## 5. Google accounts and names
 
-1. A name is a label, not a login. Two people can use the same name, and neither can see the other's confessions.
-2. When someone submits a name, the server creates a random 10-character code for that browser and name. Use capital letters and digits, without the look-alikes 0, O, 1, I and L. The same browser and name keep the same code. A new name gets a new code.
-3. Keep names and codes in one `HttpOnly`, `SameSite=Lax` cookie set by the server, lasting 180 days, with room for the last 10 names. Turn `Secure` on only when the page is served over https, or the cookie won't work on localhost or on Onin's phone over Wi-Fi. Don't use localStorage for this: [Safari deletes script-written storage](https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/) after seven days of use without a visit.
-4. The database stores only an HMAC-SHA-256 of the code, keyed with Laravel's `APP_KEY`. Once the site is live, that key must never change, or every code stops working.
-5. Nothing in the database links two names to the same person or browser.
-6. Send codes only in POST bodies, never in a URL.
-7. Never save an IP address, browser details, location or referrer in any table, session or log the app controls. The only exception is the scrambled, short-lived key that counts wrong codes and failed logins (section 11). Never write names, confessions or codes to logs or error reports.
+1. Everyone logs in with their Google account to send or to read. The site isn't anonymous, and it says so in plain words before the login, on Name, on Write and in the last step before sending. Never add anything that lets someone believe that Onin doesn't know who they are.
+2. Ask Google only for `openid`, `email` and `profile`. Keep the account's ID number (`sub`), its name and its email address, and nothing else that comes with them, such as the picture. The email must be one that Google has confirmed. Some accounts have no name, and that's fine.
+3. The login is one encrypted `HttpOnly`, `SameSite=Lax` cookie in the visitor's browser, and the server stops accepting it after 30 days. It holds the ID number, the name, the email and the preferred name. Turn `Secure` on only when the page is served over https, or the cookie won't work on localhost. Until someone sends a confession, nothing about them is saved anywhere else.
+4. A preferred name is only a label. Two people can use the same one, and neither can see the other's confessions.
+5. Every confession is saved with the ID number, the name and the email of the account that sent it. Look up someone's own confessions by the ID number only. A name can be the same as someone else's, and an email address can change or move to another person.
+6. The page tells the server which account it shows. If the browser is logged out by now, or logged in with another account, the server saves nothing. On a shared phone, one person's words must never go out under another person's name.
+7. Never save an IP address, browser details, location or referrer in any table, session or log the app controls. The only exception is the scrambled, short-lived key that counts failed logins (section 11). Never write names, Google accounts, confessions or anything Google sends back to logs or error reports.
 8. No analytics, ad pixels, outside fonts or embeds.
 
 ## 6. Admin page
@@ -219,19 +242,20 @@ Each one shows its heading and text on the calendar sheet, with the button "Go t
 - `/admin/login` accepts one account. There's no registration and no public password reset. Onin creates the account, or changes its password, with `php artisan admin:create`, which asks for the email and password in the terminal and hides the password. It asks for the password twice, because nobody can see a typing mistake, and wants at least 12 characters. The new login replaces the old one and logs out every browser. Never put them in a prompt, the code or a log.
 - The login page has the heading "Log in", the boxes "Email" and "Password", and the button "Log in". For a wrong login: "That email or password isn't right. Try again." After too many (section 11): "Too many failed logins. Wait 15 minutes and try again."
 - "Log out" ends the login in every browser, not only in this one. The login is kept in the browser's cookies (section 13), so a copy of them would still work otherwise.
-- `/admin` shows a table with exactly three columns: **Anonymous Name**, **Confession** and **Date Confessed**. Newest first, 25 per page, with the total at the top. Times are in Manila time.
+- `/admin` shows a table with exactly three columns: **Preferred Name**, **Confession** and **Date Confessed**. Newest first, 25 per page, with the total at the top. Times are in Manila time.
+- Beside each name is an eye button. Tapping it shows the Google name and email address of the sender under the name, and tapping it again hides them. The email address is a link that starts a new email. The eye works without the script. A confession from before the Google login has no account, so it has no eye.
 - Long confessions show three lines and a "Read all" link that opens the rest in place.
 - Below 700 px, each row becomes a card.
 - Each row has a "Delete" button beside the date. Tapping it asks "Delete this? You can't get it back." with "Yes, delete it", and the button itself becomes "Cancel", so a double tap deletes nothing. Opening another one closes it. A deleted confession is gone for good, from the CSV and from the sender's My confessions too, and Onin stays at the same place in the table. There's no edit or hide, and no way to delete more than one at a time.
-- Above the table: "Senders make up their names. A real person's name here doesn't prove they wrote it."
+- Above the table: "Senders pick their own names. Tap the eye to see the Google account."
 - An "Accept new confessions" switch that works on the next request, without a redeploy. It shows "Accept new confessions: ON" with a "Turn off" button, or "OFF" with "Turn on".
-- "Download CSV" with every confession, newest first, in the same three columns. Write dates like `2026-12-28, 21:14`. They sort correctly, and without the comma Excel shows "########" until the column is made wider. Save the file as UTF-8 with a BOM, so ñ and emoji open correctly in Excel. Put an apostrophe before any cell that starts with `=`, `+`, `-`, `@` or a tab, so a message can't run as a formula.
+- "Download CSV" with every confession, newest first, in the columns Preferred Name, Google Name, Google Email, Confession and Date Confessed. Write dates like `2026-12-28, 21:14`. They sort correctly, and without the comma Excel shows "########" until the column is made wider. Save the file as UTF-8 with a BOM, so ñ and emoji open correctly in Excel. Put an apostrophe before any cell that starts with `=`, `+`, `-`, `@` or a tab, so a message can't run as a formula.
 - When empty: "No confessions yet. Share your link to get the first one." with a "Copy link" button.
 - Light and dark mode, with the same button as the public pages.
 
 ## 7. Wireframes
 
-These set the layout and the order of things, as the site looks on 28 December 2026. Styling follows section 8. On a computer, Name, Sent and My confessions use the same centered sheet as Write. The captions under the animation are shortened here. Section 9 has the real ones. "Say It [Onin]" stands for the logo, and "Moon" and "||" for icons.
+These set the layout and the order of things, as the site looks on 28 December 2026. Styling follows section 8. On a computer, Name, Sent and My confessions use the same centered sheet as Write. The captions under the animation are shortened here. Section 9 has the real ones. "Say It [Onin]" stands for the logo, "G" for Google's sign, and "Moon", "Eye" and "||" for icons.
 
 ### Computer: Welcome
 
@@ -243,13 +267,13 @@ These set the layout and the order of things, as the site looks on 28 December 2
 │  say what you                          │ - - - - - - - - - - - - - -  │    │
 │  never said.                           │ DECEMBER 2026             28 │    │
 │                                        │                              │    │
-│  A thank-you, a question, a secret,    │ Your anonymous name          │    │
-│  even something that hurt. You don't   │ [ Friend|                  ] │    │
-│  need an account or your real name.    │                              │    │
-│  Onin sees only the name you make      │                 [ Continue ] │    │
-│  up, your message and the time you     │                              │    │
-│  sent it.                              └──────────────────────────────┘    │
-│  [ Message as Anonymous ]                                                  │
+│  A thank-you, a question, a secret,    │ What should Onin call you?   │    │
+│  even something that hurt. You pick    │ [ Friend|                  ] │    │
+│  the name Onin calls you. Onin also    │                              │    │
+│  sees your Google name and email, and  │                 [ Continue ] │    │
+│  may contact you about your message.   │                              │    │
+│                                        └──────────────────────────────┘    │
+│  [ G  Continue with Google ]                                               │
 │                                        (1) Pick a name  2 Write  3 Read    │
 │                                                                  [ || ]    │
 │                                                                            │
@@ -268,7 +292,8 @@ These set the layout and the order of things, as the site looks on 28 December 2
 │        │  - - - - - - - - - - - - - - - - - - - - - - - - - - -   │        │
 │        │  DECEMBER 2026                                       28  │        │
 │        │  What do you want to say to ONIN before 2026 ends?       │        │
-│        │  Make it an honest confession. Onin can't reply here.    │        │
+│        │  Make it an honest confession. Onin can't reply here,    │        │
+│        │  but may contact you at maria@gmail.com.                 │        │
 │        │                                                          │        │
 │        │  Thought  Question  Opinion                              │        │
 │        │  Admiration  Displeasure  Criticism                      │        │
@@ -290,17 +315,17 @@ These set the layout and the order of things, as the site looks on 28 December 2
 ```text
 ┌────────────────────────────────────────────────────────────────────────────┐
 │  Confessions: 128                                          Moon   Log out  │
-│  Senders make up their names. A real person's name here doesn't prove      │
-│  they wrote it.                                                            │
+│  Senders pick their own names. Tap the eye to see the Google account.      │
 │                                                                            │
 │  Accept new confessions: ON  [ Turn off ]                [ Download CSV ]  │
 │                                                                            │
-│  Anonymous Name       Confession                      Date Confessed       │
+│  Preferred Name       Confession                      Date Confessed       │
 │  ────────────────────────────────────────────────────────────────────────  │
-│  Secret Admirer       Salamat, Onin. You helped me    28 Dec 2026 [Delete] │
-│                       more than you know.             9:14 PM              │
+│  Secret Admirer [Eye] Salamat, Onin. You helped me    28 Dec 2026 [Delete] │
+│  Maria Santos         more than you know.             9:14 PM              │
+│  maria@gmail.com                                                           │
 │  ────────────────────────────────────────────────────────────────────────  │
-│  Seatmate             It bothered me when you         28 Dec 2026 [Delete] │
+│  Seatmate       [Eye] It bothered me when you         28 Dec 2026 [Delete] │
 │                       stopped replying. I thought     8:52 PM              │
 │                       I did something...  Read all                         │
 │  ────────────────────────────────────────────────────────────────────────  │
@@ -314,22 +339,22 @@ These set the layout and the order of things, as the site looks on 28 December 2
 ┌────────────────────────────────┐  ┌────────────────────────────────┐
 │ Say It [Onin]             Moon │  │ Say It [Onin]             Moon │
 │                                │  │                                │
-│ Before 2026 ends,              │  │ ┌────────────────────────────┐ │
-│ say what you                   │  │ │ - - - - - - - - - - - - -  │ │
-│ never said.                    │  │ │ DECEMBER 2026           28 │ │
+│ Before 2026 ends,              │  │ Logged in as maria@gmail.com   │
+│ say what you                   │  │ Log out                        │
+│ never said.                    │  │ ┌────────────────────────────┐ │
+│                                │  │ │ - - - - - - - - - - - - -  │ │
+│ A thank-you, a question, a     │  │ │ DECEMBER 2026           28 │ │
+│ secret, even something that    │  │ │                            │ │
+│ hurt. You pick the name Onin   │  │ │ What should Onin call you? │ │
+│ calls you. Onin also sees...   │  │ │ [ Secret Admirer        ]  │ │
+│                                │  │ │ Your preferred name.       │ │
+│ [ G  Continue with Google  ]   │  │ │ Anything works. Onin also  │ │
+│ My confessions                 │  │ │ sees your Google name...   │ │
 │                                │  │ │                            │ │
-│ A thank-you, a question, a     │  │ │ Your anonymous name        │ │
-│ secret, even something that    │  │ │ [ Secret Admirer        ]  │ │
-│ hurt. You don't need an        │  │ │ Make one up. Anything      │ │
-│ account or your real name...   │  │ │ works.                     │ │
-│                                │  │ │                            │ │
-│ [   Message as Anonymous   ]   │  │ │ [       Continue        ]  │ │
-│ My confessions                 │  │ │                            │ │
-│                                │  │ └────────────────────────────┘ │
-│ ┌────────────────────────────┐ │  │                                │
-│ │ - - - - - - - - - - - - -  │ │  │ What Onin can see              │
+│ ┌────────────────────────────┐ │  │ │ [       Continue        ]  │ │
+│ │ - - - - - - - - - - - - -  │ │  │ └────────────────────────────┘ │
 │ │ DECEMBER 2026           28 │ │  │                                │
-│ │ Your anonymous name        │ │  │                                │
+│ │ What should Onin call you? │ │  │ What Onin can see              │
 │ │ [ Friend|               ]  │ │  │                                │
 │ │               [ Continue ] │ │  │                                │
 │ └────────────────────────────┘ │  │                                │
@@ -349,18 +374,17 @@ These set the layout and the order of things, as the site looks on 28 December 2
 │ Change name                    │  │ As Secret Admirer              │
 │ ┌────────────────────────────┐ │  │ 28 Dec 2026, 9:14 PM           │
 │ │ - - - - - - - - - - - - -  │ │  │                                │
-│ │ DECEMBER 2026           28 │ │  │ Your code                      │
-│ │ What do you want to say to │ │  │ K7QM2-XTA9B           [ Copy ] │
+│ │ DECEMBER 2026           28 │ │  │ Onin may contact you at        │
+│ │ What do you want to say to │ │  │ maria@gmail.com.               │
 │ │ ONIN before 2026 ends?     │ │  │                                │
-│ │ Make it an honest          │ │  │ What is this code for?         │
-│ │ confession. Onin can't     │ │  │ It opens your confessions on   │
-│ │ reply here.                │ │  │ another phone or browser...    │
-│ │                            │ │  │ Save it now and keep it        │
-│ │ Thought Question Opinion   │ │  │ private...                     │
+│ │ Make it an honest          │ │  │ To read it later, log in with  │
+│ │ confession. Onin can't     │ │  │ the same Google account and    │
+│ │ reply here, but may        │ │  │ open My confessions.           │
+│ │ contact you at...          │ │  │                                │
+│ │                            │ │  │ [      Write another       ]   │
+│ │ Thought Question Opinion   │ │  │ [      My confessions      ]   │
 │ │ Admiration Displeasure     │ │  │                                │
-│ │ Criticism                  │ │  │ [      Write another       ]   │
-│ │                            │ │  │ [      My confessions      ]   │
-│ │ __________________________ │ │  │                                │
+│ │ Criticism                  │ │  │                                │
 │ │                            │ │  │                                │
 │ │ __________________________ │ │  │                                │
 │ │                            │ │  │                                │
@@ -376,24 +400,26 @@ These set the layout and the order of things, as the site looks on 28 December 2
 ```text
 ┌────────────────────────────────┐  ┌────────────────────────────────┐
 │ Say It [Onin]             Moon │  │ Confessions: 128          Moon │
-│                                │  │ Senders make up their names.   │
-│ My confessions                 │  │ A real person's name here      │
-│ Each name has its own code...  │  │ doesn't prove they wrote it.   │
-│                                │  │ Accept new confessions: ON     │
-│ Secret Admirer                 │  │ [ Turn off ]                   │
-│ Code K7QM2-XTA9B      [ Copy ] │  │ [ Download CSV ]       Log out │
-│ ┌────────────────────────────┐ │  │ ┌────────────────────────────┐ │
-│ │ 28   Salamat, Onin. You    │ │  │ │ Secret Admirer             │ │
-│ │ DEC  helped me more than   │ │  │ │ Salamat, Onin. You helped  │ │
-│ │ 2026 you know.             │ │  │ │ me more than you know.     │ │
-│ │      9:14 PM               │ │  │ │ 28 Dec 2026,    [ Delete ] │ │
-│ └────────────────────────────┘ │  │ │ 9:14 PM                    │ │
-│                                │  │ └────────────────────────────┘ │
-│ Have a code?                   │  │ ┌────────────────────────────┐ │
-│ You get a code after you...    │  │ │ Seatmate                   │ │
-│ [ _____-_____ ]       [ Open ] │  │ │ It bothered me when you    │ │
-│                                │  │ │ stopped replying. I...     │ │
-│ Hide from this device          │  │ │ Read all                   │ │
+│                                │  │ Senders pick their own names.  │
+│ My confessions                 │  │ Tap the eye to see the Google  │
+│ Logged in as maria@gmail.com   │  │ account.                       │
+│ Log out                        │  │ Accept new confessions: ON     │
+│                                │  │ [ Turn off ]                   │
+│ ┌────────────────────────────┐ │  │ [ Download CSV ]       Log out │
+│ │ 28   Secret Admirer        │ │  │ ┌────────────────────────────┐ │
+│ │ DEC  Salamat, Onin. You    │ │  │ │ Secret Admirer       [Eye] │ │
+│ │ 2026 helped me more than   │ │  │ │ Maria Santos               │ │
+│ │      you know.             │ │  │ │ maria@gmail.com            │ │
+│ │      9:14 PM               │ │  │ │ Salamat, Onin. You helped  │ │
+│ └────────────────────────────┘ │  │ │ me more than you know.     │ │
+│ ┌────────────────────────────┐ │  │ │ 28 Dec 2026,    [ Delete ] │ │
+│ │ 26   Seatmate              │ │  │ │ 9:14 PM                    │ │
+│ │ DEC  It bothered me when   │ │  │ └────────────────────────────┘ │
+│ │ 2026 you stopped           │ │  │ ┌────────────────────────────┐ │
+│ │      replying.             │ │  │ │ Seatmate             [Eye] │ │
+│ │      8:52 PM               │ │  │ │ It bothered me when you    │ │
+│ └────────────────────────────┘ │  │ │ stopped replying. I...     │ │
+│                                │  │ │ Read all                   │ │
 │                                │  │ │ 28 Dec 2026,    [ Delete ] │ │
 │                                │  │ │ 8:52 PM                    │ │
 │                                │  │ └────────────────────────────┘ │
@@ -424,22 +450,23 @@ Every text color above passes WCAG AA contrast on both the wall and the sheet. R
 
 - **Type:** one family, Archivo, self-hosted from `@fontsource-variable/archivo` (the Latin file with the width axis is about 90 KB). Date numbers use its narrowest width and heaviest weight. Main heading `clamp(2rem, 6vw, 3.75rem)`, body 17 px with 1.55 line height, inputs at least 16 px so iPhones don't zoom in, nothing under 14 px.
 - **Buttons:** one red button per screen, for the main action. Every other action is a link or an outlined button.
+- **"Continue with Google":** the main button where someone still has to log in. It follows [Google's own rules](https://developers.google.com/identity/branding-guidelines): white with a `#747775` border and `#1F1F1F` text on light pages, `#131314` with `#8E918F` and `#E3E3E3` on dark ones, and Google's colored G in front of the text. The G in `public/google-g.webp` comes from Google's own files. Never recolor or redraw it.
 - **Motion:** two moments only, the how-to animation and the page tearing off after a confession is saved (600 ms). Animate only `transform` and `opacity`. Skip the tear when reduced motion is on.
 - **Theme:** follow the phone's light or dark setting on the first visit, then remember the visitor's choice. Store the choice in a cookie, so the server sends the right theme and nothing flashes.
 - **Logo:** "Say It" and an envelope with "Onin" on it, from `assets/logo/logo_2300by832.png`. `php resources/logo.php` makes the two small ones for the pages: Onin's own black one for light pages, and the same one with light letters for dark pages, where black can't be seen.
-- **Icons:** only these four, which everyone knows: a sun and a moon for light and dark, and the signs for Pause and Play on the animation. There's a single light/dark button. It shows a moon on a light page and a sun on a dark one, and tapping it switches to the other. Draw the icons as SVG in the colors above, and give each button its name for screen readers: "Light", "Dark", "Pause" or "Play".
+- **Icons:** only these six, which everyone knows: a sun and a moon for light and dark, the signs for Pause and Play on the animation, and an eye and a crossed-out eye for showing and hiding a Google account on Onin's page. There's a single light/dark button. It shows a moon on a light page and a sun on a dark one, and tapping it switches to the other. Draw the icons as SVG in the colors above, and give each button its name for screen readers: "Light", "Dark", "Pause", "Play" or "Google account".
 - **Avoid:** gradients, glass effects, fireworks, confetti, emoji as icons and stock illustrations.
 
 ## 9. How-to animation
 
-It sits to the right of the main button on wide screens and under it on phones. It shows a new visitor the whole flow in about 13 seconds, then loops.
+It sits to the right of the main button on wide screens and under it on phones. It shows a new visitor what comes after the login, in about 13 seconds, and then loops.
 
 ```text
 1 Pick a name             2 Write it                3 Read it later
 ┌──────────────────────┐  ┌──────────────────────┐  ┌──────────────────────┐
 │ - - - - - - - - - -  │  │ - - - - - - - - - -  │  │ How to use           │
 │ DECEMBER 2026     28 │  │ DECEMBER 2026     28 │  │                      │
-│ Your anonymous name  │  │ Salamat, Onin. You   │  │ 28   Friend          │
+│ What should Onin...  │  │ Salamat, Onin. You   │  │ 28   Friend          │
 │ [ Friend|         ]  │  │ helped me more than  │  │ DEC  Salamat, Onin.  │
 │                      │  │ you know.|           │  │      You helped me   │
 │         [ Continue ] │  │   [ Send to ONIN ]   │  │      more than you...│
@@ -448,7 +475,7 @@ It sits to the right of the main button on wide screens and under it on phones. 
 
 | Time         | Caption         | What happens                                                                                                                                                                                |
 | ------------ | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0 to 3.5 s   | 1 Pick a name   | "Friend" types itself into the name box. A tap mark presses Continue.                                                                                                                       |
+| 0 to 3.5 s   | 1 Pick a name   | The question is "What should Onin call you?" "Friend" types itself into the box. A tap mark presses Continue.                                                                              |
 | 3.5 to 8.5 s | 2 Write it      | The same sheet becomes the writing page. "Salamat, Onin. You helped me more than you know." types itself. The tap mark presses Send to ONIN, and the sheet tears off along the dashed line. |
 | 8.5 to 12 s  | 3 Read it later | The torn sheet lands among the sent ones, with the date, name and text. Above it is "How to use", underlined, not bold and at 80% opacity.                                                  |
 | 12 to 13 s   |                 | Hold, then start again.                                                                                                                                                                     |
@@ -456,7 +483,7 @@ It sits to the right of the main button on wide screens and under it on phones. 
 - Build it from the site's own HTML and CSS, so it follows the theme and loads fast. No video, GIF or Lottie file.
 - Show today's Manila date on the sheet.
 - Give it a Pause/Play button with an icon, and play it only while at least half of it is on screen. When it's taller than the screen, as with very large text on a phone, play it while it fills at least half of the screen.
-- The Continue and Send to ONIN buttons in it are outlined, so "Message as Anonymous" stays the only red button on Welcome.
+- The Continue and Send to ONIN buttons in it are outlined, so nobody takes them for the main button of Welcome.
 - When reduced motion is on, show the three steps as still pictures with their captions.
 - Hide the moving part from screen readers and give them the three steps as a short text list, named "How it works".
 - The main button works from the first moment and never waits for the animation.
@@ -469,15 +496,23 @@ Use Postgres on Supabase. One table holds the confessions, and a one-row table h
 ```sql
 create table confessions (
   id             bigint generated always as identity primary key,
-  anonymous_name text        not null check (char_length(anonymous_name) <= 40 and anonymous_name ~ '\S'),
+  preferred_name text        not null check (char_length(preferred_name) <= 40 and preferred_name ~ '\S'),
   confession     text        not null check (char_length(confession) <= 5000 and confession ~ '\S'),
   confessed_at   timestamptz not null default now(),
-  code_hash      text        not null check (code_hash ~ '^[0-9a-f]{64}$'),
-  submit_key     uuid        not null unique
+  code_hash      text        check (code_hash ~ '^[0-9a-f]{64}$'), -- only from before the Google login
+  submit_key     uuid        not null unique,
+  google_id      text,
+  google_name    text,
+  google_email   text
 );
 
-create index confessions_newest  on confessions (confessed_at desc, id desc);
-create index confessions_by_code on confessions (code_hash, confessed_at desc);
+create index confessions_newest    on confessions (confessed_at desc, id desc);
+create index confessions_by_sender on confessions (google_id, confessed_at desc);
+
+-- Every new confession says which Google account it came from. "Not valid" lets the ones
+-- from before the Google login stay as they are.
+alter table confessions add constraint confessions_have_a_sender
+  check (google_id is not null and google_email is not null) not valid;
 
 create table site_settings (
   id      boolean primary key default true check (id), -- allows only one row
@@ -522,8 +557,9 @@ for each statement execute function block_change();
 ```
 
 - Row level security is on with no policies, so Supabase's public API can never read these tables. Only the server can.
-- `submit_key` stops double sends. Make a new UUID whenever the text changes or a confession is saved, and reuse it only to retry the same text. Build it with `crypto.getRandomValues`, because `crypto.randomUUID` is missing on early iOS 15 and on pages without https. Insert with `on conflict (submit_key) do nothing` and treat a repeat of the same text as success. If a repeat arrives with different text, save it as a new confession.
-- Senders can't add pictures anymore. The ones in the table still show, small and under their confession, on My confessions and on `/admin`, and tapping one opens it in full. The live site starts with an empty database (section 17), so it won't have any.
+- `submit_key` stops double sends. Make a new UUID whenever the text changes or a confession is saved, and reuse it only to retry the same text. Build it with `crypto.getRandomValues`, because `crypto.randomUUID` is missing on early iOS 15 and on pages without https. Insert with `on conflict (submit_key) do nothing` and treat a repeat of the same text as success. If a repeat arrives with different text or from another Google account, save it as a new confession.
+- Confessions from before the Google login keep their name, their text and their old `code_hash`, which nothing uses anymore. They have no Google account, so only Onin can still read them.
+- Senders can't add pictures anymore. The ones in the table still show on `/admin`, small and under their confession, and tapping one opens it in full. The live site starts with an empty database (section 17), so it won't have any.
 - Count length the same way in the browser and on the server: turn line breaks into `\n` first, then count characters, not bytes.
 - Save times in UTC and show them in Asia/Manila.
 - Automated tests run in a second schema, `app_test`, so they never touch real confessions. The table refuses deletes, so tests reset by rebuilding `app_test` (`RefreshDatabase`), not by emptying tables. A rebuild drops tables but not functions, which is why the function is `create or replace`.
@@ -541,22 +577,23 @@ commit;
 
 - Treat every name and confession as hostile input. Show it as plain text with its line breaks (`white-space: pre-wrap`). Never render it as HTML, and never turn web addresses in it into links.
 - Protect every POST against CSRF, and validate on the server even when the browser already did.
-- Send a picture only to a browser that has the confession's code, or to Onin when he's logged in. To anyone else, answer as if it doesn't exist. Tell browsers not to keep a copy (`no-store`).
+- Google's login: check the `state` that comes back, use PKCE, and ask every time which account to use (`prompt=select_account`), because phones are shared. Afterwards go only to Name, Write or My confessions, never to an address from the request. Drop Google's code and token as soon as the account's ID number, name and email are read.
+- Send a picture only to Onin, logged in. To anyone else, answer as if it doesn't exist.
+- Tell browsers not to keep a copy of any page that shows an account, a confession or a picture (`no-store`).
 - Sending confessions has no limit. If someone floods the site, Onin turns off "Accept new confessions".
-- Limit guessing only: 10 wrong codes in 10 minutes and 5 failed logins in 15 minutes for each network. Correct codes and logins don't count.
+- Limit guessing only, on Onin's own login page: 5 failed logins in 15 minutes for each network. Right ones don't count.
 - To count those, use an HMAC of the IP address with a key that changes daily. Keep it only in the rate limiter's store and delete it within a day.
 - Answer every failed login after the same time. With an unknown email there's no password to check, and a quicker answer would tell strangers which email is Onin's.
-- Add a hidden honeypot field. If it's filled in, answer as if it worked and save nothing.
 - Send a Content Security Policy that blocks inline scripts without a nonce, `frame-ancestors 'none'`, `X-Content-Type-Options: nosniff` and `Referrer-Policy: same-origin`. Loosen the policy only for Vite's dev server on localhost, and for a picture that is opened by itself, because the browser's own picture viewer needs inline styles. Send HSTS only over https.
 - Send `X-Robots-Tag: noindex` on every page, so people reach the site only by link. Don't block crawlers in `robots.txt`, or Messenger can't load the link preview.
 - Keep secrets only in `.env` on localhost, and in the host's settings once the site is live. Commit an `.env.example` with names and no values.
 
 ## 12. Devices, speed and accessibility
 
-- Support iOS 15 and newer (Safari), Android 8 and newer (Chrome 100 or later, Samsung Internet), current desktop Chrome, Edge, Firefox and Safari, and the browsers inside Messenger, Facebook and Instagram.
+- Support iOS 15 and newer (Safari), Android 8 and newer (Chrome 100 or later, Samsung Internet), and current desktop Chrome, Edge, Firefox and Safari. Every page also opens in the browsers inside Messenger, Facebook and Instagram, but Google [refuses its login there](https://support.google.com/accounts/answer/16668185?hl=en), so the site says how to go on (section 4).
 - Work from 320 px to 1440 px wide. The side-by-side Welcome layout starts at 900 px.
 - On phones, keep Send to ONIN reachable while the keyboard is open, respect the notch with `env(safe-area-inset-*)`, make tap targets at least 44 px, and give every `dvh` or `svh` height a `vh` fallback.
-- Onin tests from his phone over plain http on his Wi-Fi, so don't depend on browser features that need https. The "Copy" button needs a fallback for this.
+- Onin tests from his phone over plain http on his Wi-Fi, so don't depend on browser features that need https. The "Copy link" buttons need a fallback for this. Google's login doesn't work there: Google accepts plain http only for `localhost`, and [no IP addresses](https://support.google.com/cloud/answer/15549257?hl=en).
 - Handle at least 100 people at the same time once the site is live. There's no cap on people or confessions.
 - Keep the first load under 250 KB, font included, with a Lighthouse mobile performance score of 90 or more.
 - Meet WCAG 2.2 AA: real labels, visible focus, errors announced to screen readers, everything usable by keyboard.
@@ -572,19 +609,21 @@ Check the current docs before installing or configuring anything.
 - The pooler accepts only as many clients as the project's pool size, so keep the number of PHP workers below it and leave persistent connections off.
 - `SESSION_DRIVER=cookie`, `SESSION_LIFETIME=1440`, `CACHE_STORE=file` and `QUEUE_CONNECTION=sync`. Remove the `sessions` table from the default migration, because it saves every visitor's IP address and browser details. Remove the password reset, cache and jobs tables too, and leave the queue worker out of `composer run dev` with `DevCommands::except('queue')`.
 - A confession is too big for a cookie session, so never flash the text back through the session. Return errors as JSON, or render the page again with the text in it.
+- Google's login with [Laravel Socialite](https://laravel.com/docs/13.x/socialite), Laravel's official package for it.
 - Admin login with Laravel's session auth and one user, created by `php artisan admin:create`.
-- Test the server rules with PHPUnit, which comes with Laravel. Its default test database is SQLite, which can't run the migration in section 10, so point `phpunit.xml` at Postgres and `app_test`. Test the screens with Playwright in Chromium and WebKit, on a separate test server that also uses `app_test`. The tests and `resources/logo.php` need PHP's `gd` extension. The site doesn't.
+- Test the server rules with PHPUnit, which comes with Laravel. Its default test database is SQLite, which can't run the migration in section 10, so point `phpunit.xml` at Postgres and `app_test`. Test the screens with Playwright in Chromium and WebKit, on a separate test server that also uses `app_test`. No test talks to Google: a stand-in plays its part. The tests and `resources/logo.php` need PHP's `gd` extension. The site doesn't.
 
 ## 14. Build order
 
 Everything runs on localhost. Do one phase, then stop and wait for Onin. At the end of each phase, run the tests and the build, commit, and report what passed, what failed and what you couldn't test.
 
 1. **Foundation.** Database connection, both schemas, the migration in section 10, the test setup, the older-phone build settings, the security headers and a plain Welcome page.
-2. **Sending.** Name, Write, Sent, My confessions, What Onin can see, codes with their guessing limit, the New Year wording and every message in section 4. Plain styling.
-3. **Admin.** Login, table, switch, CSV.
+2. **Sending.** Name, Write, Sent, My confessions, What Onin can see, the New Year wording and every message in section 4. Plain styling.
+3. **Admin.** Login with its guessing limit, table, switch, CSV.
 4. **Design.** Calendar look on every screen, light and dark mode, the tear effect, the link preview image.
 5. **How-to animation.** Section 9.
 6. **Final checks.** Checks 1 to 21, 27 and 28 on a built version, a review against this spec in each of the four roles from section 1, fixes, and the README.
+7. **Google login.** Sections 5, 6 and 11: everyone logs in with Google, every confession says which account it came from, and Onin sees it with the eye button. Nothing anonymous stays, in the design, the texts or the code. Then all checks again, with 29 and 30.
 
 Going live is a separate stage (section 17), and Onin starts it himself. When you need an account, a key or a password, write him the exact steps and carry on with whatever isn't blocked.
 
@@ -594,10 +633,10 @@ Run every check. Never mark one as passed if you didn't run it.
 
 **Sender**
 
-1. On a 360 × 640 phone screen, a first-time visitor gets from the link to "Sent to ONIN" in four button taps, with no account.
-2. Two browsers use the same name. Each sees only its own confessions.
-3. A code opens the same confessions in a fresh browser. A wrong code shows the error and reveals nothing. After 10 wrong codes in 10 minutes, the site asks for a wait.
-4. Page source, URLs and network responses never contain another sender's confession or code.
+1. On a 360 × 640 phone screen, a first-time visitor gets from the link to "Sent to ONIN" in four button taps, besides Google's own page.
+2. Two people use the same name. Each sees only their own confessions.
+3. The same Google account opens the same confessions in a fresh browser. Another account sees none of them, even with the same name.
+4. Page source, URLs and network responses never contain another sender's confession, Google name, email or ID number.
 5. No sender's screen has an edit or delete control. PUT, PATCH and DELETE requests to confession routes are refused, and so are UPDATE and DELETE run as the app's database user without the step in section 10.
 6. Turn the network off and send: the text stays, with the "Not sent" message. Turn it on and send again: exactly one row is saved.
 7. After sending, press Back, change the text and send again: both confessions are saved.
@@ -606,12 +645,12 @@ Run every check. Never mark one as passed if you didn't run it.
 10. One browser sends 100 confessions in a row. Every one is saved, with no warning and no wait.
 11. With the clock set to 2 January 2027, the headings no longer mention 2026, and sending still works.
 12. With the switch off, a direct POST saves nothing and My confessions still works.
-13. "Hide from this device" empties the list, and the code brings it back.
+13. After "Log out", no page shows the confessions, the name or the email anymore, not even with the Back button. Logging in with the same account brings them back.
 
 **Onin**
 
 14. Signed out, `/admin` redirects to the login page and returns no data. There's no way to register.
-15. With 1,000 test confessions, the table shows 25 per page, newest first, in Manila time, with exactly three columns.
+15. With 1,000 test confessions, the table shows 25 per page, newest first, in Manila time, with exactly the three columns from section 6.
 16. A confession that starts with `=1+1` opens as plain text when the CSV is opened in Excel.
 
 **Look and devices**
@@ -623,26 +662,28 @@ Run every check. Never mark one as passed if you didn't run it.
 
 **Privacy**
 
-21. Search every table and log the app controls. There are no IP addresses or browser details, and no confession text outside the `confessions` table.
+21. Search every table and log the app controls. There are no IP addresses or browser details, and no names, Google accounts or confessions outside the `confessions` table.
 
 **Changed later** (so the numbers go on after 26)
 
-27. Senders can't add a picture, and one that is sent anyway isn't saved. The pictures from before still show. Only their sender and Onin can open them, and anyone else who has a picture's address gets "page not found".
+27. Senders can't add a picture, and one that is sent anyway isn't saved. The pictures from before still show to Onin, and anyone else who has a picture's address gets "page not found".
 28. "Delete" on `/admin` asks first. "Yes, delete it" removes only that confession, with its pictures, from the table, the CSV and the sender's list. Signed out, the same request does nothing.
+29. Nobody gets to Name, Write or Sent without Google's login. A login that is cancelled, forged, or without a confirmed email logs nobody in. In a browser inside another app, the site says how to open it in Chrome or Safari. Someone who was logged out while writing, or whose browser now has another account, keeps their text, and nothing is saved until they log in again.
+30. The eye on `/admin` shows the Google name and email of that confession and hides them again, also without the script. A confession from before the Google login has no eye.
 
 **After going live** (these can't be checked on localhost)
 
 22. The link pasted into a Messenger chat shows the title, a line of text and the image.
 23. 100 people send within the same minute, all from one network: every confession is saved once.
 24. The scheduled read of `site_settings` has run at least twice.
-25. The site opens only over https, its cookies are `Secure`, and HSTS is on. Wrong-code counts use each visitor's real IP address, not the host's.
-26. The whole sending flow works on a real iPhone and a real Android phone, inside Messenger, Facebook and Instagram.
+25. The site opens only over https, its cookies are `Secure`, and HSTS is on. Failed logins are counted by each visitor's real IP address, not the host's.
+26. On a real iPhone and a real Android phone, the whole flow works in Safari and in Chrome, with Google's real login. Opened from a chat in Messenger, Facebook or Instagram, the site says how to get there.
 
 ## 16. When the phases are done
 
 - The whole site runs on localhost with `composer run dev`.
-- A README covers setting up on a new computer, environment variable names, creating Onin's login or changing its password, turning confessions off and on, deleting a confession, downloading the CSV, resuming a paused Supabase project and testing on a phone over Wi-Fi.
-- A table marks checks 1 to 21, 27 and 28 as passed, failed or not tested, with the evidence for each. Checks 22 to 26 are listed as waiting for the live site.
+- A README covers setting up on a new computer, environment variable names, setting up Google's login, creating Onin's login or changing its password, turning confessions off and on, deleting a confession, downloading the CSV, resuming a paused Supabase project and testing on a phone over Wi-Fi.
+- A table marks checks 1 to 21 and 27 to 30 as passed, failed or not tested, with the evidence for each. Checks 22 to 26 are listed as waiting for the live site.
 
 ## 17. Going live later
 
@@ -650,7 +691,9 @@ Onin starts this stage himself. Do none of it before he asks, and leave the step
 
 - Create a new, empty Supabase project in Singapore for the live site, so no test confessions go with it. The [free plan allows two active projects](https://supabase.com/pricing).
 - Host on [Laravel Cloud](https://laravel.com/cloud/pricing), Starter plan, Singapore region. Set a spending limit, but agree the amount with Onin first, because reaching it can take the site offline.
-- Make the app trust the host's proxy, so it sees https and each visitor's real IP address. Without this, every visitor shares one count of wrong codes and one of failed logins, so a stranger could keep Onin out.
+- Make the app trust the host's proxy, so it sees https and each visitor's real IP address. Without this, everyone shares one count of failed logins, so a stranger could keep Onin out.
+- Put the live address in `APP_URL`, and add `https://` + that address + `/login/google/callback` to the redirect addresses of the Google client. The status "Testing" is enough, because [an app that asks only for name, email and profile](https://support.google.com/cloud/answer/15549945?hl=en) needs no list of test users and shows no warning. Google's page then names the web address and not "Say It to Onin". To change that, Onin publishes the app and [has the name checked by Google](https://support.google.com/cloud/answer/15549049?hl=en), with `/` as the home page and `/privacy` as the privacy policy.
+- Once the site is live, keep its `APP_KEY`. A new one logs everybody out.
 - Keep the database awake, because the site has no closing date. Turn on Laravel Cloud's scheduler and read `site_settings` every six hours. The scheduler [wakes a sleeping app](https://laravel.com/cloud/docs/scheduled-tasks) to do it. Supabase says [a few requests a day is usually enough](https://supabase.com/kb/faqs/platform/free-project-pausing), with no guarantee.
 - Run checks 22 to 26.
 - Write Onin a short note on keeping the site open: the monthly hosting cost after the free period, how to tell if the database has paused, and a reminder to download the CSV now and then. Daily backups come only with Supabase's paid plan, so on the free plan the CSV is his backup.

@@ -13,9 +13,9 @@ use stdClass;
 /**
  * Everything the site does with confessions in the database.
  *
- * For visitors, confessions are looked up by code, never by name, because two
- * people can use the same name (SPEC.md, section 5). page(), all(), anyPicture()
- * and delete() work on everyone's, so they are only for Onin.
+ * For senders, confessions are looked up by the ID number of their Google account, never by
+ * a name or an email (SPEC.md, section 5). page(), all(), picture() and delete() work on
+ * everyone's, so they are only for Onin.
  */
 class Confessions
 {
@@ -41,35 +41,36 @@ class Confessions
     }
 
     /**
-     * Saves a confession and returns its code_hash and confessed_at. Sending the
-     * same text with the same key again saves nothing new and returns the row from
-     * the first time. That row can be under another name, if the sender changed it
-     * before trying again.
+     * Saves a confession and returns its preferred_name and confessed_at. Sending the same
+     * text with the same key again saves nothing new and returns the row from the first
+     * time. That row can have another name, if the sender changed it before trying again.
      */
-    public function save(MyName $from, string $confession, string $submitKey): stdClass
+    public function save(Sender $from, string $confession, string $submitKey): stdClass
     {
         $saved = DB::table('confessions')->insertOrIgnoreReturning(
             [
-                'anonymous_name' => $from->name,
+                'preferred_name' => $from->name,
                 'confession' => $confession,
-                'code_hash' => $from->code->hash(),
-                'submit_key' => $this->keyForText($submitKey, $confession),
+                'google_id' => $from->id,
+                'google_name' => $from->googleName,
+                'google_email' => $from->email,
+                'submit_key' => $this->mixedKey($from, $confession, $submitKey),
             ],
-            ['code_hash', 'confessed_at'],
+            ['preferred_name', 'confessed_at'],
             'submit_key',
         );
 
-        return $saved->first() ?? $this->findSent($confession, $submitKey);
+        return $saved->first() ?? $this->findSent($from, $confession, $submitKey);
     }
 
     /**
      * The row from an earlier try at sending this text, if that try got through.
      */
-    public function findSent(string $confession, string $submitKey): ?stdClass
+    public function findSent(Sender $from, string $confession, string $submitKey): ?stdClass
     {
         return DB::table('confessions')
-            ->where('submit_key', $this->keyForText($submitKey, $confession))
-            ->first(['code_hash', 'confessed_at']);
+            ->where('submit_key', $this->mixedKey($from, $confession, $submitKey))
+            ->first(['preferred_name', 'confessed_at']);
     }
 
     /**
@@ -86,46 +87,45 @@ class Confessions
     }
 
     /**
-     * The name a code belongs to, or null when the code doesn't open anything.
-     */
-    public function nameFor(Code $code): ?string
-    {
-        return DB::table('confessions')->where('code_hash', $code->hash())->value('anonymous_name');
-    }
-
-    /**
-     * What was sent with these codes, newest first, grouped by the code's hash. Each
-     * one has a list of its pictures, with an id, a width and a height. Nobody can
-     * add pictures anymore, but the ones that were sent before that still show.
+     * What this Google account has sent, newest first.
      *
-     * @param  list<Code>  $codes
-     * @return Collection<string, Collection<int, stdClass>>
+     * @return Collection<int, stdClass>
      */
-    public function sentWith(array $codes): Collection
+    public function sentBy(Sender $sender): Collection
     {
-        if ($codes === []) {
-            return collect();
-        }
-
-        return $this->withPictures($this->newestFirst())
-            ->addSelect('code_hash')
-            ->whereIn('code_hash', $this->hashes($codes))
-            ->get()
-            ->map($this->readPictures(...))
-            ->groupBy('code_hash');
+        return $this->newestFirst()->where('google_id', $sender->id)->get();
     }
 
     /**
-     * One page of Onin's table, with each confession's id and pictures.
+     * The preferred name this Google account used last, or null if it never sent anything.
+     */
+    public function lastNameOf(Sender $sender): ?string
+    {
+        return $this->newestFirst()->where('google_id', $sender->id)->first()?->preferred_name;
+    }
+
+    /**
+     * One page of Onin's table. Each confession has its id and a list of its pictures, with
+     * an id, a width and a height. Nobody can add pictures anymore, but the ones that were
+     * sent before that still show.
      *
      * @return LengthAwarePaginator<int, stdClass>
      */
     public function page(): LengthAwarePaginator
     {
-        return $this->withPictures($this->newestFirst())
+        return $this->newestFirst()
             ->addSelect('id')
+            ->selectSub(
+                "select json_agg(json_build_object('id', id, 'width', width, 'height', height) order by position)
+                 from pictures where confession_id = confessions.id",
+                'pictures',
+            )
             ->paginate(self::PER_PAGE)
-            ->through($this->readPictures(...));
+            ->through(function (stdClass $sent): stdClass {
+                $sent->pictures = json_decode($sent->pictures ?? '[]');
+
+                return $sent;
+            });
     }
 
     /**
@@ -139,73 +139,30 @@ class Confessions
     }
 
     /**
-     * A picture's file, but only if one of these codes opens it.
-     *
-     * @param  list<Code>  $codes
+     * A picture's file, or null if there's no such picture.
      */
-    public function picture(string $id, array $codes): ?string
+    public function picture(string $id): ?string
     {
-        return $codes === [] ? null : $this->fileOf(DB::table('pictures')
-            ->join('confessions', 'confessions.id', '=', 'pictures.confession_id')
-            ->where('pictures.id', $id)
-            ->whereIn('code_hash', $this->hashes($codes)));
-    }
+        $jpeg = DB::table('pictures')->where('id', $id)->value('jpeg');
 
-    /**
-     * Any picture's file.
-     */
-    public function anyPicture(string $id): ?string
-    {
-        return $this->fileOf(DB::table('pictures')->where('id', $id));
+        return $jpeg === null ? null : stream_get_contents($jpeg);
     }
 
     protected function newestFirst(): Builder
     {
         return DB::table('confessions')
-            ->select(['anonymous_name', 'confession', 'confessed_at'])
+            ->select(['preferred_name', 'google_name', 'google_email', 'confession', 'confessed_at'])
             ->orderByDesc('confessed_at')
             ->orderByDesc('id');
     }
 
-    private function withPictures(Builder $confessions): Builder
-    {
-        return $confessions->selectSub(
-            "select json_agg(json_build_object('id', id, 'width', width, 'height', height) order by position)
-             from pictures where confession_id = confessions.id",
-            'pictures',
-        );
-    }
-
-    private function readPictures(stdClass $sent): stdClass
-    {
-        $sent->pictures = json_decode($sent->pictures ?? '[]');
-
-        return $sent;
-    }
-
-    private function fileOf(Builder $picture): ?string
-    {
-        $jpeg = $picture->value('jpeg');
-
-        return $jpeg === null ? null : stream_get_contents($jpeg);
-    }
-
     /**
-     * @param  list<Code>  $codes
-     * @return list<string>
-     */
-    private function hashes(array $codes): array
-    {
-        return array_map(fn (Code $code): string => $code->hash(), $codes);
-    }
-
-    /**
-     * Mixes the browser's key with the text. The same key and text always give the
-     * same result, and any other text gives another one. So a retry is saved once
+     * Mixes the browser's key with the account and the text. The same three always give the
+     * same result, and any other text or account gives another one. So a retry is saved once
      * and new text is always saved, even when an old page sends its key again.
      */
-    private function keyForText(string $submitKey, string $confession): string
+    private function mixedKey(Sender $from, string $confession, string $submitKey): string
     {
-        return Uuid::uuid5($submitKey, $confession)->toString();
+        return Uuid::uuid5($submitKey, "{$from->id} {$confession}")->toString();
     }
 }
