@@ -118,10 +118,10 @@
     }
 
     /* The longest question, on Write. On a phone, the box to write in has to start on the
-       first screen. */
+       first screen, so from 360 px the question has only two lines. */
     @screen phone {
         h1.long-heading {
-            font-size: min(1.85rem, 12vw);
+            font-size: clamp(min(1.7rem, 12vw), 7.6vw, 1.85rem);
         }
     }
 
@@ -363,6 +363,43 @@
         text-decoration-thickness: 1px;
     }
 
+    /* Which Google account is logged in. On a phone the address has a line of its own, so
+       there's room for "Log out" beside it. */
+    .account {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        column-gap: 1rem;
+    }
+
+    .account p {
+        min-width: 0;
+    }
+
+    @screen phone {
+        .account {
+            align-items: flex-end;
+            justify-content: space-between;
+            column-gap: 0.75rem;
+        }
+
+        .account p {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        /* On the line of the address. What can be tapped is higher than that line. */
+        .account button {
+            margin-bottom: -0.5625rem;
+        }
+    }
+
+    /* An address in a sentence stays in one piece. One that's longer than a line breaks
+       after the "@". */
+    .address {
+        @apply inline-block max-w-full;
+    }
+
     /* Stays on the page when empty, so screen readers announce a new error. The icon says
        "error" to someone who can't see the color. */
     .error {
@@ -514,8 +551,14 @@
         font-weight: 600;
     }
 
-    .your-copy b {
+    .your-copy :is(b, a) {
         font-weight: 700;
+    }
+
+    /* As high as the strip, and no higher. */
+    .your-copy a {
+        @apply tap;
+        margin-block: -0.5625rem;
     }
 
     /* More than one copy, or a copy under its envelope. */
@@ -725,6 +768,12 @@
         margin: 0;
     }
 
+    /* As wide for "Sending…" as for "Yes, send it", so the line beside it stays in place.
+       Very large words may take two lines. */
+    .slip-end .cells span {
+        min-width: min(5.5em, 40vw);
+    }
+
     /* Has a line of its own at the top, for when it lies over the text. */
     .slip-end {
         display: flex;
@@ -733,6 +782,23 @@
         margin-top: -1px;
         border-top: 1px solid var(--rule);
         background: var(--rule);
+    }
+}
+
+/* Name. On a phone, "Continue" has to be on the first screen, so the box that waits is closed. */
+@layer components {
+    @screen phone {
+        [data-name] {
+            row-gap: 1.5rem;
+        }
+
+        [data-name] .slip-confession {
+            min-height: 0;
+        }
+
+        [data-name] .slip-confession .slip-text {
+            display: none;
+        }
     }
 }
 
@@ -773,7 +839,7 @@
         white-space: nowrap;
     }
 
-    /* On a phone, "To" makes room for the text (design/BRIEF.md, section 8). */
+    /* On a phone, "To" makes room for the text (SPEC.md, section 8). */
     @screen phone {
         [data-write] {
             row-gap: 1.25rem;
@@ -1435,9 +1501,9 @@
     }
 
     @screen tablet {
-        /* Very large, a time like "10:56 PM" wouldn't fit in its column. */
+        /* Very large, "10:56 PM" or "gmail.com" wouldn't fit in its column. */
         .confessions :is(bdi, time, [data-fold], .sender a) {
-            font-size: min(1em, 4.5vw);
+            font-size: min(1em, 4.2vw);
         }
 
         /* Very large text would push it out of its column. */

@@ -12,7 +12,7 @@ related_targets: ["resources/views/google-login.blade.php","resources/views/comp
 - **Audience:** someone who opens the link from a group chat on a phone and decides in seconds if they can trust it.
 - **Job:** pick a name, write, send, and know what Onin sees.
 - **Proof:** the slip that fills itself in, the table of what Onin sees with the visitor's own Google account in it, and the list of what is never asked for.
-- **Constraints:** `design/BRIEF.md` has the measured values. Every feature, route, word and rule of the site stays. First load under 250 KB, iOS 15 Safari and Chrome 100, forms without JavaScript.
+- **Constraints:** SPEC.md, sections 7 to 9, has the measured values, and `DESIGN.md` is its short version. Every feature, route, word and rule of the site stays. First load under 250 KB, iOS 15 Safari and Chrome 100, forms without JavaScript.
 - **Answered by Onin on 26 December 2026:** the Google login stays, and the button says "Message to Onin". The pink strip reads "Your copy" and "My confessions", because there are no codes anymore. "Never asked for" lists Phone number, Location, Contacts and Files. The countdown and the crisis hotline come back in their old words.
 
 ## Direction contract

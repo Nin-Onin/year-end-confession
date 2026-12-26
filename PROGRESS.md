@@ -168,6 +168,8 @@ Sending takes five taps now instead of four, because Welcome comes between the l
 
 On a built version, after everything above. All 221 PHP tests pass, and all 173 browser tests in Chromium and WebKit. Check 10 runs only in Chromium: any limit would be on the server, so one browser is enough.
 
+The new look came after this table. Every test ran again at the end of its stage 3, with the same results. Only the numbers in check 20 are different, and check 32 is new.
+
 "B" is a browser test (`tests/Browser`) and "P" a PHP test (`tests/Feature`).
 
 | Check | Result | Evidence |
@@ -198,6 +200,7 @@ On a built version, after everything above. All 221 PHP tests pass, and all 173 
 | 29. Nobody writes without Google's login | Passed, with a stand-in for Google | B `google-login`, P `GoogleLoginTest`, `SendingTest`, `NothingIsLostTest`. With the real Google, the button opens its login page and the keys are accepted. The login itself needs a person, so Onin tries that. |
 | 30. The eye | Passed | B `admin`, P `AdminPageTest` |
 | 31. The login page comes first | Passed, with a stand-in for Google | B `google-login`, `screens`, P `WelcomePageTest`, `GoogleLoginTest` |
+| 32. The new look | Passed | B `screens`, `after-sending`, and "New look, stage 3" at the end |
 
 An accessibility check (axe-core) found no mistakes in 23 pages and states, in light and dark, at 360 and 1440 px.
 
@@ -221,7 +224,7 @@ Onin decided on 26 December 2026:
 - [x] New tab icon, home screen icons and link preview image, all from `design/logo`
 - [x] The old logo files, and the two scripts that made them and the link preview, are gone.
 - [x] Stage 2: all the other pages (below)
-- [ ] Stage 3: the last checks, and new sections 7, 8 and 9 in SPEC.md
+- [x] Stage 3: the last checks, and new sections 7, 8 and 9 in SPEC.md (at the end)
 
 Results on a built version: all 227 PHP tests and all 173 browser tests in Chromium and WebKit pass. The first visit loads 151 KB, and 250 is allowed. An accessibility check (axe-core) found no mistakes on the login page and Welcome, at 390 and 1366 px, in light and dark. Impeccable's design checker had one note, that the heading on Welcome is large. The brief sets that size.
 
@@ -275,3 +278,42 @@ Six of the eleven days in `CalendarTest` are gone. They only checked which dates
 | P `PrivacyPageTest` | It compares every word with SPEC.md, the lists and the hotline too. A new test: tapping a number calls it. |
 | P `NothingIsLostTest` | Without the database, Sent has no box "Confession". |
 | P `SendingTest` | It checks the exact text on Sent too. A new test: the white copy slides only right after sending. |
+
+## New look, stage 3: the last checks
+
+The whole site was tried like a nervous first-time sender would, on a phone and inside Messenger. This already worked well: the login page says what Onin sees before anyone logs in, every page has one main button, "Send this?" says what can't be undone, and a text survives a reload, "Change name" and a new login. These things are better now:
+
+- [x] Name: on a small phone, "Continue" was below the first screen. Now the box that waits is closed there, and the account takes fewer lines.
+- [x] Write: the question had three lines on small phones. Now it has two, and the box "Confession" starts 30 px higher.
+- [x] Write: "Yes, send it" moved a little when it became "Sending…". Now it keeps its place.
+- [x] Sent: "My confessions" on the pink copy looked like a link, but nothing happened. Now it opens that page.
+- [x] A long email address breaks after the "@", and not in the middle of "gmail.com".
+- [x] SPEC.md: sections 7, 8 and 9 describe the new look, with a list of what must never come back. Check 32 is new. `DESIGN.md` is a short version for design tools. SPEC.md decides.
+
+The list "Done when" from `design/BRIEF.md`, on a built version ("B" and "P" as in the table above):
+
+| Done when | Result | Evidence |
+|---|---|---|
+| 1. Nothing of the old look is left | Passed | The five old colors are only in the brief itself. The code has no shadows, gradients, blur or round corners. |
+| 2. Nothing scrolls sideways | Passed | B `screens`, `how-to`: every page and state at 11 widths from 320 to 1440 px, in light and dark, also with text at twice its size |
+| 3. First screen of a phone, 360 × 640 px | Passed | B `screens`. "Message to Onin" ends at 457 px, "Continue" at 616 px, and the box "Confession" starts at 496 px. |
+| 4. Contrast | Passed | B `layout` measures every page and state. The lowest text has 5.6:1, and the lowest line around a box 4.6:1. |
+| 5. Only a keyboard, and no JavaScript | Passed | Both ways lead from Welcome to Sent, in Chromium and WebKit. B `nothing-is-lost` also sends without the script. |
+| 6. Reduced motion | Passed | B `how-to`, `after-sending` |
+| 7. Every state looked at | Passed | 44 pages and states, on a phone and a computer, in light and dark |
+| 8. First visit under 250 KB | Passed | 154 KB for the login page and 156 KB for Welcome, with the fonts |
+| 9. Tests | Passed | All 224 PHP tests and all 181 browser tests in Chromium and WebKit. In all three stages, only six days in `CalendarTest` were deleted. They checked which dates the calendar printed in red. |
+| 10. Design checker | Passed, with one note | 12 pages and states at 390 and 1366 px. The note: the heading on Welcome is large, 74 px on a computer. The brief sets that size, and the main button and the whole slip are still on the first screen. |
+| 11. Nothing is missing | Passed | Compared with the version before (`4ea1f16`): the same addresses, form fields and checks. Only the words "Writing as" are gone, because that's the box "From" now, and the animation shows the slip instead of three small pages. New are the words from the brief, "Contacts" and "Files", "Your message" from Onin's picture, and the old words of the countdown and the hotline. |
+| 12. The same structure as the pictures | Passed | Every page compared with its picture in `design/target`. The differences come from what Onin decided: the Google login, no codes and no picture boxes. |
+
+An accessibility check (axe-core) found no mistakes in 27 pages and states, at 390 and 1366 px, in light and dark. Lighthouse for phones, with its usual setting, on the login page, Welcome, Name, Write and Sent: 98 or 99 for speed, 100 for accessibility and 100 for best practices.
+
+No test was deleted or made easier in this stage. These changed:
+
+| Test | Why |
+|---|---|
+| B `after-sending` | "Yes, send it" has to keep its place while it says "Sending…". A new test: a tap on "My confessions" on the pink copy opens them. |
+| B `screens` | A new test: on a phone, the box for the name and "Continue" are on the first screen (360 and 390 by 640 px). |
+
+Not checked, because it needs the real thing: a real phone with its keyboard, Messenger's own browser, Google's real login, an iPhone with iOS 15 and Chrome 100. The high contrast mode of Windows was only imitated in Chromium.

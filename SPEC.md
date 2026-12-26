@@ -44,11 +44,12 @@ Your question "What you want to say ONIN before 2026 end" keeps its meaning on t
 
 ## Design concepts
 
-| Concept                                                                                                                            | Good                                                                                                                                                                                   | Bad                                                                       |
-| ---------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| **The last page of 2026 (chosen).** A wall calendar with big date numbers. People write on today's page, and sending tears it off. | It's about the year ending. It suits criticism as well as admiration. A torn page explains why there's no edit or delete. It's mostly text and flat color, so it's fast on old phones. | The tear effect needs care to look right.                                 |
-| Sealed letter. An envelope with a wax seal.                                                                                        | Everyone understands it.                                                                                                                                                               | It looks like a love letter, which doesn't suit displeasure or criticism. |
-| New Year sky. Each confession rises as a lantern.                                                                                  | Pretty and festive.                                                                                                                                                                    | Heavy for old phones, and it only works in dark mode.                     |
+| Concept | Good | Bad |
+| --- | --- | --- |
+| **A message slip in two copies (chosen).** A printed slip like the ones at a mail counter, with boxes for From, To, Date and Confession. The white copy goes to Onin in a red envelope, and the pink one stays with the sender. | It's how the site really works: a sent message can't be changed, and the sender keeps a copy. Every page shows the same slip. It's lines and text, so it's fast on old phones. | The lines and sizes have to be exact, or it doesn't look printed. |
+| The last page of 2026. A wall calendar with big date numbers. People write on today's page, and sending tears it off. | It's about the year ending. | This was the first look. It looked like it came from an AI, so you replaced it on 26 December 2026. It doesn't come back. |
+| Sealed letter. An envelope with a wax seal. | Everyone understands it. | It looks like a love letter, which doesn't suit displeasure or criticism. |
+| New Year sky. Each confession rises as a lantern. | Pretty and festive. | Heavy for old phones, and it only works in dark mode. |
 
 ## Features
 
@@ -93,6 +94,7 @@ Your question "What you want to say ONIN before 2026 end" keeps its meaning on t
 | Phase 5 | How-to animation                                       | localhost                |
 | Phase 6 | All checks, and a test on your phone                   | localhost and your Wi-Fi |
 | Phase 7 | Login with Google, and nothing anonymous anymore       | localhost                |
+| Phase 8 | New look: the message slip on every page               | localhost                |
 | Go live | Hosting, a clean live database, last checks            | Online, when you decide  |
 
 ---
@@ -203,7 +205,7 @@ Use this copy as written. Every public screen has a header with the logo (it lin
 - Heading: "Sent to ONIN." Text: "As Secret Admirer, 28 Dec 2026, 9:14 PM."
 - "Onin may contact you at maria@gmail.com."
 - "To read it later, log in with the same Google account and open My confessions."
-- A red envelope for Onin, and under it the sender's pink copy with the name, the date and the text. Right after sending, the white copy slides into the envelope, once.
+- A red envelope for Onin, and under it the sender's pink copy with the name, the date and the text. Right after sending, the white copy slides into the envelope, once. At the end of the pink copy: "Your copy" and "My confessions", which opens that page.
 - Buttons: "Write another", which is the main button, and "My confessions". On phones they come after the copy.
 
 **My confessions** (`/mine`)
@@ -285,269 +287,430 @@ Each one shows its heading and text, with the button "Go to the first page", whi
 
 ## 7. Wireframes
 
-> **A new look is replacing sections 7, 8 and 9.** Since 26 December 2026, `design/BRIEF.md` sets the look: a printed message slip in two copies instead of the calendar. Where these three sections say something else, the brief wins. Every page has the new look now. Stage 3 of the brief rewrites these sections.
+These show the layout and the order of things, as the site looks on 28 December 2026. Section 8 has the colors and sizes.
 
-These set the layout and the order of things, as the site looks on 28 December 2026. Styling follows section 8. On a computer, the login page, Name, Sent and My confessions use the same centered sheet as Write. The captions under the animation are shortened here. Section 9 has the real ones. "Say It [Onin]" stands for the logo, "G" for Google's sign, and "Moon", "Eye" and "||" for icons.
+- The top row is the red bar. "Say It [Onin]" stands for the logo, "G" for Google's sign, "->" for the arrow, and "[Moon]", "[Eye]" and "||" for icons.
+- A double line is the box to fill in now. "(gray)" is a box that waits, and "(pink)" is the sender's copy.
+- Words between dashes are crossed out. "..." shortens a text from section 4. The captions of the animation are shortened too, and section 9 has the real ones.
 
-### Phone: Login page
+### Phone: Login page and Welcome
 
 ```text
-┌────────────────────────────────┐
-│ Say It [Onin]             Moon │
-│                                │
-│ ┌────────────────────────────┐ │
-│ │ - - - - - - - - - - - - -  │ │
-│ │ DECEMBER 2026           28 │ │
-│ │                            │ │
-│ │ Log in to                  │ │
-│ │ message Onin               │ │
-│ │                            │ │
-│ │ Here you can tell Onin     │ │
-│ │ something honest: a...     │ │
-│ │                            │ │
-│ │ When you send a message,   │ │
-│ │ Onin sees your Google...   │ │
-│ │                            │ │
-│ │ [ G Continue with Google ] │ │
-│ └────────────────────────────┘ │
-│                                │
-│ What Onin can see              │
-└────────────────────────────────┘
+┌────────────────────────────────────────┐  ┌────────────────────────────────────────┐
+│ Say It [Onin]                   [Moon] │  │ Say It [Onin]                   [Moon] │
+├────────────────────────────────────────┤  ├────────────────────────────────────────┤
+│ Log in to                              │  │ Before 2026                            │
+│ message Onin                           │  │ ends, say what                         │
+│                                        │  │ you never said.                        │
+│ Here you can tell Onin something       │  │                                        │
+│ honest: a thank-you, a question...     │  │ A thank-you, a question, a secret,     │
+│                                        │  │ even something that hurt. You pick...  │
+│ When you send a message, Onin sees     │  │                                        │
+│ your Google name and email, and...     │  │ [ Message to Onin                 -> ] │
+│                                        │  │ 3 days left in 2026     My confessions │
+│ [       G  Continue with Google      ] │  │ Logged in as                           │
+│                                        │  │ maria@gmail.com                Log out │
+│ ┌────────────────────────────────────┐ │  │                                        │
+│ │ From                        (gray) │ │  │ ┌────────────────────────────────────┐ │
+│ │                                    │ │  │ │ From                               │ │
+│ ├─────────────────┬──────────────────┤ │  │ │ Friend                             │ │
+│ │ To              │ Date             │ │  │ ├─────────────────┬──────────────────┤ │
+│ │ Onin            │ 28 Dec 2026      │ │  │ │ To              │ Date             │ │
+│ ├─────────────────┴──────────────────┤ │  │ │ Onin            │ 28 Dec 2026      │ │
+│ │ Confession                  (gray) │ │  │ ╔═════════════════╧══════════════════╗ │
+│ │                                    │ │  │ ║ Confession                         ║ │
+│ │                                    │ │  │ ║ Salamat, Onin. You helped          ║ │
+│ ├────────────────────────────────────┤ │  │ ║ me more than you know.             ║ │
+│ │ Your copy           My confessions │ │  │ ╚═════════╤══════════╤══════════╤════╝ │
+│ └────────────────────────────────────┘ │  │ │ 1 Name  │ 2 Write  │ 3 Read   │ || │ │
+│                                        │  │ ├─────────┴──────────┴──────────┴────┤ │
+├────────────────────────────────────────┤  │ │ Your copy           My confessions │ │
+│ What Onin can see       Say It to Onin │  │ └────────────────────────────────────┘ │
+└────────────────────────────────────────┘  │ How to use                             │
+                                            │                                        │
+                                            │ ────────────────────────────────────── │
+                                            │ What you can send                      │
+                                            │ Thought            Admiration          │
+                                            │ Question           Displeasure         │
+                                            │ Opinion            Criticism           │
+                                            │ ────────────────────────────────────── │
+                                            │ What Onin sees                         │
+                                            │ Preferred Name     Friend              │
+                                            │ Google account     Maria Santos        │
+                                            │                    maria@gmail.com     │
+                                            │ Confession         Your message        │
+                                            │ Date Confessed     28 Dec 2026...      │
+                                            │ ────────────────────────────────────── │
+                                            │ Never asked for                        │
+                                            │ -Phone number-                         │
+                                            │ -Location-                             │
+                                            │ -Contacts-                             │
+                                            │ -Files-                                │
+                                            ├────────────────────────────────────────┤
+                                            │ What Onin can see       Say It to Onin │
+                                            └────────────────────────────────────────┘
+```
+
+### Phone: Name and Write
+
+```text
+┌────────────────────────────────────────┐  ┌────────────────────────────────────────┐
+│ Say It [Onin]                   [Moon] │  │ Say It [Onin]                   [Moon] │
+├────────────────────────────────────────┤  ├────────────────────────────────────────┤
+│ What should                            │  │ What do you want to say to             │
+│ Onin call you?                         │  │ ONIN before 2026 ends?                 │
+│                                        │  │                                        │
+│ Your preferred name. Anything works.   │  │ Make it an honest confession. Onin     │
+│ Onin also sees your Google name and... │  │ can't reply here, but may contact...   │
+│                                        │  │                                        │
+│ Logged in as                           │  │ ┌────────────┬────────────┬──────────┐ │
+│ maria@gmail.com                Log out │  │ │  Thought   │  Question  │ Opinion  │ │
+│                                        │  │ ├────────────┼────────────┼──────────┤ │
+│ ╔════════════════════════════════════╗ │  │ │ Admiration │Displeasure │Criticism │ │
+│ ║ From                               ║ │  │ └────────────┴────────────┴──────────┘ │
+│ ║ Secret Admirer                     ║ │  │                                        │
+│ ╚═════════════════╤══════════════════╝ │  │ ┌────────────────────┬───────────────┐ │
+│ │ To              │ Date             │ │  │ │ From   Change name │ Date          │ │
+│ │ Onin            │ 28 Dec 2026      │ │  │ │ Secret Admirer     │ 28 Dec 2026   │ │
+│ ├─────────────────┴──────────────────┤ │  │ ╔════════════════════╧═══════════════╗ │
+│ │ Confession                  (gray) │ │  │ ║ Confession                         ║ │
+│ ├────────────────────────────────────┤ │  │ ║                                    ║ │
+│ │ Continue                        -> │ │  │ ║                                    ║ │
+│ └────────────────────────────────────┘ │  │ ║                                    ║ │
+│                                        │  │ ║                                    ║ │
+├────────────────────────────────────────┤  │ ╚════════════════════════════════════╝ │
+│ What Onin can see       Say It to Onin │  │ │ Send to ONIN                    -> │ │
+└────────────────────────────────────────┘  │ └────────────────────────────────────┘ │
+                                            └────────────────────────────────────────┘
+```
+
+### Phone: Sent and My confessions
+
+```text
+┌────────────────────────────────────────┐  ┌────────────────────────────────────────┐
+│ Say It [Onin]                   [Moon] │  │ Say It [Onin]                   [Moon] │
+├────────────────────────────────────────┤  ├────────────────────────────────────────┤
+│ Sent to ONIN.                          │  │ My confessions                         │
+│                                        │  │                                        │
+│ As Secret Admirer, 28 Dec 2026,        │  │ Logged in as                           │
+│ 9:14 PM.                               │  │ maria@gmail.com                Log out │
+│                                        │  │                                        │
+│ Onin may contact you at                │  │ ┌────────────────────────────────────┐ │
+│ maria@gmail.com.                       │  │ │ From                        (pink) │ │
+│ To read it later, log in with the      │  │ │ Secret Admirer                     │ │
+│ same Google account and open...        │  │ ├────────────────────────────────────┤ │
+│                                        │  │ │ 28 Dec 2026, 9:14 PM               │ │
+│ ┌────────────────────────────────────┐ │  │ │ Salamat, Onin. You helped          │ │
+│ │\                                  /│ │  │ │ me more than you know.             │ │
+│ │    \                          /    │ │  │ ├────────────────────────────────────┤ │
+│ │        \                  /        │ │  │ │ 26 Dec 2026, 11:02 PM              │ │
+│ │            \          /            │ │  │ │ Do you still remember the          │ │
+│ │                \  /                │ │  │ │ jeepney we missed after            │ │
+│ │                Onin                │ │  │ │ finals?                            │ │
+│ └────────────────────────────────────┘ │  │ └────────────────────────────────────┘ │
+│                                        │  │                                        │
+│ ┌────────────────────────────────────┐ │  │ ┌────────────────────────────────────┐ │
+│ │ From                        (pink) │ │  │ │ From                        (pink) │ │
+│ │ Secret Admirer                     │ │  │ │ Seatmate                           │ │
+│ ├─────────────────┬──────────────────┤ │  │ ├────────────────────────────────────┤ │
+│ │ To              │ Date             │ │  │ │ 25 Dec 2026, 8:52 PM               │ │
+│ │ Onin            │ 28 Dec 2026      │ │  │ │ It bothered me when you            │ │
+│ ├─────────────────┴──────────────────┤ │  │ │ stopped replying.                  │ │
+│ │ Confession                         │ │  │ └────────────────────────────────────┘ │
+│ │ Salamat, Onin. You helped          │ │  └────────────────────────────────────────┘
+│ │ me more than you know.             │ │
+│ ├────────────────────────────────────┤ │
+│ │ Your copy           My confessions │ │
+│ └────────────────────────────────────┘ │
+│                                        │
+│ [ Write another                   -> ] │
+│ [ My confessions                     ] │
+└────────────────────────────────────────┘
+```
+
+### Phone: Admin and What Onin can see
+
+```text
+┌────────────────────────────────────────┐  ┌────────────────────────────────────────┐
+│ Say It [Onin]          Log out  [Moon] │  │ Say It [Onin]                   [Moon] │
+├────────────────────────────────────────┤  ├────────────────────────────────────────┤
+│ Confessions: 128                       │  │ What Onin can see                      │
+│                                        │  │                                        │
+│ Senders pick their own names. Tap the  │  │ ┌──────────────────┬─────────────────┐ │
+│ eye to see the Google account.         │  │ │ What Onin sees   │ Never asked for │ │
+│                                        │  │ ├──────────────────┼─────────────────┤ │
+│ Accept new confessions: ON [Turn off]  │  │ │ Preferred Name   │ -Phone number-  │ │
+│                                        │  │ ├──────────────────┼─────────────────┤ │
+│ [ Download CSV                       ] │  │ │ Google account   │ -Location-      │ │
+│                                        │  │ ├──────────────────┼─────────────────┤ │
+│ ┌────────────────────────────────────┐ │  │ │ Confession       │ -Contacts-      │ │
+│ │ Secret Admirer               [Eye] │ │  │ ├──────────────────┼─────────────────┤ │
+│ │ Maria Santos                       │ │  │ │ Date Confessed   │ -Files-         │ │
+│ │ maria@gmail.com                    │ │  │ └──────────────────┴─────────────────┘ │
+│ ├────────────────────────────────────┤ │  │                                        │
+│ │ Salamat, Onin. You helped          │ │  │ Onin can see your Google name and      │
+│ │ me more than you know.             │ │  │ email address, the name you picked...  │
+│ │                                    │ │  │                                        │
+│ │ 28 Dec 2026, 9:14 PM      [Delete] │ │  │ The site never gets your Google        │
+│ └────────────────────────────────────┘ │  │ password, and it can't read...         │
+│                                        │  │                                        │
+│ ┌────────────────────────────────────┐ │  │ After you send a confession, you       │
+│ │ Seatmate                     [Eye] │ │  │ can't edit or delete it...             │
+│ ├────────────────────────────────────┤ │  │                                        │
+│ │ It bothered me when you            │ │  │ If you're in crisis or thinking about  │
+│ │ stopped replying. I thought        │ │  │ hurting yourself, please call the...   │
+│ │ I did something wrong ...          │ │  │ 1553 (toll-free from landlines),       │
+│ │ Read all                           │ │  │ 0919-057-1553 (Smart/TNT) or           │
+│ │                                    │ │  │ 0917-899-8727 (Globe/TM).              │
+│ │ 25 Dec 2026, 8:52 PM      [Delete] │ │  │ In an emergency, call 911.             │
+│ └────────────────────────────────────┘ │  └────────────────────────────────────────┘
+│                                        │
+│ Page 1 of 6              Newer   Older │
+└────────────────────────────────────────┘
 ```
 
 ### Computer: Welcome
 
 ```text
-┌────────────────────────────────────────────────────────────────────────────┐
-│  Say It [Onin]                                    My confessions     Moon  │
-│                                                                            │
-│  Before 2026 ends,                     ┌──────────────────────────────┐    │
-│  say what you                          │ - - - - - - - - - - - - - -  │    │
-│  never said.                           │ DECEMBER 2026             28 │    │
-│                                        │                              │    │
-│  A thank-you, a question, a secret,    │ What should Onin call you?   │    │
-│  even something that hurt. You pick    │ [ Friend|                  ] │    │
-│  the name Onin calls you. Onin also    │                              │    │
-│  sees your Google name and email, and  │                 [ Continue ] │    │
-│  may contact you about your message.   │                              │    │
-│                                        └──────────────────────────────┘    │
-│  [ Message to Onin ]                                                       │
-│                                        (1) Pick a name  2 Write  3 Read    │
-│  Logged in as maria@gmail.com  Log out                           [ || ]    │
-│                                                                            │
-│  What Onin can see                                                         │
-└────────────────────────────────────────────────────────────────────────────┘
+┌────────────────────────────────────────────────────────────────────────────────────┐
+│  Say It [Onin]                                            My confessions   [Moon]  │
+├────────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                    │
+│  Before 2026                            ┌──────────────────┬──────┬─────────────┐  │
+│  ends, say                              │ From             │ To   │ Date        │  │
+│  what you                               │ Friend           │ Onin │ 28 Dec 2026 │  │
+│  never said.                            ╔══════════════════╧══════╧═════════════╗  │
+│                                         ║ Confession                            ║  │
+│  A thank-you, a question, a secret,     ║ Salamat, Onin. You helped me more     ║  │
+│  even something that hurt. You pick     ║ than you know.                        ║  │
+│  the name Onin calls you. Onin also     ╚══════════╤═══════════╤═══════════╤════╝  │
+│  sees your Google name and email,       │ 1 Name   │ 2 Write   │ 3 Read    │ || │  │
+│  and may contact you about your         ├──────────┴───────────┴───────────┴────┤  │
+│  message.                               │ Your copy              My confessions │  │
+│                                         └───────────────────────────────────────┘  │
+│                                         How to use                                 │
+│  [ Message to Onin -> ]  3 days left in 2026                                       │
+│                                                                                    │
+│  Logged in as maria@gmail.com   Log out                                            │
+│                                                                                    │
+│  ────────────────────────────────────────────────────────────────────────────────  │
+│  What you can send     │ What Onin sees                       │ Never asked for    │
+│  Thought   Admiration  │ Preferred Name  Friend               │ -Phone number-     │
+│  Question  Displeasure │ Google account  Maria Santos         │ -Location-         │
+│  Opinion   Criticism   │                 maria@gmail.com      │ -Contacts-         │
+│                        │ Confession      Your message         │ -Files-            │
+│                        │ Date Confessed  28 Dec 2026, 9:14 PM │                    │
+├────────────────────────────────────────────────────────────────────────────────────┤
+│  What Onin can see                                                 Say It to Onin  │
+└────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
 ### Computer: Write
 
+The login page, Name, My confessions, What Onin can see, the error pages and Onin's login have the same two sides: the heading on the left, and the slip or the table on the right.
+
 ```text
-┌────────────────────────────────────────────────────────────────────────────┐
-│  Say It [Onin]                                    My confessions     Moon  │
-│                                                                            │
-│        Writing as Secret Admirer   Change name                             │
-│        ┌──────────────────────────────────────────────────────────┐        │
-│        │  - - - - - - - - - - - - - - - - - - - - - - - - - - -   │        │
-│        │  DECEMBER 2026                                       28  │        │
-│        │  What do you want to say to ONIN before 2026 ends?       │        │
-│        │  Make it an honest confession. Onin can't reply here,    │        │
-│        │  but may contact you at maria@gmail.com.                 │        │
-│        │                                                          │        │
-│        │  Thought  Question  Opinion                              │        │
-│        │  Admiration  Displeasure  Criticism                      │        │
-│        │                                                          │        │
-│        │  ______________________________________________________  │        │
-│        │                                                          │        │
-│        │  ______________________________________________________  │        │
-│        │                                                          │        │
-│        │  ______________________________________________________  │        │
-│        │                                                          │        │
-│        │                     [ Send to ONIN ]                     │        │
-│        └──────────────────────────────────────────────────────────┘        │
-│                                                                            │
-└────────────────────────────────────────────────────────────────────────────┘
+┌────────────────────────────────────────────────────────────────────────────────────┐
+│  Say It [Onin]                                            My confessions   [Moon]  │
+├────────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                    │
+│  What do you want                       ┌──────────────────┬──────┬─────────────┐  │
+│  to say to ONIN                         │ From Change name │ To   │ Date        │  │
+│  before 2026 ends?                      │ Secret Admirer   │ Onin │ 28 Dec 2026 │  │
+│                                         ╔══════════════════╧══════╧═════════════╗  │
+│  Make it an honest confession. Onin     ║ Confession                            ║  │
+│  can't reply here, but may contact      ║                                       ║  │
+│  you at maria@gmail.com.                ║                                       ║  │
+│                                         ║                                       ║  │
+│  ┌──────────┬────────────┬──────────┐   ║                                       ║  │
+│  │ Thought  │  Question  │ Opinion  │   ║                                       ║  │
+│  ├──────────┼────────────┼──────────┤   ║                                       ║  │
+│  │Admiration│Displeasure │Criticism │   ╚═══════════════════════════════════════╝  │
+│  └──────────┴────────────┴──────────┘   │ Send to ONIN                       -> │  │
+│                                         └───────────────────────────────────────┘  │
+│                                                                                    │
+└────────────────────────────────────────────────────────────────────────────────────┘
+```
+
+### Computer: Sent
+
+```text
+┌────────────────────────────────────────────────────────────────────────────────────┐
+│  Say It [Onin]                                            My confessions   [Moon]  │
+├────────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                    │
+│  Sent to ONIN.                          ┌───────────────────────────────────────┐  │
+│                                         │\                                     /│  │
+│  As Secret Admirer, 28 Dec 2026,        │    \                             /    │  │
+│  9:14 PM.                               │        \                     /        │  │
+│                                         │            \             /            │  │
+│  Onin may contact you at                │                 \   /                 │  │
+│  maria@gmail.com.                       │                  Onin                 │  │
+│  To read it later, log in with the      └───────────────────────────────────────┘  │
+│  same Google account and open                                                      │
+│  My confessions.                        ┌──────────────────┬──────┬─────────────┐  │
+│                                         │ From (pink)      │ To   │ Date        │  │
+│  [Write another ->] [My confessions]    │ Secret Admirer   │ Onin │ 28 Dec 2026 │  │
+│                                         ├──────────────────┴──────┴─────────────┤  │
+│                                         │ Confession                            │  │
+│                                         │ Salamat, Onin. You helped me more     │  │
+│                                         │ than you know.                        │  │
+│                                         ├───────────────────────────────────────┤  │
+│                                         │ Your copy              My confessions │  │
+│                                         └───────────────────────────────────────┘  │
+│                                                                                    │
+└────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
 ### Computer: Admin
 
 ```text
-┌────────────────────────────────────────────────────────────────────────────┐
-│  Confessions: 128                                          Moon   Log out  │
-│  Senders pick their own names. Tap the eye to see the Google account.      │
-│                                                                            │
-│  Accept new confessions: ON  [ Turn off ]                [ Download CSV ]  │
-│                                                                            │
-│  Preferred Name       Confession                      Date Confessed       │
-│  ────────────────────────────────────────────────────────────────────────  │
-│  Secret Admirer [Eye] Salamat, Onin. You helped me    28 Dec 2026 [Delete] │
-│  Maria Santos         more than you know.             9:14 PM              │
-│  maria@gmail.com                                                           │
-│  ────────────────────────────────────────────────────────────────────────  │
-│  Seatmate       [Eye] It bothered me when you         28 Dec 2026 [Delete] │
-│                       stopped replying. I thought     8:52 PM              │
-│                       I did something...  Read all                         │
-│  ────────────────────────────────────────────────────────────────────────  │
-│  Page 1 of 6                                                Newer   Older  │
-└────────────────────────────────────────────────────────────────────────────┘
-```
-
-### Phone: Welcome and Name
-
-```text
-┌────────────────────────────────┐  ┌────────────────────────────────┐
-│ Say It [Onin]             Moon │  │ Say It [Onin]             Moon │
-│                                │  │                                │
-│ Before 2026 ends,              │  │ Logged in as maria@gmail.com   │
-│ say what you                   │  │ Log out                        │
-│ never said.                    │  │ ┌────────────────────────────┐ │
-│                                │  │ │ - - - - - - - - - - - - -  │ │
-│ A thank-you, a question, a     │  │ │ DECEMBER 2026           28 │ │
-│ secret, even something that    │  │ │                            │ │
-│ hurt. You pick the name Onin   │  │ │ What should Onin call you? │ │
-│ calls you. Onin also sees...   │  │ │ [ Secret Admirer        ]  │ │
-│                                │  │ │ Your preferred name.       │ │
-│ [     Message to Onin      ]   │  │ │ Anything works. Onin also  │ │
-│ Logged in as maria@gmail.com   │  │ │ sees your Google name...   │ │
-│ Log out                        │  │ │                            │ │
-│ My confessions                 │  │ │ [       Continue        ]  │ │
-│                                │  │ └────────────────────────────┘ │
-│ ┌────────────────────────────┐ │  │                                │
-│ │ - - - - - - - - - - - - -  │ │  │ What Onin can see              │
-│ │ DECEMBER 2026           28 │ │  │                                │
-│ │ What should Onin call you? │ │  │                                │
-│ │ [ Friend|               ]  │ │  │                                │
-│ │               [ Continue ] │ │  │                                │
-│ └────────────────────────────┘ │  │                                │
-│ (1) Name  2 Write  3 Read      │  │                                │
-│                         [ || ] │  │                                │
-│ What Onin can see              │  │                                │
-└────────────────────────────────┘  └────────────────────────────────┘
-```
-
-### Phone: Write and Sent
-
-```text
-┌────────────────────────────────┐  ┌────────────────────────────────┐
-│ Say It [Onin]             Moon │  │ Say It [Onin]             Moon │
-│                                │  │                                │
-│ Writing as Secret Admirer      │  │ Sent to ONIN.                  │
-│ Change name                    │  │ As Secret Admirer              │
-│ ┌────────────────────────────┐ │  │ 28 Dec 2026, 9:14 PM           │
-│ │ - - - - - - - - - - - - -  │ │  │                                │
-│ │ DECEMBER 2026           28 │ │  │ Onin may contact you at        │
-│ │ What do you want to say to │ │  │ maria@gmail.com.               │
-│ │ ONIN before 2026 ends?     │ │  │                                │
-│ │ Make it an honest          │ │  │ To read it later, log in with  │
-│ │ confession. Onin can't     │ │  │ the same Google account and    │
-│ │ reply here, but may        │ │  │ open My confessions.           │
-│ │ contact you at...          │ │  │                                │
-│ │                            │ │  │ [      Write another       ]   │
-│ │ Thought Question Opinion   │ │  │ [      My confessions      ]   │
-│ │ Admiration Displeasure     │ │  │                                │
-│ │ Criticism                  │ │  │                                │
-│ │                            │ │  │                                │
-│ │ __________________________ │ │  │                                │
-│ │                            │ │  │                                │
-│ │ __________________________ │ │  │                                │
-│ └────────────────────────────┘ │  │                                │
-│                                │  │                                │
-│ [       Send to ONIN       ]   │  │                                │
-└────────────────────────────────┘  └────────────────────────────────┘
-```
-
-### Phone: My confessions and Admin
-
-```text
-┌────────────────────────────────┐  ┌────────────────────────────────┐
-│ Say It [Onin]             Moon │  │ Confessions: 128          Moon │
-│                                │  │ Senders pick their own names.  │
-│ My confessions                 │  │ Tap the eye to see the Google  │
-│ Logged in as maria@gmail.com   │  │ account.                       │
-│ Log out                        │  │ Accept new confessions: ON     │
-│                                │  │ [ Turn off ]                   │
-│ ┌────────────────────────────┐ │  │ [ Download CSV ]       Log out │
-│ │ 28   Secret Admirer        │ │  │ ┌────────────────────────────┐ │
-│ │ DEC  Salamat, Onin. You    │ │  │ │ Secret Admirer       [Eye] │ │
-│ │ 2026 helped me more than   │ │  │ │ Maria Santos               │ │
-│ │      you know.             │ │  │ │ maria@gmail.com            │ │
-│ │      9:14 PM               │ │  │ │ Salamat, Onin. You helped  │ │
-│ └────────────────────────────┘ │  │ │ me more than you know.     │ │
-│ ┌────────────────────────────┐ │  │ │ 28 Dec 2026,    [ Delete ] │ │
-│ │ 26   Seatmate              │ │  │ │ 9:14 PM                    │ │
-│ │ DEC  It bothered me when   │ │  │ └────────────────────────────┘ │
-│ │ 2026 you stopped           │ │  │ ┌────────────────────────────┐ │
-│ │      replying.             │ │  │ │ Seatmate             [Eye] │ │
-│ │      8:52 PM               │ │  │ │ It bothered me when you    │ │
-│ └────────────────────────────┘ │  │ │ stopped replying. I...     │ │
-│                                │  │ │ Read all                   │ │
-│                                │  │ │ 28 Dec 2026,    [ Delete ] │ │
-│                                │  │ │ 8:52 PM                    │ │
-│                                │  │ └────────────────────────────┘ │
-│                                │  │ Page 1 of 6      Newer   Older │
-└────────────────────────────────┘  └────────────────────────────────┘
+┌────────────────────────────────────────────────────────────────────────────────────┐
+│  Say It [Onin]                                                   Log out   [Moon]  │
+├────────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                    │
+│  Confessions: 128                                                                  │
+│  Senders pick their own...   Accept new confessions: ON [Turn off] [Download CSV]  │
+│                                                                                    │
+│  ─────────────────────┬────────────────────────────────────┬─────────────────────  │
+│  Preferred Name       │ Confession                         │ Date Confessed        │
+│  ─────────────────────┼────────────────────────────────────┼─────────────────────  │
+│  Secret Admirer [Eye] │ Salamat, Onin. You helped me more  │ 28 Dec 2026 [Delete]  │
+│  Maria Santos         │ than you know.                     │ 9:14 PM               │
+│  maria@gmail.com      │                                    │                       │
+│  ─────────────────────┼────────────────────────────────────┼─────────────────────  │
+│  Seatmate       [Eye] │ It bothered me when you stopped    │ 25 Dec 2026 [Delete]  │
+│                       │ replying. I thought I did          │ 8:52 PM               │
+│                       │ something wrong. I still ...       │                       │
+│                       │ Read all                           │                       │
+│  ─────────────────────┴────────────────────────────────────┴─────────────────────  │
+│  Page 1 of 6                                                        Newer   Older  │
+└────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
 ## 8. Visual design
 
-**Concept: the last page of 2026.** The site is a wall calendar with big date numbers, like the ones that hang in Filipino homes. People write on today's page. Sending tears the page off, and a torn page can't go back, which is why senders can't edit or delete. Use this one object everywhere: the login page, the sheet on Welcome, the writing page and the torn pages in My confessions.
+**Concept: one message slip, two copies.** The site is a printed message slip, like the ones people fill in at a mail counter. It has black-lined boxes for From, To, Date and Confession, under a solid red bar. The white copy goes to Onin in a red envelope. The pink copy stays with the sender. The site works the same way: nobody can change a sent message, and senders can read their copy later. Every page shows the same slip at another moment:
 
-- **Sheet:** square corners. A narrow binding strip in the line color runs across the top, with a dashed tear line under it. Below that, the current month sits on the left and today's date on the right, as the largest thing on the sheet. When the page tears off, the strip stays.
-- **Date numbers:** red on Sundays, on 25, 30 and 31 December and on 1 January, and the ink color on other days, the way printed calendars mark Sundays and holidays.
-- **Background:** one flat color.
+| Page                 | The slip                                                                       |
+| -------------------- | ------------------------------------------------------------------------------ |
+| Login page           | It waits. "To" and "Date" are filled in.                                       |
+| Welcome              | It fills itself in (section 9).                                                |
+| Name                 | "From" is open, and the rest waits.                                            |
+| Write                | "From" is filled in, and "Confession" is open.                                 |
+| Sent                 | The white copy is in the envelope, and the pink one stays.                     |
+| My confessions       | The sender's pink copies. Before the first message, the slip that waits.       |
+| Error pages          | An empty slip.                                                                 |
+| Admin                | The copies that Onin got, as a table. On a phone, each row is a slip.          |
 
-| Color  | Light     | Dark      | Use                           |
-| ------ | --------- | --------- | ----------------------------- |
-| wall   | `#DDE8E4` | `#111926` | Page background               |
-| sheet  | `#FFFFFF` | `#1C2737` | Calendar sheet, inputs, table |
-| ink    | `#17202E` | `#F1F4F7` | Main text, date numbers       |
-| soft   | `#475467` | `#B3BECC` | Help text, times              |
-| red    | `#C0141C` | `#FF7D76` | Main button, holiday numbers  |
-| on-red | `#FFFFFF` | `#1B0B0B` | Text on the red button        |
-| blue   | `#1B4B9B` | `#93B8FF` | Links, focus ring             |
-| line   | `#6F7F7B` | `#6B7C94` | Input borders, tear line      |
+It's one shared part of the code (`x-slip`) with all of these states. Never draw another slip for one page.
 
-Every text color above passes WCAG AA contrast on both the wall and the sheet. Recheck if you change one.
+**Colors**
 
-- **Type:** one family, Archivo, self-hosted from `@fontsource-variable/archivo` (the Latin file with the width axis is about 90 KB). Date numbers use its narrowest width and heaviest weight. Main heading `clamp(2rem, 6vw, 3.75rem)`, body 17 px with 1.55 line height, inputs at least 16 px so iPhones don't zoom in, nothing under 14 px.
-- **Buttons:** one red button per screen, for the main action. Every other action is a link or an outlined button.
+| Color       | Light     | Dark      | Use                                                 |
+| ----------- | --------- | --------- | --------------------------------------------------- |
+| page        | `#FFFFFF` | `#131313` | Background, white copy                              |
+| fill        | `#EEF0EF` | `#1F1F1E` | Boxes that wait, table headings                     |
+| copy        | `#FDE4E7` | `#3A1C21` | The sender's pink copy, and nothing else            |
+| ink         | `#141414` | `#F4F4F2` | Text, the open box, small buttons                   |
+| soft        | `#4D4D4D` | `#BDBDBA` | Labels of the boxes, less important text            |
+| rule        | `#141414` | `#8C8C89` | Lines around boxes, inputs and buttons              |
+| thin        | `#B4B8B6` | `#4B4B49` | Lines between the rows of a table                   |
+| red         | `#CF1020` | `#CF1020` | Red bar, main button, envelope                      |
+| red-touched | `#B00C1A` | `#B00C1A` | The main button when touched, or while it sends     |
+| on-red      | `#FFFFFF` | `#FFFFFF` | Text on red                                         |
+| error       | `#B50D1B` | `#FF8F8F` | Text of an error, always with its icon              |
+
+- Red means "send" or "next". The only other red is the line through the words under "Never asked for". So "Turn off", "Yes, delete it" and "Copy link" are black.
+- Dark mode is plain black, not blue. The red bar is the same in both.
+- Every text color passes WCAG AA (4.5:1) on page, fill and copy, and white on red has 5.6:1. Lines around inputs have at least 3:1. Check again if you change one.
+- `theme-color` is the red, so the top of the phone's browser matches the bar.
+
+**Type**
+
+- **Archivo** is for everything the site says. It's self-hosted from `@fontsource-variable/archivo`, the Latin file with the width axis. Headings: weight 800, `font-stretch: 94%`, letter spacing `-0.022em`, line height 1. On the login page and Welcome `clamp(2.6rem, 5.5vw, 4.6rem)`, on the other pages `clamp(2.1rem, 4.4vw, 3.7rem)`. The long question on Write is smaller on phones, so it has two lines from 360 px. Headings of a section: 23 px, weight 750.
+- **Courier Prime** is for everything people type or receive: names, confessions, dates and Google accounts. It's self-hosted from `@fontsource/courier-prime`, weight 400, the Latin file. In the boxes it's 21 px, and the name on Name and My confessions is 26 px.
+- Text is 18 px with 1.55 line height, and 17 px on phones. The labels of the boxes are 15 px, weight 600, in the soft color. Nothing is smaller than 15 px, and no input is smaller than 16 px, so iPhones don't zoom in.
+
+**Boxes and layout**
+
+- Square corners. A 2 px line around a slip, 1 px lines inside it, and a line of 2 px above its last row.
+- The open box has a 4 px ink line inside it. It gets thicker while someone types. A box that waits has the fill color.
+- The page is 1,160 px wide. From 900 px up: the heading on the left (5 parts), a gap of 72 px and the slip on the right (6 parts), both starting at the same height. Below that: the heading and then the slip, with 16 px at both sides.
+- On a phone of 360 × 640 px, people see these without scrolling: "Continue with Google", "Message to Onin", "Continue" on Name (with an email address that fits on one line) and the start of the box "Confession" on Write. That's why the box that waits on Name is closed there, and why Write hides "To".
+
+**Buttons**
+
+- **Main button:** red and 60 px high, with the words on the left and the arrow from the logo on the right. One per page. On Name, Write and Onin's login it's the last row of the slip, from edge to edge.
+- **Second button:** a 2 px outline. **Small buttons,** such as "Copy link" and "Turn off": ink. "Delete" is small and has an outline. Everything else is a link with a line under it.
+- Buttons that belong together share their lines, like the boxes of a slip.
+- A mouse makes the red darker. The focus is an ink line of 3 px, 3 px away from the button, and white on red. While it sends, the button says "Sending…", keeps its place and can't be pressed twice.
 - **"Continue with Google":** the main button where someone still has to log in. It follows [Google's own rules](https://developers.google.com/identity/branding-guidelines), which have a dark and a light version. Each page gets the one that stands out on it: `#131314` with a `#8E918F` border and `#E3E3E3` text on light pages, white with `#747775` and `#1F1F1F` on dark ones, and Google's colored G in front of the text. The G in `public/google-g.webp` comes from Google's own files. Never recolor or redraw it.
-- **Motion:** two moments only, the how-to animation and the page tearing off after a confession is saved (600 ms). Animate only `transform` and `opacity`. Skip the tear when reduced motion is on.
+
+**The rest**
+
 - **Theme:** follow the phone's light or dark setting on the first visit, then remember the visitor's choice. Store the choice in a cookie, so the server sends the right theme and nothing flashes.
-- **Logo:** `public/logo/logo.svg`, "Say It" and an envelope with "Onin" on it. It has white letters and sits only on the red bar, which is the same on light and dark pages. The icons and the link preview are in the same folder.
-- **Icons:** only these six, which everyone knows: a sun and a moon for light and dark, the signs for Pause and Play on the animation, and an eye and a crossed-out eye for showing and hiding a Google account on Onin's page. There's a single light/dark button. It shows a moon on a light page and a sun on a dark one, and tapping it switches to the other. Draw the icons as SVG in the colors above, and give each button its name for screen readers: "Light", "Dark", "Pause", "Play" or "Google account".
-- **Avoid:** gradients, glass effects, fireworks, confetti, emoji as icons and stock illustrations.
+- **Logo:** `public/logo/logo.svg`, "Say It" and an envelope with "Onin" on it, with an arrow between them. It has white letters and sits only on the red bar, 36 px high, and 30 px on phones. The icons and the link preview are in the same folder. The originals are in `design/logo/`. Never redraw them.
+- **Icons:** only a sun and a moon for light and dark, the signs for Pause and Play on the animation, an eye and a crossed-out eye for showing and hiding a Google account on Onin's page, and a square with a "!" for an error. There's a single light/dark button. It shows a moon on a light page and a sun on a dark one, and tapping it switches to the other. Draw the icons as SVG, all with lines of 2.4 px and square ends, and give each button its name for screen readers: "Light", "Dark", "Pause", "Play" or "Google account".
+- **Motion:** only the two moments in section 9.
+- **High contrast mode in Windows:** the bar and the envelope keep their colors, or the white logo would be gone.
 
-## 9. How-to animation
+**Never bring back**
 
-It sits to the right of the main button on wide screens and under it on phones. It shows a new visitor what comes next, in about 13 seconds, and then loops.
+Onin replaced the first look on 26 December 2026, because it looked like it came from an AI. So none of this belongs on the site:
+
+- the calendar sheet, with its binding strip, dashed tear line, big date number and tear-off effect;
+- a navy or gray-green background, and a coral button;
+- narrow, heavy headings, and small capital labels above a heading;
+- centered buttons under text that starts on the left;
+- shadows, gradients, glows, blur, glass effects, rounded corners, fireworks and confetti;
+- emoji as icons, stock illustrations, and small boxes floating on an empty page;
+- decoration that only plays "old post office", such as stamps, barcodes, form numbers or torn paper. Every line and word on the slip has a job.
+
+`design/BRIEF.md` is the brief for this look, and `design/target/` has its pictures. Some of their words are from before the Google login. Where they differ from this file, this file decides. `DESIGN.md` is a short version of sections 7 to 9 for design tools. Whoever changes the look here changes it there too.
+
+## 9. Animations
+
+Two moments move, and nothing else does. Both use only `transform` and `opacity`, and both show their end right away when reduced motion is on. Every page can be read before any script runs.
+
+### How-to animation on Welcome
+
+It sits to the right of the heading on wide screens, and under the main button on phones. It shows a new visitor what comes next, in 13 seconds, and then loops. This is how it looks on a phone:
 
 ```text
-1 Pick a name             2 Write it                3 Read it later
-┌──────────────────────┐  ┌──────────────────────┐  ┌──────────────────────┐
-│ - - - - - - - - - -  │  │ - - - - - - - - - -  │  │ How to use           │
-│ DECEMBER 2026     28 │  │ DECEMBER 2026     28 │  │                      │
-│ What should Onin...  │  │ Salamat, Onin. You   │  │ 28   Friend          │
-│ [ Friend|         ]  │  │ helped me more than  │  │ DEC  Salamat, Onin.  │
-│                      │  │ you know.|           │  │      You helped me   │
-│         [ Continue ] │  │   [ Send to ONIN ]   │  │      more than you...│
-└──────────────────────┘  └──────────────────────┘  └──────────────────────┘
+1 Pick a name                2 Write it                   3 Read it later
+╔═════════════════════════╗  ┌─────────────────────────┐  ┌─────────────────────────┐
+║ From                    ║  │ From                    │  │ From             (pink) │
+║ Frie                    ║  │ Friend                  │  │ Friend                  │
+╚═════════╤═══════════════╝  ├─────────┬───────────────┤  ├─────────┬───────────────┤
+│ To      │ Date          │  │ To      │ Date          │  │ To      │ Date          │
+│ Onin    │ 28 Dec 2026   │  │ Onin    │ 28 Dec 2026   │  │ Onin    │ 28 Dec 2026   │
+├─────────┴───────────────┤  ╔═════════╧═══════════════╗  ├─────────┴───────────────┤
+│ Confession       (gray) │  ║ Confession              ║  │ Confession              │
+│                         │  ║ Salamat, Onin. You      ║  │ Salamat, Onin. You      │
+│                         │  ║ helped me mo            ║  │ helped me more than...  │
+└─────────────────────────┘  ╚═════════════════════════╝  └─────────────────────────┘
 ```
 
-| Time         | Caption         | What happens                                                                                                                                                                                |
-| ------------ | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0 to 3.5 s   | 1 Pick a name   | The question is "What should Onin call you?" "Friend" types itself into the box. A tap mark presses Continue.                                                                              |
-| 3.5 to 8.5 s | 2 Write it      | The same sheet becomes the writing page. "Salamat, Onin. You helped me more than you know." types itself. The tap mark presses Send to ONIN, and the sheet tears off along the dashed line. |
-| 8.5 to 12 s  | 3 Read it later | The torn sheet lands among the sent ones, with the date, name and text. Above it is "How to use", underlined, not bold and at 80% opacity.                                                  |
-| 12 to 13 s   |                 | Hold, then start again.                                                                                                                                                                     |
+| Time          | Caption         | What happens                                                                                                                                                             |
+| ------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 0 to 3.5 s    | 1 Pick a name   | The box "From" is open, and "Friend" types itself into it.                                                                                                               |
+| 3.5 to 8.5 s  | 2 Write it      | The box "Confession" is open, and "Salamat, Onin. You helped me more than you know." types itself. After 7 s a red envelope comes up, and the white copy slides into it. |
+| 8.5 to 13 s   | 3 Read it later | The envelope leaves to the right, to Onin. The pink copy that was under it stays, and the box "Your copy … My confessions" is open. Then it starts again.                |
 
-- Build it from the site's own HTML and CSS, so it follows the theme and loads fast. No video, GIF or Lottie file.
-- Show today's Manila date on the sheet.
-- Give it a Pause/Play button with an icon, and play it only while at least half of it is on screen. When it's taller than the screen, as with very large text on a phone, play it while it fills at least half of the screen.
-- The Continue and Send to ONIN buttons in it are outlined, so nobody takes them for the main button of Welcome.
-- When reduced motion is on, show the three steps as still pictures with their captions.
-- Hide the moving part from screen readers and give them the three steps as a short text list, named "How it works".
+- The three captions are a row under the slip, and the current one is black. At the end of that row is the Pause/Play button. Under it is the pink strip with "Your copy" and "My confessions". It's there all the time, and in this picture it isn't a link. Below the slip, in small text: "How to use".
+- Build it from the site's own slip, HTML and CSS, so it follows the theme and loads fast. No video, GIF or Lottie file, and no blinking cursor.
+- Show today's Manila date on the slip.
+- Nothing around it moves while it plays. Every picture is as tall as the tallest one, and letters that are still to come keep their place.
+- Play it only while at least half of it is on screen. When it's taller than the screen, as with very large text on a phone, play it while it fills at least half of the screen.
+- When reduced motion is on, show the three steps as still pictures under each other, each with its caption.
+- Hide the pictures from screen readers and give them the three steps as a short text list, named "How it works".
 - The main button works from the first moment and never waits for the animation.
 - It stays on Welcome while new confessions are turned off.
+
+### After sending
+
+When Sent opens, the white copy slides down into the red envelope while the front of the envelope comes up over it. It takes 600 ms, starts a moment after the page is there, and plays once. The pink copy under the envelope is there from the start and doesn't move. When someone opens Sent again, the envelope is closed already.
 
 ## 10. Data
 
@@ -680,11 +843,11 @@ Everything runs on localhost. Do one phase, then stop and wait for Onin. At the 
 1. **Foundation.** Database connection, both schemas, the migration in section 10, the test setup, the older-phone build settings, the security headers and a plain Welcome page.
 2. **Sending.** Name, Write, Sent, My confessions, What Onin can see, the New Year wording and every message in section 4. Plain styling.
 3. **Admin.** Login with its guessing limit, table, switch, CSV.
-4. **Design.** Calendar look on every screen, light and dark mode, the tear effect, the link preview image.
+4. **Design.** Light and dark mode on every screen, the link preview image, and the first look, which phase 8 replaced.
 5. **How-to animation.** Section 9.
 6. **Final checks.** Checks 1 to 21, 27 and 28 on a built version, a review against this spec in each of the four roles from section 1, fixes, and the README.
 7. **Google login.** Sections 5, 6 and 11: everyone logs in with Google, every confession says which account it came from, and Onin sees it with the eye button. Nothing anonymous stays, in the design, the texts or the code. Then all checks again, with 29 and 30. The login page came after this phase, with check 31.
-8. **New look.** The printed message slip from `design/BRIEF.md` replaces the calendar, in the three stages of its section 12. Nothing works differently.
+8. **New look.** The printed message slip from sections 7 to 9 on every page, in the three stages of `design/BRIEF.md`. The site works as before. Check 32 came with it.
 
 Going live is a separate stage (section 17), and Onin starts it himself. When you need an account, a key or a password, write him the exact steps and carry on with whatever isn't blocked.
 
@@ -732,6 +895,7 @@ Run every check. Never mark one as passed if you didn't run it.
 29. Nobody gets to Welcome, Name, Write or Sent without Google's login. A login that is cancelled, forged, or without a confirmed email logs nobody in. In a browser inside another app, the site says how to open it in Chrome or Safari. Someone who was logged out while writing, or whose browser now has another account, keeps their text, and nothing is saved until they log in again.
 30. The eye on `/admin` shows the Google name and email of that confession and hides them again, also without the script. A confession from before the Google login has no eye.
 31. The link opens the login page, which says that Onin sees the Google name and email. After Google's login, Welcome opens with "Message to Onin". Someone who is still logged in gets Welcome right away. With the switch off, people can still log in to read what they sent.
+32. On a 360 × 640 phone screen, people find the main button of the login page, Welcome and Name without scrolling, and the start of the box "Confession" on Write. Right after sending, the white copy slides into the envelope once, and the pink copy stays. With reduced motion on, the envelope is closed right away. Nothing from the list "Never bring back" in section 8 is on any page.
 
 **After going live** (these can't be checked on localhost)
 
@@ -745,7 +909,7 @@ Run every check. Never mark one as passed if you didn't run it.
 
 - The whole site runs on localhost with `composer run dev`.
 - A README covers setting up on a new computer, environment variable names, setting up Google's login, creating Onin's login or changing its password, turning confessions off and on, deleting a confession, downloading the CSV, resuming a paused Supabase project and testing on a phone over Wi-Fi.
-- A table marks checks 1 to 21 and 27 to 31 as passed, failed or not tested, with the evidence for each. Checks 22 to 26 are listed as waiting for the live site.
+- A table marks checks 1 to 21 and 27 to 32 as passed, failed or not tested, with the evidence for each. Checks 22 to 26 are listed as waiting for the live site.
 
 ## 17. Going live later
 

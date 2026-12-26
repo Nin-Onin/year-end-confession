@@ -1,4 +1,4 @@
-import { box, button, expect, send, sendAndWait, sentHeading, test, unique, writeAs } from './site.js';
+import { box, button, expect, sendAndWait, sentHeading, test, unique, writeAs } from './site.js';
 
 /*
  * SPEC.md, section 9: right after sending, the white copy slides into the envelope and the
@@ -78,13 +78,29 @@ test('until Sent opens, the text stays on the screen and the button says "Sendin
     // The next page never comes, so there's time to look at this one.
     const leaving = page.waitForResponse('**/sent');
     await page.route('**/sent', (route) => route.fulfill({ status: 204 }));
-    await send(page, text);
+    await box(page).fill(text);
+    await button(page, 'Send to ONIN').tap();
+    const before = await button(page, 'Yes, send it').boundingBox();
+    await button(page, 'Yes, send it').tap();
     await leaving;
 
     expect(await savedRows(text)).toHaveLength(1);
     await expect(box(page)).toHaveValue(text);
     await expect(button(page, 'Sending…')).toBeVisible();
+    // It keeps its place, so nothing moves under the finger.
+    const { x, width } = await button(page, 'Sending…').boundingBox();
+    expect([x, width]).toEqual([before.x, before.width]);
     await expect(sentHeading(page)).toHaveCount(0);
+});
+
+test('on the pink copy, a tap on "My confessions" opens them', async ({ page }) => {
+    const text = unique();
+    await writeAs(page, 'Secret Admirer');
+    await sendAndWait(page, text);
+
+    await pinkCopy(page).getByRole('link', { name: 'My confessions' }).tap();
+    await expect(page.getByRole('heading', { name: 'My confessions' })).toBeVisible();
+    await expect(pinkCopy(page).getByText(text)).toBeVisible();
 });
 
 const stopAt = (page, moment) =>

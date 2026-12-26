@@ -2,7 +2,7 @@
 
 <!-- impeccable:product-schema 1 -->
 
-What is true about the product, from SPEC.md, Part 2, sections 1 to 6. SPEC.md decides if the two ever disagree. How it looks is in `design/BRIEF.md`.
+What is true about the product, from SPEC.md, Part 2, sections 1 to 6. SPEC.md decides if the two ever disagree. How it looks is in SPEC.md, sections 7 to 9.
 
 ## Platform
 

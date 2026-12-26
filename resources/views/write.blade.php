@@ -21,7 +21,7 @@
 
         <div>
             <h1 id="question" class="long-heading"><label for="confession">{{ Manila::writeHeading() }}</label></h1>
-            <p id="confession-help" class="mt-3 max-w-[34rem] desktop:mt-5">Make it an honest confession. Onin can't reply here, but may contact you at <bdi>{{ $email }}</bdi>.</p>
+            <p id="confession-help" class="mt-3 max-w-[34rem] desktop:mt-5">Make it an honest confession. Onin can't reply here, but may contact you at <span class="address"><bdi>{{ Str::before($email, '@') }}@<wbr>{{ Str::after($email, '@') }}</bdi>.</span></p>
 
             {{-- These only change the hint in the empty box, so the script shows them. --}}
             <div class="starters cells mt-4 desktop:mt-8" role="group" aria-labelledby="question" data-starters hidden>

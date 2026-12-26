@@ -1,7 +1,7 @@
 @use('App\Confessions\Confessions')
 
 <x-layout title="What should Onin call you?" has-footer>
-    <div class="sides">
+    <div class="sides" data-name>
         <div>
             <h1><label for="preferred_name">What should Onin call you?</label></h1>
             <p id="name-help" class="mt-5 max-w-[34rem]">Your preferred name. Anything works. Onin also sees your Google name and email.</p>

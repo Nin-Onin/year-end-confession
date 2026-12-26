@@ -7,7 +7,7 @@
 
             <p class="mt-5">As <bdi>{{ $name }}</bdi>, <time datetime="{{ $sentAt->toIso8601String() }}" class="inline-block">{{ $sentAt->format('j M Y, g:i A') }}.</time></p>
 
-            <p class="mt-5">Onin may contact you at <b><bdi>{{ $email }}</bdi></b>.</p>
+            <p class="mt-5">Onin may contact you at <span class="address"><b><bdi>{{ Str::before($email, '@') }}@<wbr>{{ Str::after($email, '@') }}</bdi></b>.</span></p>
             <p class="mt-2 max-w-[34rem]">To read it later, log in with the same Google account and open My confessions.</p>
         </div>
 
@@ -23,7 +23,7 @@
             </x-envelope>
 
             <x-slip :from="$name" :date="$sentAt" :confession="$confession ?? false" is-copy>
-                <x-your-copy />
+                <x-your-copy to="/mine" />
             </x-slip>
         </div>
 

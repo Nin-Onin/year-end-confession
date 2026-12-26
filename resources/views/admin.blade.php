@@ -54,7 +54,7 @@
                                         <p><bdi>{{ $sent->google_name }}</bdi></p>
                                     @endif
                                     {{-- An address can have a "?" or an "&" in it, which mean something else in a link. --}}
-                                    <a href="mailto:{{ str_replace('%40', '@', rawurlencode($sent->google_email)) }}" class="tap mt-2 max-w-full"><span class="min-w-0">{{ $sent->google_email }}</span></a>
+                                    <a href="mailto:{{ str_replace('%40', '@', rawurlencode($sent->google_email)) }}" class="tap mt-2 max-w-full"><span class="min-w-0">{{ Str::before($sent->google_email, '@') }}@<wbr>{{ Str::after($sent->google_email, '@') }}</span></a>
                                 </details>
                             @endif
                         </td>

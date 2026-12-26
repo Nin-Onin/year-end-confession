@@ -377,6 +377,19 @@ test('check 17: from 900 px the button is left of the animation, and below that 
     }
 });
 
+test('on a phone, the box for the name and "Continue" are on the first screen', async ({ page }) => {
+    // With a very long address, "Log out" takes one more line.
+    await logInWithGoogle(page, someEmail('m'));
+    await page.goto('/name');
+
+    for (const width of [360, 390]) {
+        await page.setViewportSize({ width, height: 640 });
+        const [name, next] = await Promise.all([nameBox(page), button(page, 'Continue')].map((part) => part.boundingBox()));
+        expect(next.y, `at ${width} px`).toBeGreaterThan(name.y + name.height);
+        expect(next.y + next.height, `at ${width} px`).toBeLessThan(640);
+    }
+});
+
 test('on a phone, the box to write in starts on the first screen', async ({ page }) => {
     await writeAs(page, 'Secret Admirer');
 
