@@ -53,7 +53,7 @@ Not anonymous, and it says so before the login. The sender picks the name that O
 ## Brand Commitments
 
 - Name: Say It to Onin.
-- Logo and icons: `design/logo/`, copied to `public/logo/`. Never redraw them.
+- Logo and icons: `public/logo/`. Never redraw them, unless Onin asks. The originals, with their first arrow, are in `design/logo/`.
 - "Continue with Google" follows Google's own rules for that button. Never recolor its sign.
 - Voice: short, simple sentences that anyone can read.
 - The exact words on the screens are in SPEC.md, section 4. Ask Onin before adding or changing any.

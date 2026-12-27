@@ -409,7 +409,7 @@ On 27 December 2026, Onin sent a second list, with a picture of an arrow. All of
 - [x] Name: the back arrow is gone. The logo still leads to Welcome.
 - [x] Write: the box is called "Write your confession here", and the text above it is "Make it an honest confession. Onin can't reply here."
 - [x] Onin's page: a trash can takes the place of the button "Delete". While it asks, it's an "x" of the same size at the same place, so a double tap still deletes nothing.
-- [x] Every arrow looks like the one in the picture: one line with round ends and an open head. The logo keeps its own arrow, because nobody redraws the logo.
+- [x] Every arrow looks like the one in the picture: one line with round ends and an open head. The logo came right after (next section).
 
 | Check | Result |
 |---|---|
@@ -426,3 +426,22 @@ Still open:
 
 - Whether the "Happy New Year!" pop-up should stop on some date.
 - No page shows a sender's Google address anymore. On a shared phone, the next person can't see that someone else is still logged in.
+
+## The new arrow in the logo
+
+On 27 December 2026, Onin wanted the new arrow in the logo too. SPEC.md and PRODUCT.md say the same.
+
+- [x] Logo: the arrow comes out of the "t", and its head lies on the envelope. The envelope has no notch around the arrow anymore, because at 36 px nobody could make out the thin head in it.
+- [x] Browser tab, phone icons and link preview: the same arrow. In the browser tab the line is thicker, so it stays sharp at 16 px.
+- [x] The originals with the first arrow are still in `design/logo/`.
+
+| Check | Result |
+|---|---|
+| PHP tests | All 220 passed |
+| Browser tests | All 217 passed in Chromium and WebKit |
+| Only the arrow changed | The old files were drawn again in the same way first, and they matched the originals. So the letters, the envelope, the colors and the sizes are as before. |
+| At the real sizes | Looked at the logo on a phone and a computer, in both browsers, light and dark, and at the tab icon from 16 to 48 px. |
+
+No test was changed.
+
+Not checked: the icon on the home screen of a real phone.
