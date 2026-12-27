@@ -207,64 +207,101 @@ test.describe('without the script', () => {
     });
 });
 
-test.describe('in the browser inside Messenger', () => {
-    test.use({
-        userAgent:
-            'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/22B83 [FBAN/MessengerForiOS;FBAV/485.0.0.36.108;FBDV/iPhone15,2]',
-    });
+/*
+ * Inside other apps, Google refuses its login. Messenger, Facebook and Instagram can open it in
+ * Chrome or Safari. Only a phone can follow those links, so here nothing opens after a tap.
+ */
+const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/22B83';
+const APPS = {
+    'Messenger on Android': [MESSENGER_ON_ANDROID, (login) => `intent://${login}#Intent;scheme=http;package=com.android.chrome;end`],
+    'Messenger on an iPhone': [`${IPHONE} [FBAN/MessengerForiOS;FBAV/485.0.0.36.108;FBDV/iPhone15,2]`, (login) => `x-safari-http://${login}`],
+    'Facebook on an iPhone': [`${IPHONE} [FBAN/FBIOS;FBAV/485.0.0.36.108;FBDV/iPhone15,2]`, (login) => `x-safari-http://${login}`],
+};
+const howToGoOn = (page) => page.getByText('To log in, open this page in Chrome or Safari.');
 
-    for (const isOverHttps of [true, false]) {
-        test(`"Copy link" takes the place of the button ${isOverHttps ? 'over https' : 'and works on plain http too'}`, async ({ baseURL, page }) => {
-            // A stand-in, so the tests never touch the real clipboard. Browsers offer
-            // "navigator.clipboard" only over https and on localhost.
-            await page.addInitScript((isOverHttps) => {
-                const writeText = async (text) => (window.copied = text);
-                Object.defineProperty(navigator, 'clipboard', { value: isOverHttps ? { writeText } : undefined });
+/** Copies the link, with a stand-in, so the tests never touch the real clipboard. */
+async function checkCopyLink(page, baseURL, isOverHttps) {
+    await button(page, 'Copy link').tap();
+    await expect(button(page, 'Copied')).toBeVisible();
+    expect(await page.evaluate(() => window.copied)).toBe(isOverHttps ? baseURL : `copy: ${baseURL}`);
+    await expect(button(page, 'Copy link')).toBeVisible();
+}
 
-                document.execCommand = (command) => {
-                    const { value, selectionStart, selectionEnd } = document.activeElement;
-                    window.copied = `${command}: ${value.slice(selectionStart, selectionEnd)}`;
+/** Browsers offer "navigator.clipboard" only over https and on localhost. */
+const fakeClipboard = (page, isOverHttps) =>
+    page.addInitScript((isOverHttps) => {
+        const writeText = async (text) => (window.copied = text);
+        Object.defineProperty(navigator, 'clipboard', { value: isOverHttps ? { writeText } : undefined });
 
-                    return true;
-                };
-            }, isOverHttps);
+        document.execCommand = (command) => {
+            const { value, selectionStart, selectionEnd } = document.activeElement;
+            window.copied = `${command}: ${value.slice(selectionStart, selectionEnd)}`;
+
+            return true;
+        };
+    }, isOverHttps);
+
+for (const [app, [userAgent, linkTo]] of Object.entries(APPS)) {
+    test.describe(`inside ${app}`, () => {
+        test.use({ userAgent, viewport: { width: 320, height: 560 } });
+
+        test("the link opens the landing page, and the login opens in the phone's own browser", async ({ baseURL, page }) => {
+            const { host } = new URL(baseURL);
+            await page.addInitScript(() => (window.open = (address) => (window.opened = address)));
+
+            for (const [path, to] of [['/', 'welcome'], ['/mine', 'mine']]) {
+                const link = linkTo(`${host}/login/google?to=${to}`);
+                await page.goto(path);
+                await expect(button(page, 'Continue with Google')).toHaveAttribute('href', link);
+                await expect(button(page, 'Continue with Google')).toBeInViewport({ ratio: 1 });
+                await expect(howToGoOn(page)).toBeHidden();
+
+                await button(page, 'Continue with Google').tap();
+                // The other browser covers the app. Whoever comes back finds the page as it was.
+                await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+                await page.waitForTimeout(3000);
+                await expect(howToGoOn(page)).toBeHidden();
+                expect(await page.evaluate(() => window.opened)).toBe(app.startsWith('Facebook') ? link : undefined);
+            }
+        });
+
+        test('if nothing opens, the page says how to go on', async ({ baseURL, page }) => {
+            await fakeClipboard(page, false);
+            await page.addInitScript(() => (window.open = () => null));
 
             for (const path of ['/', '/mine']) {
                 await page.goto(path);
-                await expect(page.getByText('To log in, open this page in Chrome or Safari.')).toBeVisible();
-                await expect(button(page, 'Continue with Google')).toHaveCount(0);
-                await expect(button(page, 'Open in Chrome')).toHaveCount(0);
+                await button(page, 'Continue with Google').tap();
+                await expect(howToGoOn(page)).toBeInViewport({ ratio: 1 });
+                await expect(button(page, 'Copy link')).toBeInViewport({ ratio: 1 });
+                await checkCopyLink(page, baseURL, false);
+            }
+        });
+    });
+}
 
-                await button(page, 'Copy link').tap();
-                await expect(button(page, 'Copied')).toBeVisible();
-                expect(await page.evaluate(() => window.copied)).toBe(isOverHttps ? baseURL : `copy: ${baseURL}`);
-                await expect(button(page, 'Copy link')).toBeVisible();
+test.describe('inside any other app', () => {
+    test.use({ userAgent: IPHONE });
+
+    for (const isOverHttps of [true, false]) {
+        test(`"Copy link" takes the place of the button ${isOverHttps ? 'over https' : 'and works on plain http too'}`, async ({ baseURL, page }) => {
+            await fakeClipboard(page, isOverHttps);
+
+            for (const path of ['/', '/mine']) {
+                await page.goto(path);
+                await expect(howToGoOn(page)).toBeVisible();
+                await expect(button(page, 'Continue with Google')).toHaveCount(0);
+                await checkCopyLink(page, baseURL, isOverHttps);
             }
         });
     }
 });
 
-test.describe('in the browser inside Messenger on Android', () => {
-    test.use({ userAgent: MESSENGER_ON_ANDROID });
+test('someone who comes from Messenger can log in without opening the site first', async ({ page }) => {
+    const email = someEmail();
 
-    for (const javaScriptEnabled of [true, false]) {
-        test.describe(javaScriptEnabled ? 'with the script' : 'without the script', () => {
-            test.use({ javaScriptEnabled });
-
-            test('"Open in Chrome" leads to the same page, in Chrome', async ({ baseURL, page }) => {
-                const { host } = new URL(baseURL);
-
-                for (const path of ['/', '/mine']) {
-                    await page.goto(path);
-                    await expect(button(page, 'Continue with Google')).toHaveCount(0);
-                    // Only a real Android phone can follow this link.
-                    await expect(button(page, 'Open in Chrome')).toHaveAttribute(
-                        'href',
-                        `intent://${host}${path}#Intent;scheme=http;package=com.android.chrome;end`,
-                    );
-                    await expect(button(page, 'Copy link')).toBeVisible({ visible: javaScriptEnabled });
-                }
-            });
-        });
-    }
+    await page.goto('/login/google?to=mine');
+    await passGoogle(page, email);
+    await expect(page).toHaveURL('/mine');
+    await expect(page.getByText(`Logged in as ${email}`)).toBeVisible();
 });

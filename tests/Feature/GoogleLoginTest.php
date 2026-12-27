@@ -40,6 +40,17 @@ class GoogleLoginTest extends TestCase
 
     private const FAILED = "Google didn't log you in. Try again, or use another Google account.";
 
+    /** What the site says where Google's login can't open. */
+    private const HOW_TO_GO_ON = [
+        'To log in, open this page in Chrome or Safari.',
+        "Google doesn't let people log in inside this app. Use the app's menu to open the page there, or copy the link.",
+    ];
+
+    /** What the browsers inside apps say about themselves. Some apps add their name. */
+    private const ANDROID = 'Mozilla/5.0 (Linux; Android 14; SM-A546E Build/UP1A.231005.007; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0.6778.135 Mobile Safari/537.36';
+
+    private const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/22B83';
+
     private Visitor $visitor;
 
     /** @var array<string, string> What the site last sent along to Google's login page. */
@@ -340,78 +351,70 @@ class GoogleLoginTest extends TestCase
     }
 
     /**
-     * Google refuses its login in these.
+     * Google refuses its login in these, so the login opens in the phone's own browser. Only a
+     * phone can follow these links.
      */
-    #[DataProvider('browsersInsideOtherApps')]
-    public function test_inside_another_app_the_site_says_how_to_go_on(string $browser, bool $hasButton = false): void
+    #[DataProvider('appsWithALinkOut')]
+    public function test_messenger_facebook_and_instagram_open_the_login_in_the_phones_browser(string $browser, string $link): void
     {
-        $withButton = "If the button doesn't work, use the app's menu, or copy the link.";
-        $without = "Use the app's menu to open the page there, or copy the link.";
+        foreach ([
+            'http://localhost:8000/' => ['http', 'localhost:8000/login/google?to=welcome'],
+            'http://localhost:8000/mine' => ['http', 'localhost:8000/login/google?to=mine'],
+            // Facebook adds this to every link. The login doesn't need it.
+            'https://say-it.example/?fbclid=abc' => ['https', 'say-it.example/login/google?to=welcome'],
+        ] as $page => [$scheme, $login]) {
+            $href = strtr($link, ['{scheme}' => $scheme, '{login}' => $login, '{encoded}' => rawurlencode("{$scheme}://{$login}")]);
 
+            $this->visitor->get($page, ['User-Agent' => $browser])
+                ->assertSeeText('Continue with Google')
+                ->assertSee('<a href="'.$href.'" class="button button-google', false)
+                // The way it was before is there for when no other browser opens.
+                ->assertSeeInOrder(['<div role="status">', 'hidden', ...self::HOW_TO_GO_ON, 'Copy link'], false);
+        }
+    }
+
+    /**
+     * @return array<string, array{string, string}>
+     */
+    public static function appsWithALinkOut(): array
+    {
+        $chrome = 'intent://{login}#Intent;scheme={scheme};package=com.android.chrome;end';
+        $safari = 'x-safari-{scheme}://{login}';
+
+        return [
+            'Messenger on Android' => [self::ANDROID.' [FB_IAB/Orca-Android;FBAV/487.0.0.42.109;]', $chrome],
+            'Facebook on Android' => [self::ANDROID.' [FB_IAB/FB4A;FBAV/492.0.0.64.71;]', $chrome],
+            'Instagram on Android' => [self::ANDROID.' Instagram 361.0.0.46.88 Android (34/14; 450dpi; samsung; SM-A546E)', $chrome],
+            'Messenger on an iPhone' => [self::IPHONE.' [FBAN/MessengerForiOS;FBAV/485.0.0.36.108;FBDV/iPhone15,2]', $safari],
+            'Facebook on an iPhone' => [self::IPHONE.' [FBAN/FBIOS;FBAV/485.0.0.36.108;FBDV/iPhone15,2]', $safari],
+            'Instagram on an iPhone' => [self::IPHONE.' Instagram 345.0.0.24.91 (iPhone14,5; iOS 18_1; en_US)', 'instagram://extbrowser/?url={encoded}'],
+        ];
+    }
+
+    /**
+     * Google refuses its login here too, but a link out can end on an error page.
+     */
+    #[DataProvider('otherApps')]
+    public function test_inside_any_other_app_the_site_says_how_to_go_on(string $browser): void
+    {
         foreach (['/', '/mine'] as $page) {
             $this->visitor->get($page, ['User-Agent' => $browser])
-                ->assertSeeTextInOrder([
-                    'To log in, open this page in Chrome or Safari.',
-                    "Google doesn't let people log in inside this app. ".($hasButton ? $withButton : $without),
-                    'Copy link',
-                ])
-                ->assertDontSeeText($hasButton ? $without : $withButton)
+                ->assertSeeTextInOrder([...self::HOW_TO_GO_ON, 'Copy link'])
                 ->assertSee('data-copy="http://localhost:8000"', false)
+                ->assertDontSeeText('Continue with Google')
                 ->assertDontSee('/login/google', false);
         }
     }
 
     /**
-     * What the browser says about itself, and whether "Open in Chrome" works there.
-     *
-     * @return array<string, array{0: string, 1?: bool}>
+     * @return array<string, array{string}>
      */
-    public static function browsersInsideOtherApps(): array
+    public static function otherApps(): array
     {
-        $iphone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/22B83';
-        $android = 'Mozilla/5.0 (Linux; Android 14; SM-A546E Build/UP1A.231005.007; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0.6778.135 Mobile Safari/537.36';
-
         return [
-            'Messenger on an iPhone' => ["{$iphone} [FBAN/MessengerForiOS;FBAV/485.0.0.36.108;FBDV/iPhone15,2]"],
-            'Messenger on Android' => ["{$android} [FB_IAB/Orca-Android;FBAV/487.0.0.42.109;]", true],
-            'Facebook on Android' => ["{$android} [FB_IAB/FB4A;FBAV/492.0.0.64.71;]", true],
-            'Instagram on an iPhone' => ["{$iphone} Instagram 345.0.0.24.91 (iPhone14,5; iOS 18_1; en_US)"],
-            'Instagram on Android' => ["{$android} Instagram 361.0.0.46.88 Android (34/14; 450dpi; samsung; SM-A546E)", true],
-            'any other app on an iPhone' => [$iphone],
-            'any other app on Android' => [$android],
+            'an iPhone' => [self::IPHONE],
+            'Android' => [self::ANDROID],
         ];
-    }
-
-    public function test_on_android_these_apps_get_a_button_that_opens_the_same_page_in_chrome(): void
-    {
-        $browsers = self::browsersInsideOtherApps();
-
-        foreach (['Messenger on Android', 'Facebook on Android', 'Instagram on Android'] as $app) {
-            foreach ([
-                'http://localhost:8000/' => 'intent://localhost:8000/#Intent;scheme=http;package=com.android.chrome;end',
-                'http://localhost:8000/mine' => 'intent://localhost:8000/mine#Intent;scheme=http;package=com.android.chrome;end',
-                // Facebook adds this to every link. Chrome doesn't need it.
-                'https://say-it.example/?fbclid=abc' => 'intent://say-it.example/#Intent;scheme=https;package=com.android.chrome;end',
-            ] as $page => $link) {
-                $this->visitor->get($page, ['User-Agent' => $browsers[$app][0]])
-                    ->assertSeeTextInOrder(['To log in, open this page in Chrome or Safari.', 'Open in Chrome', 'Copy link'])
-                    ->assertSee('href="'.$link.'"', false);
-            }
-        }
-    }
-
-    public function test_an_iphone_and_other_apps_get_no_button_for_chrome(): void
-    {
-        $browsers = self::browsersInsideOtherApps();
-
-        foreach (['Messenger on an iPhone', 'Instagram on an iPhone', 'any other app on an iPhone', 'any other app on Android'] as $app) {
-            foreach (['/', '/mine'] as $page) {
-                $this->visitor->get($page, ['User-Agent' => $browsers[$app][0]])
-                    ->assertSeeText('Copy link')
-                    ->assertDontSeeText('Open in Chrome')
-                    ->assertDontSee('intent:', false);
-            }
-        }
     }
 
     #[DataProvider('realBrowsers')]
@@ -419,8 +422,8 @@ class GoogleLoginTest extends TestCase
     {
         $this->visitor->get('/', ['User-Agent' => $browser])
             ->assertSeeText('Continue with Google')
-            ->assertDontSeeText('open this page in Chrome or Safari')
-            ->assertDontSeeText('Open in Chrome');
+            ->assertSee('<a href="/login/google?to=welcome" class="button button-google', false)
+            ->assertDontSeeText('open this page in Chrome or Safari');
     }
 
     /**

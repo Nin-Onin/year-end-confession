@@ -325,7 +325,7 @@ Google refuses its login inside Messenger. Until now people had to copy the link
 - [x] In Messenger, Facebook and Instagram on Android, a red "Open in Chrome" button opens the same page in Chrome. It's a plain link, so it works without the script too.
 - [x] "Copy link" is still there as the other way. It has an outline there, because a page has only one main button.
 - [x] Under the button, the text now says "If the button doesn't work, use the app's menu, or copy the link." The old text sounded like people have to use the menu too. Onin agreed to the new one.
-- [x] iPhones and other apps keep the page they had. An iPhone has nothing like this link, and in an app that doesn't know it, a tap ends on "Webpage not available".
+- [x] iPhones and other apps keep the page they had. In an app that doesn't know such a link, a tap ends on "Webpage not available".
 
 | Check | Result |
 |---|---|
@@ -337,3 +337,21 @@ Google refuses its login inside Messenger. Until now people had to copy the link
 No test was deleted or made easier.
 
 Not checked: Messenger, Facebook and Instagram themselves. [A table of tests](https://github.com/shalanah/inapp-debugger) from 2024 says that such a link works in all three, and [daily.dev](https://github.com/dailydotdev/apps/pull/7486) has used it in Facebook and Instagram since November 2026. [A guide](https://plugwith.me/blog/what-escapes-instagram-in-app-browser-in-2026/) says that Facebook asks first. The apps can change, so try it on a real Android phone before the link goes out. The README says how, under "Try it on your phone".
+
+## After Onin's test in Messenger: straight to "Continue with Google"
+
+Onin tried "Open in Chrome" on an Android phone, inside Messenger. It worked: Chrome opened the same page. So the page before it isn't needed anymore, and Onin asked to take it out.
+
+- [x] In Messenger, Facebook and Instagram, the link now opens the same login page as everywhere, with "Continue with Google". A tap on it opens Google's login in the phone's own browser. That's one step less.
+- [x] "Open in Chrome" and its text are gone. The old text with "Copy link" appears only if no browser has opened after 2.5 seconds, so nobody gets stuck.
+- [x] It's made for iPhones too. There it opens Safari. Apple has nothing official for this, but [a list of tests](https://github.com/shalanah/inapp-debugger) from March 2026 says which links work in which app.
+- [x] In any other app, the old text still takes the place of the button.
+
+| Check | Result |
+|---|---|
+| Android 14, in an emulator on this computer | With the small test app from the part above. One tap on "Continue with Google" opened Chrome at a page that plays Google, and after the login Welcome came up. Back in the app, the page was as before. When the app did nothing with the link, the old text came up after 2.5 seconds. |
+| PHP tests | All 225 passed. New: the exact link in each of the three apps, on Android and on an iPhone. The two tests of "Open in Chrome" are gone with the button. |
+| Browser tests | All 197 passed in Chromium and WebKit. New: in Messenger and Facebook the button has the right link and is on the first screen (320 by 560 px), the old text stays away when another browser opens and comes up when none does, and the login works in a browser that never opened the site before. "Copy link" is tested in both places. |
+| Accessibility (axe) | No mistakes on the login page in Messenger, before and after a tap that opens nothing, and on My confessions in any other app |
+
+Not checked: an iPhone. If the link to Safari doesn't work there, the old text comes up after the tap. Facebook and Instagram on a real phone aren't checked either.

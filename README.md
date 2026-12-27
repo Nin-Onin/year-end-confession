@@ -168,7 +168,7 @@ php artisan serve --host=0.0.0.0 --port=8000
 3. If Windows asks whether PHP may use the network, allow it.
 4. In a second PowerShell window, type `ipconfig`. Look for "IPv4 Address" under your Wi-Fi, such as `192.168.1.23`.
 5. On the phone, open `http://192.168.1.23:8000` with your own number. Type the `http://` too.
-6. To try the "Open in Chrome" button on an Android phone, send yourself that address in Messenger and tap it there. The button has to open the same page in Chrome.
+6. To see what people get in a chat, send yourself that address in Messenger and tap it there. "Continue with Google" has to open Chrome, or Safari on an iPhone. It then says that Google's login works only at `localhost`, because over Wi-Fi you can't go further.
 
 The phone shows the last build. After a change in the design or a script, type `npm run build` again and reload the page.
 

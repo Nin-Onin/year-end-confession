@@ -57,16 +57,28 @@ test('the login page', async ({ browser, page }) => {
     });
     const inside = await instagram.newPage();
     await inside.goto('/');
-    await expect(button(inside, 'Copy link')).toBeVisible();
-    await expect(button(inside, 'Open in Chrome')).toBeVisible();
-    await check(inside, 'google-login-in-instagram');
 
     // The app's own bars take a part of the screen, so this one is less high.
     for (const width of [320, 360, 390, 768]) {
         await inside.setViewportSize({ width, height: 560 });
-        const { y, height } = await button(inside, 'Open in Chrome').boundingBox();
-        expect(y + height, `"Open in Chrome" at ${width} px`).toBeLessThan(560);
+        const { y, height } = await button(inside, 'Continue with Google').boundingBox();
+        expect(y + height, `inside Instagram at ${width} px`).toBeLessThan(560);
     }
+
+    // Nothing opens here after a tap, so the page says how to go on.
+    await button(inside, 'Continue with Google').click();
+    await expect(button(inside, 'Copy link')).toBeVisible();
+    await check(inside, 'google-login-in-instagram');
+});
+
+test('the login page inside any other app', async ({ browser }) => {
+    const other = await browser.newContext({
+        userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/22B83',
+    });
+    const page = await other.newPage();
+    await page.goto('/');
+    await expect(button(page, 'Copy link')).toBeVisible();
+    await check(page, 'google-login-in-another-app');
 });
 
 test('Welcome', async ({ page }) => {
