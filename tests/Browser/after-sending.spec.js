@@ -1,8 +1,8 @@
-import { box, button, expect, sendAndWait, sentHeading, test, unique, writeAs } from './site.js';
+import { box, button, expect, goOnToSent, newYear, sendAndWait, test, unique, writeAs } from './site.js';
 
 /*
  * SPEC.md, section 9: right after sending, the white copy slides into the envelope and the
- * pink copy stays.
+ * pink copy stays. new-year.spec.js covers the pop-up before it.
  */
 
 const envelope = (page) => page.locator('.envelope');
@@ -71,26 +71,34 @@ test('with reduced motion, the envelope is closed right away', async ({ page }) 
     await expect(pinkCopy(page).getByText(text)).toBeVisible();
 });
 
-test('until Sent opens, the text stays on the screen and the button says "Sending…"', async ({ page, savedRows }) => {
+test('until it is saved, the text stays on the screen and the button says "Sending…"', async ({ page, savedRows }) => {
     const text = unique();
     await writeAs(page, 'Secret Admirer');
 
-    // The next page never comes, so there's time to look at this one.
-    const leaving = page.waitForResponse('**/sent');
-    await page.route('**/sent', (route) => route.fulfill({ status: 204 }));
+    // The answer waits, so there's time to look at this page.
+    let answer;
+    const waiting = new Promise((resolve) => (answer = resolve));
+    await page.route('**/write', async (route) => {
+        const response = await route.fetch();
+        await waiting;
+        await route.fulfill({ response });
+    });
     await box(page).fill(text);
     await button(page, 'Send to ONIN').tap();
     const before = await button(page, 'Yes, send it').boundingBox();
     await button(page, 'Yes, send it').tap();
-    await leaving;
 
-    expect(await savedRows(text)).toHaveLength(1);
+    await expect.poll(() => savedRows(text)).toHaveLength(1);
     await expect(box(page)).toHaveValue(text);
     await expect(button(page, 'Sending…')).toBeVisible();
     // It keeps its place, so nothing moves under the finger.
     const { x, width } = await button(page, 'Sending…').boundingBox();
     expect([x, width]).toEqual([before.x, before.width]);
-    await expect(sentHeading(page)).toHaveCount(0);
+    // This page doesn't know yet that it worked.
+    await expect(newYear(page)).toBeHidden();
+
+    answer();
+    await goOnToSent(page);
 });
 
 test('on the pink copy, a tap on "My confessions" opens them', async ({ page }) => {

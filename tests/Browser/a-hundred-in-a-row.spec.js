@@ -1,4 +1,4 @@
-import { box, button, expect, test, unique, writeAs } from './site.js';
+import { box, button, expect, goOnToSent, test, unique, writeAs } from './site.js';
 
 /*
  * This takes the longest, so it comes first in the alphabet: the tests start in
@@ -18,8 +18,8 @@ test('check 10: one browser sends 100 in a row', async ({ browserName, page, sav
         // With the keyboard, which doesn't have to wait for a double tap to pass.
         await button(page, 'Send to ONIN').press('Enter');
         await button(page, 'Yes, send it').press('Enter');
-        // A warning or a wait would keep it from reaching the Sent page.
-        await page.waitForURL('**/sent');
+        // A warning or a longer wait would keep it from reaching the Sent page.
+        await goOnToSent(page);
         await button(page, 'Write another').tap();
         await page.waitForURL('**/write');
     }

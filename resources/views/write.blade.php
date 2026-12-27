@@ -34,7 +34,7 @@
             </div>
         </div>
 
-        <x-slip :from="$name" open="confession" is-form>
+        <x-slip :from="$name" from-label="Your preferred name" open="confession" is-form>
             <x-slot:with-from>
                 <a href="/name" class="tap">Change name</a>
             </x-slot>
@@ -59,7 +59,7 @@
                     </div>
 
                     <div data-step="confirm" @if ($step !== 'confirm') hidden @endif>
-                        <p tabindex="-1" class="slip-note">Send this? Onin will see your Google name and email. You can't edit or delete it after.</p>
+                        <p tabindex="-1" class="slip-note">Send this? You can't edit or delete it after.</p>
                         <div class="cells">
                             <button type="submit" name="step" value="edit" class="button">Keep writing</button>
                             <button type="submit" name="step" value="send" class="button button-main"><span aria-live="polite">Yes, send it</span></button>
@@ -78,4 +78,6 @@
             </div>
         </x-slip>
     </form>
+
+    <x-new-year />
 </x-layout>

@@ -34,7 +34,6 @@ class SentController extends Controller
 
         return view('sent', [
             'name' => $sent['name'],
-            'email' => $sent['email'],
             'sentAt' => Manila::time($sent['at']),
             'confession' => $confession,
             'isOpen' => $isOpen,

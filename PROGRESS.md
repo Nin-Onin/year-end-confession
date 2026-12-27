@@ -355,3 +355,30 @@ Onin tried "Open in Chrome" on an Android phone, inside Messenger. It worked: Ch
 | Accessibility (axe) | No mistakes on the login page in Messenger, before and after a tap that opens nothing, and on My confessions in any other app |
 
 Not checked: an iPhone. If the link to Safari doesn't work there, the old text comes up after the tap. Facebook and Instagram on a real phone aren't checked either.
+
+## Onin's list: shorter pages, a back arrow and "Happy New Year!"
+
+On 27 December 2026, Onin sent a list of changes with two pictures. All of them are in, and SPEC.md, DESIGN.md and PRODUCT.md say the same.
+
+- [x] Welcome: the countdown, "Logged in as" and the row "What you can send", "What Onin sees" and "Never asked for" are gone. "Log out" is across from "How to use".
+- [x] My confessions and Name: a back arrow to Welcome takes the place of "Logged in as" and "Log out".
+- [x] Name: the box "Confession" is gone, because people could try to write in it. The button says "Continue to write your confession".
+- [x] Name and Write: "From" is now "Your preferred name".
+- [x] Write: "Send this? You can't edit or delete it after."
+- [x] After "Yes, send it", a pop-up with fireworks says "Happy New Year!" and "Thank you for being part of my 2026." After 4.8 seconds, Sent opens by itself. A tap or a key ends it sooner. It comes up only when the confession is saved.
+- [x] Sent: "Onin may contact you at…" is gone. After logging out, "You're logged out…" is gone.
+
+Onin wrote "Thank you of being part of my 2026." The pop-up says "for", because that's the correct word.
+
+The site still says that Onin sees the Google account: before the login, on Welcome, on Name, and on Write with the email address.
+
+| Check | Result |
+|---|---|
+| PHP tests | All 220 passed. New: the back arrow on My confessions, before and after the login. |
+| Browser tests | All 215 passed in Chromium and WebKit. New: `new-year` for the pop-up (check 33), and someone who leaves during the pop-up and comes back with the Back button. `screens` also measures the pop-up on 11 screen sizes, in light and dark and with text twice as big. |
+| Accessibility (axe) and design checker | No accessibility mistakes in 29 pages and states, at 390 and 1366 px, in light and dark. The design checker has the same note as before about the large heading on Welcome, and a new one: it takes the back arrow for a decoration above the heading. It's a button that Onin asked for. |
+| Speed | With the browser slowed down six times, the fireworks still run at 60 pictures a second, at 390 and 1366 px. |
+
+No test was made easier. Where the pages changed, the tests look for the new words and go past the pop-up. Only the tests of the countdown and of the visitor's own Google account on Welcome are gone, because those parts are gone.
+
+Not checked: a real phone, and old ones with iOS 15 or Chrome 100.

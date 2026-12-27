@@ -47,5 +47,9 @@
         <x-your-copy />
     </div>
 
-    <p class="how-to-title">How to use</p>
+    {{-- The slot is the other end of this row. --}}
+    <div class="how-to-end">
+        <p>How to use</p>
+        {{ $slot }}
+    </div>
 </section>

@@ -3,10 +3,12 @@ import {
     box,
     button,
     expect,
+    goOnToSent,
     logInWithGoogle,
     nameBox,
+    newYear,
     passGoogle,
-    send,
+    sendAndWait,
     sentHeading,
     someEmail,
     test,
@@ -24,14 +26,16 @@ test("check 1: a first-time visitor sends in five button taps, besides Google's 
     await passGoogle(page, email);
     await button(page, 'Message to Onin').tap();
     await nameBox(page).fill('Secret Admirer');
-    await button(page, 'Continue').tap();
+    await button(page, 'Continue to write your confession').tap();
     await box(page).fill(text);
     await button(page, 'Send to ONIN').tap();
     await button(page, 'Yes, send it').tap();
 
+    // The pop-up ends by itself, so it's still five taps.
+    await expect(newYear(page)).toBeVisible();
     await expect(sentHeading(page)).toBeVisible();
     await expect(page.getByText(/^As Secret Admirer, \d{1,2} \w{3} \d{4}, \d{1,2}:\d\d [AP]M\.$/)).toBeVisible();
-    await expect(page.getByText(`Onin may contact you at ${email}.`)).toBeVisible();
+    await expect(page.getByText(email)).toHaveCount(0);
     expect(await savedRows(text)).toMatchObject([
         { preferred_name: 'Secret Admirer', google_name: expect.stringContaining('Maria Santos'), google_email: email },
     ]);
@@ -41,13 +45,12 @@ test('check 7: after sending, Back and other text: both are saved', async ({ pag
     const mark = unique();
 
     await writeAs(page, 'Secret Admirer');
-    await send(page, `${mark} First`);
-    await expect(sentHeading(page)).toBeVisible();
+    await sendAndWait(page, `${mark} First`);
 
     await page.goBack();
     await expect(box(page)).toHaveValue('');
-    await send(page, `${mark} Second`);
-    await expect(sentHeading(page)).toBeVisible();
+    await expect(newYear(page)).toBeHidden();
+    await sendAndWait(page, `${mark} Second`);
 
     expect((await savedRows(mark)).map((row) => row.confession)).toEqual([`${mark} First`, `${mark} Second`]);
 });
@@ -63,7 +66,7 @@ test('check 8: a confession shows exactly as typed', async ({ page, savedRows })
     });
 
     await writeAs(page, name);
-    await send(page, text);
+    await sendAndWait(page, text);
     await expect(page.getByText(`As ${name},`)).toBeVisible();
     // On the pink copy. innerText is what's on the screen, line breaks and spaces included.
     const copy = page.locator('.slip.is-copy');
@@ -90,8 +93,7 @@ test('check 9: 5,000 characters are saved, 5,001 are refused and stay in the box
     await expect(box(page)).toHaveValue(tooLong);
     expect(await savedRows(mark)).toHaveLength(0);
 
-    await send(page, longest);
-    await expect(sentHeading(page)).toBeVisible();
+    await sendAndWait(page, longest);
     expect((await savedRows(mark)).map((row) => row.confession)).toEqual([longest]);
 });
 
@@ -107,10 +109,10 @@ test('check 11: after New Year the year is gone, and sending still works', async
     await button(page, 'Message to Onin').tap();
     await typeName(page, 'Secret Admirer');
     await expect(page.getByRole('heading')).toHaveText('What do you want to say to ONIN?');
-    await expect(page.locator('main')).not.toContainText('2026');
+    // What's on the screen. The pop-up, which is still hidden, thanks people for 2026.
+    await expect(page.locator('main')).not.toContainText('2026', { useInnerText: true });
 
-    await send(page, text);
-    await expect(sentHeading(page)).toBeVisible();
+    await sendAndWait(page, text);
     expect(await savedRows(text)).toHaveLength(1);
 });
 
@@ -130,9 +132,7 @@ test('a quick double tap never sends by accident, or twice', async ({ page, save
     // The next buttons appear in the same place: one on the left, one on the right.
     for (const across of [0.2, 0.5, 0.8]) {
         await doubleTap('Send to ONIN', across);
-        await expect(
-            page.getByText("Send this? Onin will see your Google name and email. You can't edit or delete it after."),
-        ).toBeVisible();
+        await expect(page.getByText("Send this? You can't edit or delete it after.")).toBeVisible();
         await expect(button(page, 'Yes, send it')).toBeVisible();
         expect(await savedRows(text)).toHaveLength(0);
 
@@ -143,7 +143,7 @@ test('a quick double tap never sends by accident, or twice', async ({ page, save
 
     await button(page, 'Send to ONIN').tap();
     await doubleTap('Yes, send it');
-    await expect(sentHeading(page)).toBeVisible();
+    await goOnToSent(page);
     expect(await savedRows(text)).toHaveLength(1);
 });
 

@@ -71,7 +71,7 @@ class GoogleLoginController extends Controller
     {
         $request->session()->forget('sent');
 
-        return redirect('/')->withCookie(Sender::forget())->with('logged_out', true);
+        return redirect('/')->withCookie(Sender::forget());
     }
 
     /**

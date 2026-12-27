@@ -277,7 +277,7 @@ test('check 19: with reduced motion on, it is three still pictures with their ca
                 .map((element) => element.className),
             // From top to bottom: a caption, its slip, the next caption. The envelope comes
             // before the pink copy, and then its strip and the caption of them all.
-            places: [...root.querySelectorAll('.caption, .slip, .envelope, .your-copy, .how-to-title')].map((element) => {
+            places: [...root.querySelectorAll('.caption, .slip, .envelope, .your-copy, .how-to-end')].map((element) => {
                 const { top, bottom } = element.getBoundingClientRect();
 
                 return [top, bottom];
@@ -370,7 +370,8 @@ test('screen readers get the three steps as a list, and nothing of the pictures'
     - listitem: ${WRITE}
     - listitem: ${READ}
   - button "Pause"
-  - paragraph: How to use`;
+  - paragraph: How to use
+  - button "Log out"`;
 
     for (const second of [2, 6, 10]) {
         await goTo(second);

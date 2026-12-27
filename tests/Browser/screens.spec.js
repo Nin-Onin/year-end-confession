@@ -10,6 +10,7 @@ import {
     logInWithGoogle,
     LOGIN_FAILED,
     nameBox,
+    newYear,
     NOT_SENT,
     sendAndWait,
     someEmail,
@@ -48,8 +49,9 @@ test('the login page', async ({ browser, page }) => {
     await logInWithGoogle(page, someEmail());
     await page.goto('/');
     await button(page, 'Log out').tap();
-    await expect(page.getByText("You're logged out. If this isn't your phone, log out of Google too.")).toBeVisible();
-    await check(page, 'google-login-logged-out');
+    // The same page again, with nothing more on it.
+    await expect(button(page, 'Continue with Google')).toBeVisible();
+    await expect(page.getByText("You're logged out")).toHaveCount(0);
 
     const instagram = await browser.newContext({
         userAgent:
@@ -97,11 +99,11 @@ test('Name and What Onin can see', async ({ page }) => {
     await logInWithGoogle(page, someEmail());
     await page.goto('/name');
     await check(page, 'name');
-    await button(page, 'Continue').tap();
+    await button(page, 'Continue to write your confession').tap();
     await expect(alert(page)).toHaveText('Type a name first. Anything works.');
     await check(page, 'name-blank');
     await nameBox(page).fill(`${LONGEST_NAME}W`);
-    await button(page, 'Continue').tap();
+    await button(page, 'Continue to write your confession').tap();
     await expect(alert(page)).toHaveText("That's over 40 characters. Shorten it a little and try again.");
     await check(page, 'name-too-long');
 });
@@ -143,6 +145,16 @@ test('Write', async ({ context, page }) => {
     await button(page, 'Yes, send it').tap();
     await expect(alert(page)).toHaveText(LOGGED_OUT);
     await check(page, 'write-logged-out');
+});
+
+test('the pop-up after sending', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await writeAs(page, 'Secret Admirer');
+    // Without the script it stays open, so there's time to look at it. new-year.spec.js covers
+    // the real one.
+    await page.locator('[data-new-year]').evaluate((popUp) => (popUp.hidden = false));
+    await expect(newYear(page)).toBeVisible();
+    await check(page, 'new-year');
 });
 
 test('Sent and My confessions', async ({ page }) => {
@@ -397,14 +409,15 @@ test('check 17: from 900 px the button is left of the animation, and below that 
     }
 });
 
-test('on a phone, the box for the name and "Continue" are on the first screen', async ({ page }) => {
-    // With a very long address, "Log out" takes one more line.
-    await logInWithGoogle(page, someEmail('m'));
+test('on a phone, the box for the name and the button under it are on the first screen', async ({ page }) => {
+    await logInWithGoogle(page, someEmail());
     await page.goto('/name');
 
-    for (const width of [360, 390]) {
+    for (const width of [320, 360, 390]) {
         await page.setViewportSize({ width, height: 640 });
-        const [name, next] = await Promise.all([nameBox(page), button(page, 'Continue')].map((part) => part.boundingBox()));
+        const [name, next] = await Promise.all(
+            [nameBox(page), button(page, 'Continue to write your confession')].map((part) => part.boundingBox()),
+        );
         expect(next.y, `at ${width} px`).toBeGreaterThan(name.y + name.height);
         expect(next.y + next.height, `at ${width} px`).toBeLessThan(640);
     }

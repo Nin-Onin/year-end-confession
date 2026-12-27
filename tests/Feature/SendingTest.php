@@ -120,7 +120,7 @@ class SendingTest extends TestCase
             ['maria.santos@gmail.com', 'ana@gmail.com'],
             DB::table('confessions')->orderBy('id')->pluck('google_email')->all(),
         );
-        $this->visitor->get('/sent')->assertSeeTextInOrder(['As Seatmate,', 'Onin may contact you at ana@gmail.com.']);
+        $this->visitor->get('/sent')->assertSeeText('As Seatmate,');
     }
 
     /**
@@ -199,11 +199,11 @@ class SendingTest extends TestCase
             ->assertSeeTextInOrder([
                 'Sent to ONIN.',
                 'As Secret Admirer, '.$time->format('j M Y, g:i A').'.',
-                'Onin may contact you at maria.santos@gmail.com.',
                 'To read it later, log in with the same Google account and open My confessions.',
                 'Write another',
                 'My confessions',
-            ]);
+            ])
+            ->assertDontSeeText(['contact you', 'maria.santos@gmail.com']);
     }
 
     /**

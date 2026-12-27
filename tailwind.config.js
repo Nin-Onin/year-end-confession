@@ -17,6 +17,8 @@ const colors = {
     'red-touched': ['#B00C1A', '#B00C1A'],
     'on-red': ['#FFFFFF', '#FFFFFF'],
     error: ['#B50D1B', '#FF8F8F'],
+    // Behind the fireworks after sending. It's night in both themes.
+    sky: ['#131313', '#131313'],
     // Only for "Continue with Google". Google has a dark and a light version of its button.
     // Each page gets the one that stands out on it.
     google: ['#131314', '#FFFFFF'],

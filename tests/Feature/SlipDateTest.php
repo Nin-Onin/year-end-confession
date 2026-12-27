@@ -23,9 +23,13 @@ class SlipDateTest extends TestCase
         $loginPage = $visitor->get('/');
         $visitor->logInWithGoogle('maria@gmail.com')->writeAs('Seatmate');
 
-        foreach ([$loginPage, ...array_map($visitor->get(...), ['/', '/name', '/write', '/mine'])] as $page) {
+        foreach ([$loginPage, $visitor->get('/'), $visitor->get('/mine')] as $page) {
             $page->assertSeeTextInOrder(['From', 'To', 'Onin', 'Date', $date, 'Confession']);
         }
+
+        // Where people fill it in.
+        $visitor->get('/name')->assertSeeTextInOrder(['Your preferred name', 'To', 'Onin', 'Date', $date]);
+        $visitor->get('/write')->assertSeeTextInOrder(['Your preferred name', 'To', 'Onin', 'Date', $date, 'Confession']);
     }
 
     /**

@@ -109,11 +109,8 @@ class GoogleLoginTest extends TestCase
         );
         $this->assertSame('Bearer a-token', $account->getHeaderLine('Authorization'));
 
-        foreach (['/', '/name', '/mine'] as $page) {
-            $this->visitor->get($page)
-                ->assertOk()
-                ->assertSeeTextInOrder(['Logged in as maria@gmail.com', 'Log out'])
-                ->assertDontSeeText('Continue with Google');
+        foreach (['/' => 'Log out', '/name' => 'What should Onin call you?', '/mine' => 'Nothing sent with this account yet.'] as $page => $text) {
+            $this->visitor->get($page)->assertOk()->assertSeeText($text)->assertDontSeeText('Continue with Google');
         }
 
         // The site keeps the ID number, the name and the email. The rest is dropped.
@@ -137,8 +134,8 @@ class GoogleLoginTest extends TestCase
 
         $this->logIn($account)->assertRedirect('/');
 
-        $this->visitor->get('/name')->assertSeeText("Logged in as {$account['email']}");
         $this->assertSame($name, $this->inTheCookie()[1]);
+        $this->assertWritesAs($account['email']);
     }
 
     public function test_the_login_goes_on_where_it_started_and_never_to_another_site(): void
@@ -321,12 +318,12 @@ class GoogleLoginTest extends TestCase
 
         $this->visitor->post('/logout')->assertRedirect('/')->assertCookieExpired(Sender::COOKIE);
 
-        $this->visitor->get('/')
-            ->assertSeeTextInOrder(["You're logged out. If this isn't your phone, log out of Google too.", 'Continue with Google']);
-        $this->assertNobodyIsLoggedIn();
         foreach (['/', '/mine'] as $page) {
-            $this->visitor->get($page)->assertDontSee(['maria', 'Maria', 'Secret Admirer', 'Log out', "You're logged out."]);
+            $this->visitor->get($page)
+                ->assertSeeText('Continue with Google')
+                ->assertDontSee(['maria', 'Maria', 'Secret Admirer', 'Log out', "You're logged out."]);
         }
+        $this->assertNobodyIsLoggedIn();
 
         // Nor does the next person on this phone see it.
         $this->logIn([...self::MARIA, 'sub' => '2', 'email' => 'ana@gmail.com']);
@@ -347,7 +344,8 @@ class GoogleLoginTest extends TestCase
 
         $this->visitor->get('/sent')->assertRedirect('/');
         $this->visitor->get('/write')->assertRedirect('/name');
-        $this->visitor->get('/name')->assertSeeText('Logged in as ana@gmail.com')->assertDontSee(['maria@gmail.com', 'Secret Admirer']);
+        $this->visitor->get('/name')->assertOk()->assertDontSee(['maria@gmail.com', 'Secret Admirer']);
+        $this->assertWritesAs('ana@gmail.com');
     }
 
     /**
@@ -489,6 +487,15 @@ class GoogleLoginTest extends TestCase
             new Response(200, [], json_encode(['access_token' => 'a-token', 'expires_in' => 3599, 'token_type' => 'Bearer'])),
             new Response(200, [], json_encode($account)),
         ], $to);
+    }
+
+    /**
+     * Write is the page that says which account it is.
+     */
+    private function assertWritesAs(string $email): void
+    {
+        $this->visitor->post('/name', ['preferred_name' => 'Seatmate'])->assertRedirect('/write');
+        $this->visitor->get('/write')->assertSeeText("may contact you at {$email}.");
     }
 
     private function assertNotLoggedIn(TestResponse $answer): void

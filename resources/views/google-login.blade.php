@@ -3,10 +3,6 @@
 {{-- What the link opens for someone who isn't logged in (SPEC.md, section 4). While Onin has
      the site switched off, people can still log in to read what they sent. --}}
 <x-layout title="Log in" has-footer>
-    @if (session('logged_out'))
-        <p class="mb-6 font-bold" role="status">You're logged out. If this isn't your phone, log out of Google too.</p>
-    @endif
-
     <div class="sides">
         <div>
             @if ($isOpen)

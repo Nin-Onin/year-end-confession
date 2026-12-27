@@ -36,7 +36,7 @@ class NothingIsLostTest extends TestCase
         $this->assertTextIsInTheBox($confirm->getContent());
         $this->assertShows('confirm', $confirm->getContent());
         $confirm->assertSeeTextInOrder([
-            "Send this? Onin will see your Google name and email. You can't edit or delete it after.",
+            "Send this? You can't edit or delete it after.",
             'Keep writing',
             'Yes, send it',
         ]);

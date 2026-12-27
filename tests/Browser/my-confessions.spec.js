@@ -5,9 +5,7 @@ import {
     logInWithGoogle,
     nameBox,
     passGoogle,
-    send,
     sendAndWait,
-    sentHeading,
     someEmail,
     test,
     typeName,
@@ -92,11 +90,12 @@ test('check 13: logging out hides everything, Back does not undo it, and the sam
 
     await page.goto('/mine');
     await expect(page.getByText(text)).toBeVisible();
+    await button(page, 'Back').tap();
     await button(page, 'Log out').tap();
     await expect(page).toHaveURL('/');
-    await expect(page.getByText("You're logged out. If this isn't your phone, log out of Google too.")).toBeVisible();
+    await expect(button(page, 'Continue with Google')).toBeVisible();
 
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 5; i++) {
         await page.goBack();
         const left = await page.content();
         for (const hidden of [text, email, name, 'Not sent yet']) {
@@ -121,8 +120,7 @@ test('confessions show newest first, each with the name it was sent under', asyn
         ['Seatmate', 'Four'],
     ]) {
         await writeAs(page, name);
-        await send(page, `${mark} ${words}`);
-        await expect(sentHeading(page)).toBeVisible();
+        await sendAndWait(page, `${mark} ${words}`);
     }
 
     await button(page, 'My confessions').tap();

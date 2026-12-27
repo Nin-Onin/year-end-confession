@@ -5,6 +5,7 @@
  */
 
 import { forgetDraft, readDraft, saveDraft } from './draft';
+import { wishHappyNewYear } from './new-year';
 
 const SECONDS_TO_WAIT = 30;
 const SHOW_COUNTER_FROM = 500;
@@ -156,6 +157,7 @@ function setUp(form) {
             keys.clear();
             form.autocomplete = 'off';
             window.addEventListener('pagehide', () => (box.value = ''), { once: true });
+            await wishHappyNewYear();
             window.location.assign('/sent');
 
             return;

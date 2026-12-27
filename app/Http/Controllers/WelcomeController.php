@@ -14,10 +14,7 @@ class WelcomeController extends Controller
 {
     public function __invoke(Request $request, Confessions $confessions): View
     {
-        $sender = Sender::from($request);
-
-        return view($sender === null ? 'google-login' : 'welcome', [
-            'sender' => $sender,
+        return view(Sender::from($request) === null ? 'google-login' : 'welcome', [
             'isOpen' => $confessions->isOpen(),
         ]);
     }

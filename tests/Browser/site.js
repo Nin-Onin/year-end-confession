@@ -70,6 +70,8 @@ export const box = (page) => page.getByRole('textbox', { name: /What do you want
 /** The name on the slip, on Write. */
 export const nameOnSlip = (page) => page.locator('[data-write] .slip-from .slip-text');
 export const sentHeading = (page) => page.getByRole('heading', { name: 'Sent to ONIN.' });
+/** The pop-up with the fireworks, right after a confession is saved. */
+export const newYear = (page) => page.getByRole('dialog', { name: 'Happy New Year!' });
 
 /** Logs in without Google's page. google-login.spec.js goes the whole way. */
 export async function logInWithGoogle(page, email) {
@@ -96,7 +98,7 @@ export async function writeAs(page, name) {
 
 export async function typeName(page, name) {
     await nameBox(page).fill(name);
-    await button(page, 'Continue').tap();
+    await button(page, 'Continue to write your confession').tap();
     await expect(nameOnSlip(page)).toHaveText(name);
 }
 
@@ -107,10 +109,25 @@ export async function send(page, text) {
     await button(page, 'Yes, send it').tap();
 }
 
-/** Sends it and waits until it's saved. */
+/** Sends it, and goes on to Sent as soon as it's saved. */
 export async function sendAndWait(page, text) {
     await send(page, text);
+    await goOnToSent(page);
+}
+
+/** Ends the pop-up with a key, so a test doesn't have to wait for all of it. */
+export async function goOnToSent(page) {
+    await expect(newYear(page)).toBeVisible();
+    // It skips a tap or a key in its first 0.4 seconds.
+    await page.waitForTimeout(450);
+    await page.keyboard.press('Escape');
     await expect(sentHeading(page)).toBeVisible();
+}
+
+/** Write is the page that says which Google account is logged in. */
+export async function expectAccount(page, email) {
+    await writeAs(page, 'Seatmate');
+    await expect(page.getByText(`may contact you at ${email}.`)).toBeVisible();
 }
 
 /** Logs in as Onin, who then sees only confessions with these words in the name or the text. */

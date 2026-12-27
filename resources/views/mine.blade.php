@@ -1,6 +1,8 @@
 @use('App\Confessions\Confessions')
 
 <x-layout title="My confessions">
+    <x-back />
+
     <div class="sides">
         <div>
             <h1>My confessions</h1>
@@ -8,17 +10,13 @@
             @if ($sender === null)
                 <p class="mt-5">Log in to read what you sent.</p>
                 <x-google-button to="mine" class="mt-6" />
-            @else
-                <x-account :email="$sender->email" class="mt-3" />
+            @elseif ($copies->isEmpty())
+                <p class="mt-5">Nothing sent with this account yet.</p>
 
-                @if ($copies->isEmpty())
-                    <p class="mt-5">Nothing sent with this account yet.</p>
-
-                    @if ($isOpen)
-                        <x-go to="/name" class="button-main mt-6 phone:w-full">Message to Onin</x-go>
-                    @else
-                        <p class="mt-5 font-bold">{{ Confessions::CLOSED }}</p>
-                    @endif
+                @if ($isOpen)
+                    <x-go to="/name" class="button-main mt-6 phone:w-full">Message to Onin</x-go>
+                @else
+                    <p class="mt-5 font-bold">{{ Confessions::CLOSED }}</p>
                 @endif
             @endif
         </div>

@@ -28,8 +28,8 @@ class MyConfessionsTest extends TestCase
         $ana->send('From Ana')->assertExactJson(['saved' => true]);
         $ben->send('From Ben')->assertExactJson(['saved' => true]);
 
-        $ana->get('/mine')->assertSeeText(['ana@gmail.com', 'From Ana'])->assertDontSee(['From Ben', 'ben@gmail.com']);
-        $ben->get('/mine')->assertSeeText(['ben@gmail.com', 'From Ben'])->assertDontSee(['From Ana', 'ana@gmail.com']);
+        $ana->get('/mine')->assertSeeText('From Ana')->assertDontSee(['From Ben', 'ben@gmail.com']);
+        $ben->get('/mine')->assertSeeText('From Ben')->assertDontSee(['From Ana', 'ana@gmail.com']);
 
         // Someone new types the same name and sends nothing.
         (new Visitor($this))->writeAs('Secret Admirer')->get('/mine')
@@ -86,8 +86,6 @@ class MyConfessionsTest extends TestCase
 
         $page = $visitor->get('/mine')->assertSeeTextInOrder([
             'My confessions',
-            'Logged in as maria@gmail.com',
-            'Log out',
             'From', 'Seatmate',
             '1 Jun 2027, 12:05 PM', 'Fourth',
             // Two in a row under one name are on one copy.
@@ -101,6 +99,25 @@ class MyConfessionsTest extends TestCase
         ])->getContent();
 
         $this->assertSame(3, substr_count($page, '<p class="slip-label">From</p>'));
+    }
+
+    /**
+     * Before the login too, and before the first message.
+     */
+    public function test_the_back_arrow_leads_to_the_first_page_and_log_out_is_only_there(): void
+    {
+        $visitor = new Visitor($this);
+        $pages = [$visitor->get('/mine')];
+        $visitor->logInWithGoogle('maria@gmail.com')->writeAs('Seatmate');
+        $pages[] = $visitor->get('/mine');
+        $visitor->send('Hello');
+        $pages[] = $visitor->get('/mine');
+
+        foreach ($pages as $page) {
+            $page->assertOk()
+                ->assertSee('<a href="/" class="button back" aria-label="Back">', false)
+                ->assertDontSeeText(['Logged in as', 'maria@gmail.com', 'Log out']);
+        }
     }
 
     /**

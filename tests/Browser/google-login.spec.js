@@ -4,6 +4,8 @@ import {
     button,
     CLOSED,
     expect,
+    expectAccount,
+    goOnToSent,
     LOGGED_OUT,
     logInWithGoogle,
     LOGIN_FAILED,
@@ -41,7 +43,6 @@ test('check 31: the link opens the login page, and Welcome comes after it', asyn
     await expect(button(page, 'Message to Onin')).toBeVisible();
     await expect(page).toHaveURL('/');
     await expect(heading(page)).not.toHaveText(/Log in/);
-    await expect(page.getByText(`Logged in as ${email}`)).toBeVisible();
     await expect(button(page, 'Continue with Google')).toHaveCount(0);
 
     // Someone who is still logged in gets Welcome right away.
@@ -49,6 +50,7 @@ test('check 31: the link opens the login page, and Welcome comes after it', asyn
     await later.goto('/');
     await button(later, 'Message to Onin').tap();
     await expect(nameBox(later)).toBeVisible();
+    await expectAccount(later, email);
 
     await button(page, 'Log out').tap();
     await expect(heading(page)).toHaveText('Log in to message Onin');
@@ -69,7 +71,7 @@ test('check 31: while switched off, people can still log in to read what they se
 
     await button(page, 'Continue with Google').tap();
     await passGoogle(page, email);
-    await expect(page.getByText(`Logged in as ${email}`)).toBeVisible();
+    await expect(button(page, 'Log out')).toBeVisible();
     await expect(page.getByText(CLOSED)).toBeVisible();
     await expect(button(page, 'Message to Onin')).toHaveCount(0);
     await page.getByRole('main').getByRole('link', { name: 'My confessions' }).tap();
@@ -90,11 +92,12 @@ test('a cancelled login leads back to where it started, and the next one works',
     await button(page, 'Continue with Google').tap();
     await passGoogle(page, email);
     await expect(page).toHaveURL('/mine');
-    await expect(page.getByText(`Logged in as ${email}`)).toBeVisible();
+    await expect(page.getByText('Nothing sent with this account yet.')).toBeVisible();
     await expect(alert(page)).toHaveCount(0);
 
     await button(page, 'Message to Onin').tap();
     await expect(nameBox(page)).toBeVisible();
+    await expectAccount(page, email);
 });
 
 test('without a login, Name, Write and Sent lead to the login page', async ({ page }) => {
@@ -125,7 +128,7 @@ test('someone who was logged out while writing logs in again, and the text is st
     await expect(box(page)).toHaveValue(text);
     await button(page, 'Send to ONIN').tap();
     await button(page, 'Yes, send it').tap();
-    await expect(sentHeading(page)).toBeVisible();
+    await goOnToSent(page);
     expect(await savedRows(text)).toMatchObject([{ preferred_name: 'Secret Admirer', google_email: email }]);
 });
 
@@ -150,7 +153,7 @@ test("one person's words never go out under another person's account", async ({ 
     await button(page, 'Send to ONIN').tap();
     await expect(alert(page)).toHaveCount(0);
     await button(page, 'Yes, send it').tap();
-    await expect(sentHeading(page)).toBeVisible();
+    await goOnToSent(page);
     expect(await savedRows(text)).toMatchObject([{ preferred_name: 'Secret Admirer', google_email: maria }]);
 });
 
@@ -303,5 +306,6 @@ test('someone who comes from Messenger can log in without opening the site first
     await page.goto('/login/google?to=mine');
     await passGoogle(page, email);
     await expect(page).toHaveURL('/mine');
-    await expect(page.getByText(`Logged in as ${email}`)).toBeVisible();
+    await expect(page.getByText('Nothing sent with this account yet.')).toBeVisible();
+    await expectAccount(page, email);
 });

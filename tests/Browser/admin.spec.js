@@ -8,7 +8,7 @@ import {
     logIn,
     logInWithGoogle,
     send,
-    sentHeading,
+    sendAndWait,
     someEmail,
     test,
     typeLogin,
@@ -78,8 +78,7 @@ test('check 8: Onin sees a confession exactly as it was typed', async ({ browser
 
     const sender = await (await browser.newContext()).newPage();
     await writeAs(sender, name);
-    await send(sender, text);
-    await expect(sentHeading(sender)).toBeVisible();
+    await sendAndWait(sender, text);
 
     await logIn(page, id);
     await button(page, 'Read all').tap();
@@ -97,8 +96,7 @@ test('check 30: the eye shows the Google account under the name, and hides it ag
     const sender = await (await browser.newContext()).newPage();
     await logInWithGoogle(sender, email);
     await writeAs(sender, 'Secret Admirer');
-    await send(sender, text);
-    await expect(sentHeading(sender)).toBeVisible();
+    await sendAndWait(sender, text);
 
     await logIn(page, text);
     const { name, eye, account, open, crossed } = partsOfTheFirstCell(rows(page));
@@ -319,8 +317,7 @@ test('turning the switch off stops someone who is already writing, and their tex
     await button(page, 'Turn on').tap();
     await expect(page.getByText('Accept new confessions: ON')).toBeVisible();
     await sender.reload();
-    await send(sender, text);
-    await expect(sentHeading(sender)).toBeVisible();
+    await sendAndWait(sender, text);
     expect(await savedRows(text)).toHaveLength(1);
 });
 

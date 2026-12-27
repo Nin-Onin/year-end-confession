@@ -91,7 +91,6 @@ class WriteController extends Controller
         $request->session()->put('sent', [
             'id' => $saved->id,
             'name' => $saved->preferred_name,
-            'email' => $sender->email,
             'at' => Manila::time($saved->confessed_at)->toIso8601String(),
         ]);
         // Only for the next page, so its animation plays once.

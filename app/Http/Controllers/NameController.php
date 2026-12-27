@@ -22,7 +22,7 @@ class NameController extends Controller
     {
         $sender = Sender::from($request);
 
-        return $this->page($sender, $sender->name ?? $this->confessions->lastNameOf($sender));
+        return $this->page($sender->name ?? $this->confessions->lastNameOf($sender));
     }
 
     public function store(Request $request): Response|RedirectResponse
@@ -39,13 +39,12 @@ class NameController extends Controller
 
         return $error === null
             ? redirect('/write')->withCookie($sender->called($name)->cookie())
-            : $this->page($sender, $name, $error);
+            : $this->page($name, $error);
     }
 
-    private function page(Sender $sender, ?string $name, ?string $error = null): Response
+    private function page(?string $name, ?string $error = null): Response
     {
         return response()->view('name', [
-            'sender' => $sender,
             'name' => $name,
             'error' => $error,
             'isOpen' => $this->confessions->isOpen(),

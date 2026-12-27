@@ -30,10 +30,10 @@ Not anonymous, and it says so before the login. The sender picks the name that O
 
 ## Operating Context
 
-- The path: the link, the login page, Google's login, Welcome, Name, Write, "Send this?", Sent. After that, My confessions.
+- The path: the link, the login page, Google's login, Welcome, Name, Write, "Send this?", the "Happy New Year!" pop-up, Sent. After that, My confessions.
 - Google doesn't allow its login in a browser inside another app. In Messenger, Facebook and Instagram, "Continue with Google" opens the login in Chrome or Safari. In any other app, the site asks people to open the page there.
-- Phones are often shared, so Google asks every time which account to use, and "Log out" is always near the account's address.
-- Dates and times are in Manila time. From 1 January 2027 the headings stop naming 2026, and the countdown is gone.
+- Phones are often shared, so Google asks every time which account to use, and "Log out" is on Welcome.
+- Dates and times are in Manila time. From 1 January 2027 the headings stop naming 2026.
 - Onin runs it on localhost for now and puts it online later.
 
 ## Capabilities and Constraints

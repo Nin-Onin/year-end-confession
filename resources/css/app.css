@@ -62,13 +62,6 @@
         text-wrap: balance;
     }
 
-    h2 {
-        font-size: 1.4375rem;
-        font-weight: 750;
-        line-height: 1.2;
-        letter-spacing: -0.01em;
-    }
-
     p {
         text-wrap: pretty;
     }
@@ -357,41 +350,30 @@
         outline-color: var(--page);
     }
 
+    /* Back to the first page. It lies above the heading and the slip, so those two still start at
+       the same height. */
+    .back {
+        display: flex;
+        width: 3.25rem;
+        margin-block: -0.75rem 1rem;
+        padding-inline: 0;
+    }
+
+    .back svg {
+        width: 1.5625rem;
+        fill: currentColor;
+    }
+
+    @screen desktop {
+        .back {
+            margin-block: -2.25rem 1.5rem;
+        }
+    }
+
     /* A button that does something small on the page, such as "Read all". */
     .link {
         @apply tap underline underline-offset-4;
         text-decoration-thickness: 1px;
-    }
-
-    /* Which Google account is logged in. On a phone the address has a line of its own, so
-       there's room for "Log out" beside it. */
-    .account {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        column-gap: 1rem;
-    }
-
-    .account p {
-        min-width: 0;
-    }
-
-    @screen phone {
-        .account {
-            align-items: flex-end;
-            justify-content: space-between;
-            column-gap: 0.75rem;
-        }
-
-        .account p {
-            display: grid;
-            grid-template-columns: minmax(0, 1fr);
-        }
-
-        /* On the line of the address. What can be tapped is higher than that line. */
-        .account button {
-            margin-bottom: -0.5625rem;
-        }
     }
 
     /* An address in a sentence stays in one piece. One that's longer than a line breaks
@@ -785,19 +767,11 @@
     }
 }
 
-/* Name. On a phone, "Continue" has to be on the first screen, so the box that waits is closed. */
+/* Name. */
 @layer components {
     @screen phone {
         [data-name] {
             row-gap: 1.5rem;
-        }
-
-        [data-name] .slip-confession {
-            min-height: 0;
-        }
-
-        [data-name] .slip-confession .slip-text {
-            display: none;
         }
     }
 }
@@ -815,22 +789,35 @@
         padding-inline: 0.25rem;
     }
 
+    /* With "Change name" in it, this box needs more room. */
+    [data-write] .slip-from {
+        flex-basis: 18rem;
+    }
+
     /* The way to another name is on the line of the label. What can be tapped goes on above
-       it, out of the box, because the name is right under it. */
+       it, out of the box, because the name is right under it. With very large text, the two
+       don't fit on one line. Then it's between the label and the name. */
     .slip-from {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
+        display: flex;
+        flex-wrap: wrap;
         column-gap: 0.5rem;
     }
 
+    .slip-from .slip-label {
+        flex: 1 1 9rem;
+    }
+
     .slip-from .slip-text {
-        grid-area: 2 / 1 / 3 / 3;
+        flex: 1 0 100%;
+        order: 2;
+        min-width: 0;
     }
 
     .slip-from .tap {
-        grid-area: 1 / 2;
+        flex: none;
+        order: 1;
         align-items: flex-end;
-        margin-top: -1.1875rem;
+        margin-top: clamp(-1.1875rem, (15.5rem - 100%) * 999, 0rem);
         padding-bottom: 0.1875rem;
         color: var(--soft);
         font-size: min(0.9375rem, 8vw);
@@ -849,17 +836,26 @@
             display: none;
         }
 
-        /* Side by side from 360 px. */
-        [data-write] .slip-from {
-            flex: 5 1 10.625rem;
-        }
-
-        [data-write] .slip-pair {
-            flex: 1 1 9.25rem;
+        [data-write] :is(.slip-from, .slip-pair) {
+            flex-basis: 100%;
         }
 
         [data-write] .slip-row .slip-text {
             font-size: 1.0625rem;
+        }
+
+        /* All on one line. */
+        [data-write] .slip-date {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            justify-content: space-between;
+            column-gap: 0.5rem;
+            padding-block: 0.5rem;
+        }
+
+        [data-write] .slip-date .slip-label {
+            margin-bottom: 0;
         }
     }
 
@@ -934,105 +930,270 @@
     }
 }
 
+/* The pop-up right after sending: fireworks in the night, and Onin's wish in front of them
+   (SPEC.md, section 9). It looks the same in both themes. Without motion, all of it is there at
+   once. */
+@layer components {
+    .new-year {
+        position: fixed;
+        z-index: 1;
+        inset: 0;
+        display: flex;
+        overflow: auto;
+        padding: var(--edge);
+        background: var(--sky);
+        /* It has the keyboard, but there's nothing in it to choose. */
+        outline: none;
+    }
+
+    .sky {
+        position: fixed;
+        inset: 0;
+        overflow: hidden;
+    }
+
+    /* "--x" and "--y" are its middle, in parts of the screen. "--at" is when it opens. The first
+       three fade and open once more at "--again". */
+    .firework {
+        position: absolute;
+        left: calc(var(--x) * 1%);
+        top: calc(var(--y) * 1%);
+        width: var(--size);
+        height: var(--size);
+        margin: calc(var(--size) / -2);
+        color: var(--on-red);
+    }
+
+    .firework svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        stroke: currentColor;
+        stroke-width: 1.8;
+    }
+
+    .firework:nth-child(1) {
+        --x: 20;
+        --y: 20;
+        --size: 58vmin;
+        --at: 600ms;
+        --again: 2900ms;
+        color: var(--red);
+    }
+
+    .firework:nth-child(2) {
+        --x: 80;
+        --y: 15;
+        --size: 38vmin;
+        --at: 1000ms;
+        --again: 3150ms;
+    }
+
+    .firework:nth-child(3) {
+        --x: 24;
+        --y: 83;
+        --size: 40vmin;
+        --at: 1400ms;
+        --again: 3450ms;
+    }
+
+    .firework:nth-child(4) {
+        --x: 80;
+        --y: 80;
+        --size: 62vmin;
+        --at: 1950ms;
+        color: var(--red);
+    }
+
+    .firework:nth-child(5) {
+        --x: 50;
+        --y: 7;
+        --size: 26vmin;
+        --at: 2650ms;
+    }
+
+    .firework:nth-child(6) {
+        --x: 2;
+        --y: 57;
+        --size: 34vmin;
+        --at: 3000ms;
+    }
+
+    .firework:nth-child(7) {
+        --x: 50;
+        --y: 95;
+        --size: 28vmin;
+        --at: 3250ms;
+    }
+
+    .firework:nth-child(8) {
+        --x: 98;
+        --y: 47;
+        --size: 32vmin;
+        --at: 3350ms;
+    }
+
+    .firework:nth-child(9) {
+        --x: 60;
+        --y: 26;
+        --size: 22vmin;
+        --at: 3500ms;
+    }
+
+    .wish {
+        position: relative;
+        width: min(100%, 42rem);
+        margin: auto;
+        overflow: hidden;
+    }
+
+    .wish h2 {
+        position: relative;
+        z-index: 1;
+        padding: 1.25rem min(1.5rem, 5vw) 1.625rem;
+        background: var(--red);
+        color: var(--on-red);
+        font-size: min(4.875rem, 16.5vw);
+        font-stretch: 94%;
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -0.022em;
+    }
+
+    /* Paper and ink, also on a dark page. */
+    .wish p {
+        @apply font-typed;
+        padding: 1.125rem min(1.5rem, 5vw) 1.25rem;
+        background: var(--on-red);
+        color: var(--sky);
+        font-size: 1.3125rem;
+        line-height: 1.8125rem;
+    }
+
+    @screen tablet {
+        .wish p {
+            font-size: 1.5rem;
+            line-height: 2.125rem;
+        }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .new-year {
+            animation: night-falls 200ms ease-out both;
+        }
+
+        .wish {
+            animation: wish-pops-up 450ms cubic-bezier(0.16, 1, 0.3, 1) 120ms both;
+        }
+
+        /* Out from under the greeting. */
+        .wish p {
+            animation: thanks-come-out 500ms cubic-bezier(0.16, 1, 0.3, 1) 1500ms both;
+        }
+
+        /* Its rocket, as thick as its rays. */
+        .firework::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 49.1%;
+            width: 1.8%;
+            height: 24vmin;
+            background: currentColor;
+            transform-origin: top;
+            animation: rocket-rises 550ms cubic-bezier(0.25, 0.46, 0.45, 0.94) calc(var(--at) - 550ms) both;
+        }
+
+        .firework svg {
+            --late: 0ms;
+            animation: firework-opens 1200ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--at) + var(--late)) both;
+        }
+
+        .firework svg + svg {
+            --late: 70ms;
+        }
+
+        .firework:nth-child(-n + 3) svg {
+            animation:
+                firework-fades 1800ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--at) + var(--late)) both,
+                firework-opens 1200ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--again) + var(--late)) forwards;
+        }
+    }
+}
+
+@keyframes night-falls {
+    0% {
+        opacity: 0;
+    }
+}
+
+@keyframes wish-pops-up {
+    0% {
+        opacity: 0;
+        transform: translateY(2rem) scale(0.92);
+    }
+}
+
+@keyframes thanks-come-out {
+    0% {
+        transform: translateY(-100%);
+    }
+}
+
+/* From just under the screen to the middle of the firework. It gets slower and shorter. */
+@keyframes rocket-rises {
+    0% {
+        transform: translateY(calc((101 - var(--y)) * 1vh)) scaleY(1);
+    }
+
+    100% {
+        transform: translateY(0) scaleY(0);
+    }
+}
+
+@keyframes firework-opens {
+    0% {
+        opacity: 1;
+        transform: scale(0);
+    }
+
+    100% {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes firework-fades {
+    0% {
+        transform: scale(0);
+    }
+
+    60% {
+        opacity: 1;
+        transform: none;
+        animation-timing-function: ease-in;
+    }
+
+    100% {
+        opacity: 0;
+        transform: translateY(3%);
+    }
+}
+
 /* Welcome. */
 @layer components {
-    /* The main button with the countdown beside it. On a phone, the countdown is under it,
-       with the way to My confessions. */
+    /* The main button. On a phone, the way to My confessions is under it. */
     .start {
         display: flex;
         flex-wrap: wrap;
-        align-items: center;
         gap: 0.5rem 1.5rem;
         margin-top: 1.75rem;
-    }
-
-    .facts {
-        display: grid;
-        margin-top: 3.5rem;
-        border-top: 2px solid var(--rule);
-    }
-
-    .facts section {
-        min-width: 0;
-        padding-block: 1.75rem 2.25rem;
-    }
-
-    .facts section + section {
-        border-top: 1px solid var(--rule);
-    }
-
-    /* Down the first column, and then down the second one. Very large text gets one. */
-    .kinds {
-        columns: 2 7rem;
-        column-gap: 1rem;
-        margin-top: 0.875rem;
-    }
-
-    .kinds li {
-        padding-block: 0.25rem;
-        break-inside: avoid;
-    }
-
-    .rows {
-        margin-top: 0.875rem;
-        border-top: 2px solid var(--rule);
-    }
-
-    .rows > * {
-        padding-block: 0.625rem;
-        border-bottom: 1px solid var(--thin);
-    }
-
-    /* The answer goes under its question when there's too little room beside it. */
-    .rows > div {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0 1rem;
-    }
-
-    .rows dt {
-        flex: 0 0 8.5rem;
-        font-weight: 650;
-    }
-
-    .rows dd {
-        @apply font-typed;
-        flex: 1 1 12rem;
-        min-width: 0;
-    }
-
-    .never span {
-        color: var(--soft);
-        text-decoration-line: line-through;
-        text-decoration-color: var(--red);
-        text-decoration-thickness: 2px;
     }
 
     @screen desktop {
         .start {
             margin-top: 2.25rem;
-        }
-
-        .facts {
-            grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) minmax(0, 3fr);
-            margin-top: 5.5rem;
-        }
-
-        .facts section {
-            padding: 2rem min(2rem, 2.8vw) 2.75rem;
-        }
-
-        .facts section:first-child {
-            padding-left: 0;
-        }
-
-        .facts section:last-child {
-            padding-right: 0;
-        }
-
-        .facts section + section {
-            border-top: 0;
-            border-left: 1px solid var(--rule);
         }
     }
 }
@@ -1070,10 +1231,19 @@
         display: none;
     }
 
-    .how-to-title {
-        margin-top: 0.75rem;
-        color: var(--soft);
+    /* Its title, and "Log out" at the other end of the row. */
+    .how-to-end {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        column-gap: 1rem;
+        margin-top: 0.25rem;
         font-size: 1rem;
+    }
+
+    .how-to-end p {
+        color: var(--soft);
     }
 }
 
@@ -1297,11 +1467,17 @@
         font-size: 1.0625rem;
         font-weight: 700;
         line-height: 1.375rem;
-        letter-spacing: 0;
     }
 
     .seen li + li {
         border-top: 1px solid var(--thin);
+    }
+
+    .never span {
+        color: var(--soft);
+        text-decoration-line: line-through;
+        text-decoration-color: var(--red);
+        text-decoration-thickness: 2px;
     }
 
     .hotline {

@@ -28,32 +28,36 @@ class NameTest extends TestCase
     {
         $this->travelTo(Carbon::parse('2026-12-28 21:14', 'Asia/Manila'));
 
-        $this->visitor->get('/name')->assertSeeTextInOrder([
-            'What should Onin call you?',
-            'Your preferred name. Anything works. Onin also sees your Google name and email.',
-            'Logged in as maria@gmail.com',
-            'Log out',
-            'From',
-            'To', 'Onin',
-            'Date', '28 Dec 2026',
-            'Confession',
-            'Continue',
-            'What Onin can see',
-        ]);
+        $this->visitor->get('/name')
+            ->assertSee('<a href="/" class="button back" aria-label="Back">', false)
+            ->assertSeeTextInOrder([
+                'What should Onin call you?',
+                'Your preferred name. Anything works. Onin also sees your Google name and email.',
+                'Your preferred name',
+                'To', 'Onin',
+                'Date', '28 Dec 2026',
+                'Continue to write your confession',
+                'What Onin can see',
+            ])
+            // With a box "Confession" here, people would try to write in it.
+            ->assertDontSeeText(['From', 'Confession', 'Logged in as', 'maria@gmail.com', 'Log out']);
 
         $this->visitor->writeAs('Secret Admirer')->get('/write')->assertSeeTextInOrder([
             'What do you want to say to ONIN before 2026 ends?',
             "Make it an honest confession. Onin can't reply here, but may contact you at maria@gmail.com.",
             'Thought', 'Question', 'Opinion', 'Admiration', 'Displeasure', 'Criticism',
-            'From', 'Secret Admirer', 'Change name',
+            'Your preferred name', 'Secret Admirer', 'Change name',
             'To', 'Onin',
             'Date', '28 Dec 2026',
             'Confession',
             'Send to ONIN',
-            "Send this? Onin will see your Google name and email. You can't edit or delete it after.",
+            "Send this? You can't edit or delete it after.",
             'Keep writing',
             'Yes, send it',
-        ]);
+            // The pop-up after sending. The page's script opens it.
+            'Happy New Year!',
+            'Thank you for being part of my 2026.',
+        ])->assertSee(' data-new-year hidden>', false);
     }
 
     #[DataProvider('emptyNames')]
@@ -133,11 +137,12 @@ class NameTest extends TestCase
         // Laravel skips the page's token while testing, unless the site runs as "local".
         $this->app->detectEnvironment(fn (): string => 'local');
 
-        foreach (['/name' => '/name', '/logout' => '/mine'] as $path => $page) {
+        foreach (['/name' => '/name', '/logout' => '/'] as $path => $page) {
             $this->visitor->post($path, [], ['Referer' => url($page)])->assertRedirect($page);
         }
 
-        $this->visitor->get('/name')->assertSeeText('Logged in as maria@gmail.com');
+        // Still logged in.
+        $this->visitor->get('/')->assertSeeText('Log out');
     }
 
     /**
@@ -158,7 +163,7 @@ class NameTest extends TestCase
     private function assertIsInTheBoxFrom(string $name): void
     {
         $this->visitor->get('/write')->assertSeeInOrder([
-            '<p class="slip-label">From</p>',
+            '<p class="slip-label">Your preferred name</p>',
             '<p class="slip-text" dir="auto">'.e($name).'</p>',
             'Change name',
             '<p class="slip-label">To</p>',

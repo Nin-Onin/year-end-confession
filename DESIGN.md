@@ -13,6 +13,7 @@ colors:
   red-touched: "#B00C1A"
   on-red: "#FFFFFF"
   error: "#B50D1B"
+  sky: "#131313"
   page-dark: "#131313"
   fill-dark: "#1F1F1E"
   copy-dark: "#3A1C21"
@@ -34,12 +35,6 @@ typography:
     fontWeight: 800
     lineHeight: 1
     letterSpacing: "-0.022em"
-  section:
-    fontFamily: "Archivo Variable, system-ui, sans-serif"
-    fontSize: "1.4375rem"
-    fontWeight: 750
-    lineHeight: 1.2
-    letterSpacing: "-0.01em"
   body:
     fontFamily: "Archivo Variable, system-ui, sans-serif"
     fontSize: "1.125rem"
@@ -131,8 +126,9 @@ White paper, black ink and one red. Dark mode is plain black, and the red stays 
 - **Fill** (#EEF0EF, dark #1F1F1E): boxes that wait, and the headings of a table.
 - **Ink, soft, rule, thin:** text, labels, lines around boxes, and lines between the rows of a table.
 - **Error** (#B50D1B, dark #FF8F8F): error text, always with its icon.
+- **Sky** (#131313): behind the fireworks in the pop-up after sending. It's the same in both themes.
 
-**The One Red Rule.** One red button on each page. "Turn off", "Yes, delete it" and "Copy link" are black. The only other red is the line through the words under "Never asked for".
+**The One Red Rule.** One red button on each page. "Turn off", "Yes, delete it" and "Copy link" are black. The only other red is the line through the words under "Never asked for", and the pop-up after sending.
 
 ## Typography
 
@@ -157,11 +153,13 @@ Square corners everywhere. A slip has a line of 2 px around it, 1 px between its
 
 ## Components
 
-- **The slip** (`x-slip`, `x-slip-box`): From, To, Date and Confession. A box is filled in, open or waiting. The same part of the code draws it on every page.
+- **The slip** (`x-slip`, `x-slip-box`): From, To, Date and Confession. A box is filled in, open or waiting. The same part of the code draws it on every page. On Name and Write, "From" is called "Your preferred name".
 - **Main button:** the words on the left and the arrow from the logo on the right. On Name, Write and Onin's login it's the last row of the slip. Darker red under a mouse or a finger. While it sends, it says so and keeps its place.
 - **Second button:** a 2 px outline, also "Copy link" when it's under "Continue with Google". **Small buttons:** ink. **Cells:** buttons that share their lines, like the boxes of a slip.
 - **Continue with Google:** in Google's own look. Never recolor it.
+- **Back arrow** (`x-back`): a small outlined button with the main button's arrow, turned around. Above the heading on Name and My confessions.
 - **Envelope** (`x-envelope`): the red envelope that the white copy slides into.
+- **Happy New Year** (`x-new-year`): the pop-up right after sending. Flat fireworks in red and white on black, and in front of them "Happy New Year!" on red, with the thank-you under it on white paper.
 - **Focus:** an ink line of 3 px, 3 px away. White on red.
 
 ## Do's and Don'ts
@@ -170,11 +168,11 @@ Square corners everywhere. A slip has a line of 2 px around it, 1 px between its
 
 - **Do** use the slip for anything that people fill in, send or get back.
 - **Do** keep every tap target at least 44 px high, and text at 4.5:1 or more.
-- **Do** move only `transform` and `opacity`, only in the two moments from SPEC.md, section 9, and show their end right away with reduced motion.
+- **Do** move only `transform` and `opacity`, only in the three moments from SPEC.md, section 9, and show their end right away with reduced motion.
 
 ### Don't:
 
 - **Don't** bring back the calendar sheet, the navy background, the coral button, the narrow heavy headings or the small capital labels above a heading.
-- **Don't** use shadows, gradients, glows, blur, rounded corners, emoji as icons, or small boxes on an empty page.
+- **Don't** use shadows, gradients, glows, blur, rounded corners, confetti, emoji as icons, or small boxes on an empty page. Fireworks belong only in the pop-up after sending.
 - **Don't** add decoration that only plays "old post office": stamps, barcodes, form numbers or torn paper.
 - **Don't** add or change a word without asking Onin. The words are in SPEC.md, section 4.

@@ -4,9 +4,12 @@ import {
     button,
     CLOSED,
     expect,
+    goOnToSent,
     nameBox,
+    newYear,
     NOT_SENT,
     send,
+    sendAndWait,
     sentHeading,
     test,
     typeName,
@@ -30,7 +33,7 @@ test('check 6: offline the text stays, and online it is saved once', async ({ co
 
     await context.setOffline(false);
     await button(page, 'Yes, send it').tap();
-    await expect(sentHeading(page)).toBeVisible();
+    await goOnToSent(page);
     expect(await savedRows(text)).toHaveLength(1);
 });
 
@@ -67,11 +70,13 @@ for (const { problem, breakIt, fixIt = (page) => page.unroute('**/write'), alrea
         await send(page, text);
         await expect(alert(page)).toHaveText(NOT_SENT);
         await expect(box(page)).toHaveValue(text);
+        // "Happy New Year!" would say that it worked.
+        await expect(newYear(page)).toBeHidden();
         expect(await savedRows(text)).toHaveLength(alreadySaved);
 
         await fixIt(page);
         await button(page, 'Yes, send it').tap();
-        await expect(sentHeading(page)).toBeVisible();
+        await goOnToSent(page);
         expect(await savedRows(text)).toHaveLength(1);
     });
 }
@@ -87,8 +92,7 @@ test('an expired page is put right without the sender noticing', async ({ contex
     await context.clearCookies({ name: /session/ });
     answers.length = 0;
 
-    await send(page, text);
-    await expect(sentHeading(page)).toBeVisible();
+    await sendAndWait(page, text);
     expect(answers).toEqual([419, 200]);
     expect(await savedRows(text)).toHaveLength(1);
 });
@@ -108,6 +112,7 @@ test('a reload and "Change name" keep the text, and sending lets go of it', asyn
 
     await button(page, 'Send to ONIN').tap();
     await button(page, 'Yes, send it').tap();
+    await goOnToSent(page);
     await expect(page.getByText('As Seatmate,')).toBeVisible();
     expect(await savedRows(text)).toHaveLength(1);
 
@@ -119,7 +124,7 @@ test('check 12: switched off mid-writing, the text stays and My confessions work
     const sent = unique('Sent before.');
     const text = unique('Too late.');
     await writeAs(page, 'Secret Admirer');
-    await send(page, sent);
+    await sendAndWait(page, sent);
     await button(page, 'Write another').tap();
 
     await box(page).fill(text);

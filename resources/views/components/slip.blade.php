@@ -2,6 +2,7 @@
 
 @props([
     'from' => null,
+    'fromLabel' => 'From',
     'date' => Manila::today(),
     'confession' => null,
     'messages' => null,
@@ -18,6 +19,7 @@
        under one name, each with its own date.
      - "is-blank" makes it a slip that nobody has touched yet.
      - If "confession" is false, there's no such box.
+     - "from-label" is what the box "From" says on the pages where people fill in their name.
      The slot "with-from" is for what else is in the box "From", and the other slot for more rows
      under the boxes. --}}
 <div {{ $attributes->class(['slip', 'is-copy' => $isCopy]) }}>
@@ -36,7 +38,7 @@
         </ul>
     @else
         <div class="slip-row">
-            <x-slip-box label="From" class="slip-from" :content="$from" :is-open="$open === 'from'" :is-field="$isForm && $open === 'from'">
+            <x-slip-box :label="$fromLabel" class="slip-from" :content="$from" :is-open="$open === 'from'" :is-field="$isForm && $open === 'from'">
                 {{ $withFrom ?? '' }}
             </x-slip-box>
 
