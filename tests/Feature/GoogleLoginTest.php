@@ -490,12 +490,12 @@ class GoogleLoginTest extends TestCase
     }
 
     /**
-     * Write is the page that says which account it is.
+     * Write tells the server which account it was opened with.
      */
     private function assertWritesAs(string $email): void
     {
         $this->visitor->post('/name', ['preferred_name' => 'Seatmate'])->assertRedirect('/write');
-        $this->visitor->get('/write')->assertSeeText("may contact you at {$email}.");
+        $this->visitor->get('/write')->assertSee('name="account" value="'.e($email).'"', false);
     }
 
     private function assertNotLoggedIn(TestResponse $answer): void

@@ -224,7 +224,7 @@ test('check 27: pictures from before are small under the text, and only Onin can
     expect((await stranger.goto(address)).status()).toBe(404);
 });
 
-test('check 28: "Delete" asks first, and then only that confession is gone', async ({ page, save, savedRows }) => {
+test('check 28: the trash can asks first, and then only that confession is gone', async ({ page, save, savedRows }) => {
     const id = newId();
     const texts = ['One', 'Two', 'Three', 'Four', 'Five', 'Six'].map((word) => `${word} ${id}`);
     await save(texts.map((confession, i) => ({
@@ -236,21 +236,34 @@ test('check 28: "Delete" asks first, and then only that confession is gone', asy
     const five = rows(page).filter({ hasText: 'Five' });
     const ask = five.locator('.delete summary');
     const question = five.getByText("Delete this? You can't get it back.");
-    // Its place on the page, and not on the screen, because a tap can scroll.
-    const placeOfSix = () => rows(page).nth(5).evaluate((row) => row.getBoundingClientRect().top + window.scrollY);
+    // The place on the page, and not on the screen, because a tap can scroll.
+    const placeOnPage = (part) =>
+        part.evaluate((element) => {
+            const { top, left, width, height } = element.getBoundingClientRect();
+            return { top: top + window.scrollY, left, width, height };
+        });
+    const placeOfSix = async () => (await placeOnPage(rows(page).nth(5))).top;
     const before = await placeOfSix();
 
-    // A double tap opens the question and closes it again.
+    // It's only an icon, so screen readers need its name.
     await expect(question).toBeHidden();
-    await ask.tap();
-    await ask.tap();
-    await expect(question).toBeHidden();
-    expect(await ask.innerText()).toBe('Delete');
+    await expect(ask).toHaveText(/^\s*Delete\s*$/, { useInnerText: true });
+    const { width, height } = await ask.boundingBox();
+    expect([width, height]).toEqual([44, 44]);
 
-    // It lies over the next row, so nothing on the page jumps.
+    // A double tap opens the question and closes it again.
+    await ask.tap();
+    await ask.tap();
+    await expect(question).toBeHidden();
+    await expect(ask).toHaveText(/^\s*Delete\s*$/, { useInnerText: true });
+
+    // The "x" is where the trash can was, and the question lies over the next row, so nothing
+    // on the page jumps.
+    const trashCan = await placeOnPage(ask);
     await ask.tap();
     await expect(question).toBeVisible();
-    expect(await ask.innerText()).toBe('Cancel');
+    await expect(ask).toHaveText(/^\s*Cancel\s*$/, { useInnerText: true });
+    expect(await placeOnPage(ask)).toEqual(trashCan);
     expect(await placeOfSix()).toBe(before);
 
     // Opening another one closes it, so two questions never lie over each other.
@@ -270,7 +283,7 @@ test('check 28: "Delete" asks first, and then only that confession is gone', asy
     expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
 });
 
-test('"Delete" works with the keyboard, on a wide screen and without the script', async ({ browser, page, save, savedRows }) => {
+test('the trash can works with the keyboard, on a wide screen and without the script', async ({ browser, page, save, savedRows }) => {
     const id = newId();
     await save(['One', 'Two'].map((word) => ({ preferred_name: 'Secret Admirer', confession: `${word} ${id}` })));
     await logIn(page, id);

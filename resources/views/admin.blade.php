@@ -67,13 +67,19 @@
                             <div class="flex flex-wrap items-center gap-2 tablet:items-start">
                                 <time datetime="{{ $time->toIso8601String() }}" class="min-w-0 flex-[1_1_7rem]">{{ $time->format('j M Y') }}<span class="tablet:hidden">,</span> <span class="whitespace-nowrap tablet:block">{{ $time->format('g:i A') }}</span></time>
 
-                                {{-- "Delete" becomes "Cancel" when it's tapped, so a double tap
-                                     deletes nothing. The shared name closes the others in newer
-                                     browsers. --}}
+                                {{-- The trash can becomes an "x" for "Cancel" when it's tapped, so a
+                                     double tap deletes nothing. The shared name closes the others in
+                                     newer browsers. --}}
                                 <details name="delete" class="delete group phone:ml-auto">
                                     <summary class="button" aria-describedby="name-{{ $sent->id }}">
-                                        <span class="group-open:hidden">Delete</span>
-                                        <span class="hidden group-open:inline">Cancel</span>
+                                        <span class="group-open:hidden">
+                                            <span class="sr-only">Delete</span>
+                                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 6h19M8.5 6V2.7h7V6M5 6l1 15.3h12L19 6M10 10.2v6.9M14 10.2v6.9" /></svg>
+                                        </span>
+                                        <span class="hidden group-open:inline">
+                                            <span class="sr-only">Cancel</span>
+                                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 4.5l15 15M19.5 4.5l-15 15" /></svg>
+                                        </span>
                                     </summary>
 
                                     {{-- The "#" brings the browser back to the row above. --}}

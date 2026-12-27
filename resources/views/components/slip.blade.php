@@ -48,7 +48,7 @@
         </div>
 
         @if ($confession !== false)
-            <x-slip-box label="Confession" class="slip-confession" :content="$confession" :is-open="$open === 'confession'" :is-field="$isForm && $open === 'confession'" />
+            <x-slip-box :label="$isForm ? 'Write your confession here' : 'Confession'" class="slip-confession" :content="$confession" :is-open="$open === 'confession'" :is-field="$isForm && $open === 'confession'" />
         @endif
     @endif
 

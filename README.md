@@ -137,7 +137,7 @@ On your page, click **Download CSV**. The file has every confession, with the se
 
 ## Delete a confession
 
-On your page, click **Delete** beside the confession, and then **Yes, delete it**.
+On your page, click the trash can beside the date, and then **Yes, delete it**.
 
 This is forever, and nobody can bring it back. The sender can't see it anymore either. A CSV that you downloaded before still has it.
 

@@ -1,8 +1,6 @@
 @use('App\Confessions\Confessions')
 
 <x-layout title="What should Onin call you?" has-footer>
-    <x-back />
-
     <div class="sides" data-name>
         <div>
             <h1><label for="preferred_name">What should Onin call you?</label></h1>

@@ -400,3 +400,29 @@ On Name and Write, Onin had already changed "From". On 27 December 2026, Onin wa
 No test was deleted or made easier.
 
 Still open: whether the "Happy New Year!" pop-up should stop on some date.
+
+## Onin's second list: My confessions, Name, Write and the trash can
+
+On 27 December 2026, Onin sent a second list, with a picture of an arrow. All of it is in, and SPEC.md, DESIGN.md and README.md say the same.
+
+- [x] My confessions: everything sent is under the heading, as wide as the page. The back arrow is at the right end of the heading's line. When there's room, the name and the dates are beside their texts.
+- [x] Name: the back arrow is gone. The logo still leads to Welcome.
+- [x] Write: the box is called "Write your confession here", and the text above it is "Make it an honest confession. Onin can't reply here."
+- [x] Onin's page: a trash can takes the place of the button "Delete". While it asks, it's an "x" of the same size at the same place, so a double tap still deletes nothing.
+- [x] Every arrow looks like the one in the picture: one line with round ends and an open head. The logo keeps its own arrow, because nobody redraws the logo.
+
+| Check | Result |
+|---|---|
+| PHP tests | All 220 passed. New: Name has no back arrow, and Write doesn't show the email address. |
+| Browser tests | All 217 passed in Chromium and WebKit. New: the arrow is at the right of the heading and the messages are under it, at 5 widths, before the login, with no messages and with some. The test of the trash can (check 28) now also measures its size and its place. |
+| Found by the tests | On the smallest phone with text twice as big, "Continue to write your confession" didn't fit beside the new arrow, which is a little wider than the old one. Now the arrow gets narrower there. |
+| Accessibility (axe) and design checker | No accessibility mistakes in 29 pages and states, at 390 and 1366 px, in light and dark. The design checker has only its old note about the large heading on Welcome. |
+
+No test was deleted or made easier. Where Write showed the email address, the tests now read the hidden field with it. The server still compares that field with the login before it saves anything.
+
+Not checked: a real phone, and old ones with iOS 15 or Chrome 100.
+
+Still open:
+
+- Whether the "Happy New Year!" pop-up should stop on some date.
+- No page shows a sender's Google address anymore. On a shared phone, the next person can't see that someone else is still logged in.

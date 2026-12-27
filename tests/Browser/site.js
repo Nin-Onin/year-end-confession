@@ -124,10 +124,10 @@ export async function goOnToSent(page) {
     await expect(sentHeading(page)).toBeVisible();
 }
 
-/** Write is the page that says which Google account is logged in. */
+/** Write tells the server which Google account it was opened with. */
 export async function expectAccount(page, email) {
     await writeAs(page, 'Seatmate');
-    await expect(page.getByText(`may contact you at ${email}.`)).toBeVisible();
+    await expect(page.locator('[name="account"]')).toHaveValue(email);
 }
 
 /** Logs in as Onin, who then sees only confessions with these words in the name or the text. */

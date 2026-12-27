@@ -29,7 +29,6 @@ class NameTest extends TestCase
         $this->travelTo(Carbon::parse('2026-12-28 21:14', 'Asia/Manila'));
 
         $this->visitor->get('/name')
-            ->assertSee('<a href="/" class="button back" aria-label="Back">', false)
             ->assertSeeTextInOrder([
                 'What should Onin call you?',
                 'Your preferred name. Anything works. Onin also sees your Google name and email.',
@@ -40,24 +39,28 @@ class NameTest extends TestCase
                 'What Onin can see',
             ])
             // With a box "Confession" here, people would try to write in it.
-            ->assertDontSeeText(['From', 'Confession', 'Logged in as', 'maria@gmail.com', 'Log out']);
+            ->assertDontSeeText(['From', 'Confession', 'Logged in as', 'maria@gmail.com', 'Log out'])
+            ->assertDontSee('"Back"', false);
 
-        $this->visitor->writeAs('Secret Admirer')->get('/write')->assertSeeTextInOrder([
-            'What do you want to say to ONIN before 2026 ends?',
-            "Make it an honest confession. Onin can't reply here, but may contact you at maria@gmail.com.",
-            'Thought', 'Question', 'Opinion', 'Admiration', 'Displeasure', 'Criticism',
-            'Your preferred name', 'Secret Admirer', 'Change name',
-            'To', 'Onin',
-            'Date', '28 Dec 2026',
-            'Confession',
-            'Send to ONIN',
-            "Send this? You can't edit or delete it after.",
-            'Keep writing',
-            'Yes, send it',
-            // The pop-up after sending. The page's script opens it.
-            'Happy New Year!',
-            'Thank you for being part of my 2026.',
-        ])->assertSee(' data-new-year hidden>', false);
+        $this->visitor->writeAs('Secret Admirer')->get('/write')
+            ->assertSeeTextInOrder([
+                'What do you want to say to ONIN before 2026 ends?',
+                "Make it an honest confession. Onin can't reply here.",
+                'Thought', 'Question', 'Opinion', 'Admiration', 'Displeasure', 'Criticism',
+                'Your preferred name', 'Secret Admirer', 'Change name',
+                'To', 'Onin',
+                'Date', '28 Dec 2026',
+                'Write your confession here',
+                'Send to ONIN',
+                "Send this? You can't edit or delete it after.",
+                'Keep writing',
+                'Yes, send it',
+                // The pop-up after sending. The page's script opens it.
+                'Happy New Year!',
+                'Thank you for being part of my 2026.',
+            ])
+            ->assertDontSeeText(['Confession', 'contact you', 'maria@gmail.com', 'Log out'])
+            ->assertSee(' data-new-year hidden>', false);
     }
 
     #[DataProvider('emptyNames')]

@@ -31,8 +31,8 @@ Onin builds and tests the site on his own computer first and puts it online when
 | People view their confession by their name           | Two people can pick the same name. Anyone could also type someone else's name and read their message. | The name is only a label. What someone can open depends on their Google account, on every phone.                                                                                              |
 | "Open message free to all"                           | It could mean anyone can send, or anyone can read.                                                    | Anyone can send. Only the sender and you can read. A public wall would publish claims about real people that nobody has checked.                                                              |
 | No edit or delete button                             | Hiding the buttons doesn't stop someone from sending the request directly.                            | The database itself refuses edits, and deletes from anyone but you. The sender gets a last "Send this?" step.                                                                                 |
-| Knowing who wrote it, to talk about it               | People expect a link like this one to be anonymous, and could write something they'd never sign.      | They read that you see their Google name and email before they log in, on Welcome and while they pick a name. Write shows the email address that you may use. A page lists everything you can see. |
-| People can ask questions                             | The site has no replies.                                                                              | You see the sender's email address, so you can answer there. The writing page tells senders which address that is.                                                                            |
+| Knowing who wrote it, to talk about it               | People expect a link like this one to be anonymous, and could write something they'd never sign.      | They read that you see their Google name and email before they log in, on Welcome and while they pick a name. A page lists everything you can see.                                                 |
+| People can ask questions                             | The site has no replies.                                                                              | You see the sender's email address, so you can answer there. The login page and Welcome say that you may do that.                                                                             |
 | Confess as many times as they want                   | One prankster could send thousands.                                                                   | No limit at all. If someone floods the site, a switch on the admin page stops new confessions at once.                                                                                        |
 | All Android and all iOS phones                       | No website runs on every version ever made.                                                           | iOS 15 and Android 8 or newer. Google doesn't allow its login in the browsers inside Messenger, Facebook and Instagram, so there the login opens in Chrome or Safari.                         |
 | Open anytime, with a "before 2026 ends" question     | The question is out of date on 1 January, and a free database goes to sleep when few people visit.    | The site has no closing date. From 1 January 2027 the question becomes "What do you want to say to ONIN?" by itself. Once the site is live, a small automatic check keeps the database awake. |
@@ -149,7 +149,7 @@ Do not build accounts or passwords of the site's own for senders, a public wall,
 
 ## 4. Screens and copy
 
-Use this copy as written. Every public screen has a header with the logo (it links to `/`), a "My confessions" link and the light/dark button. On phones the header keeps only the logo and the light/dark button, and the "My confessions" link sits under the main button on Welcome. Name and My confessions have a back arrow above the heading. It leads to `/`.
+Use this copy as written. Every public screen has a header with the logo (it links to `/`), a "My confessions" link and the light/dark button. On phones the header keeps only the logo and the light/dark button, and the "My confessions" link sits under the main button on Welcome. My confessions has a back arrow at the right end of the heading's line. It leads to `/`.
 
 **Login page** (`/`, for someone who isn't logged in)
 
@@ -180,17 +180,17 @@ Use this copy as written. Every public screen has a header with the logo (it lin
 **Name** (`/name`)
 
 - Label: "What should Onin call you?" Help: "Your preferred name. Anything works. Onin also sees your Google name and email." Button: "Continue to write your confession"
-- People type the name into the first box of the slip, which is called "Your preferred name" here. "To" and "Date" are filled in. There's no box "Confession" yet, so nobody tries to write in it. The button is the last row of the slip.
+- People type the name into the first box of the slip, "Your preferred name". "To" and "Date" are filled in. There's no box "Confession" yet, so nobody tries to write in it. The button is the last row of the slip.
 - If empty: "Type a name first. Anything works."
 - Too long: "That's over 40 characters. Shorten it a little and try again."
 - If this account has used a name before, fill it in.
 
 **Write** (`/write`)
 
-- Heading: "What do you want to say to ONIN before 2026 ends?" Help: "Make it an honest confession. Onin can't reply here, but may contact you at maria@gmail.com."
+- Heading: "What do you want to say to ONIN before 2026 ends?" Help: "Make it an honest confession. Onin can't reply here."
 - Six starters: Thought, Question, Opinion, Admiration, Displeasure, Criticism. Tapping one only changes the hint inside the empty box, for example "I've always wanted to ask you…" for Question. Write the other five in the same voice. The choice isn't saved.
 - On the slip, the box "Your preferred name" has the name, with a "Change name" link. On phones there's no "To" here, and the date is a single line, so the text box starts on the first screen.
-- The box "Confession" is a text box that grows as people type. Show "480 characters left" only for the last 500.
+- On this page, the box for the text is called "Write your confession here". It grows as people type. Show "480 characters left" only for the last 500.
 - Button, the last row of the slip: "Send to ONIN". Tapping it replaces that row with "Send this? You can't edit or delete it after." and two buttons, "Keep writing" and "Yes, send it".
 - As soon as the confession is saved, a pop-up with fireworks says "Happy New Year!" and "Thank you for being part of my 2026." (section 9). Then Sent opens by itself.
 - If empty: "Write something first."
@@ -204,7 +204,7 @@ Use this copy as written. Every public screen has a header with the logo (it lin
 
 **My confessions** (`/mine`)
 
-- Everything sent with this Google account, newest first, on pink copies. A copy has the name once, and under it each full text with its date, year and time. Where the name changes, the next copy starts. No edit, delete or share controls.
+- Under the heading: everything sent with this Google account, newest first, on pink copies as wide as the page. A copy has the name once, and under it each full text with its date, year and time. Where the name changes, the next copy starts. No edit, delete or share controls.
 - If there's nothing to show: "Nothing sent with this account yet." with the "Message to Onin" button.
 - For someone who isn't logged in: "Log in to read what you sent." with the Google button, which leads back here.
 
@@ -253,12 +253,12 @@ Each one shows its heading and text, with the button "Go to the first page", whi
 
 ## 5. Google accounts and names
 
-1. Everyone logs in with their Google account to send or to read. The site isn't anonymous, and it says so in plain words before the login, on Welcome and on Name. Write shows the email address that Onin may use. Never add anything that lets someone believe that Onin doesn't know who they are.
+1. Everyone logs in with their Google account to send or to read. The site isn't anonymous, and it says so in plain words before the login, on Welcome and on Name. Never add anything that lets someone believe that Onin doesn't know who they are.
 2. Ask Google only for `openid`, `email` and `profile`. Keep the account's ID number (`sub`), its name and its email address, and nothing else that comes with them, such as the picture. The email must be one that Google has confirmed. Some accounts have no name, and that's fine.
 3. The login is one encrypted `HttpOnly`, `SameSite=Lax` cookie in the visitor's browser, and the server stops accepting it after 30 days. It holds the ID number, the name, the email and the preferred name. Turn `Secure` on only when the page is served over https, or the cookie won't work on localhost. Until someone sends a confession, nothing about them is saved anywhere else.
 4. A preferred name is only a label. Two people can use the same one, and neither can see the other's confessions.
 5. Every confession is saved with the ID number, the name and the email of the account that sent it. Look up someone's own confessions by the ID number only. A name can be the same as someone else's, and an email address can change or move to another person.
-6. The page tells the server which account it shows. If the browser is logged out by now, or logged in with another account, the server saves nothing. On a shared phone, one person's words must never go out under another person's name.
+6. Write tells the server which account it was opened with. If the browser is logged out by now, or logged in with another account, the server saves nothing. On a shared phone, one person's words must never go out under another person's name.
 7. Never save an IP address, browser details, location or referrer in any table, session or log the app controls. The only exception is the scrambled, short-lived key that counts failed logins (section 11). Never write names, Google accounts, confessions or anything Google sends back to logs or error reports.
 8. No analytics, ad pixels, outside fonts or embeds.
 
@@ -271,7 +271,7 @@ Each one shows its heading and text, with the button "Go to the first page", whi
 - Beside each name is an eye button. Tapping it shows the Google name and email address of the sender under the name, and tapping it again hides them. The email address is a link that starts a new email. The eye works without the script. A confession from before the Google login has no account, so it has no eye.
 - Long confessions show three lines and a "Read all" link that opens the rest in place.
 - Below 700 px, each row becomes a slip of its own.
-- Each row has a "Delete" button beside the date. Tapping it asks "Delete this? You can't get it back." with "Yes, delete it", and the button itself becomes "Cancel", so a double tap deletes nothing. Opening another one closes it. A deleted confession is gone for good, from the CSV and from the sender's My confessions too, and Onin stays at the same place in the table. There's no edit or hide, and no way to delete more than one at a time.
+- Each row has a button with a trash can beside the date. Tapping it asks "Delete this? You can't get it back." with "Yes, delete it", and the trash can becomes an "x" that cancels, so a double tap deletes nothing. Screen readers call the two "Delete" and "Cancel". Opening another one closes it. A deleted confession is gone for good, from the CSV and from the sender's My confessions too, and Onin stays at the same place in the table. There's no edit or hide, and no way to delete more than one at a time.
 - Above the table: "Senders pick their own names. Tap the eye to see the Google account."
 - An "Accept new confessions" switch that works on the next request, without a redeploy. It shows "Accept new confessions: ON" with a "Turn off" button, or "OFF" with "Turn on".
 - "Download CSV" with every confession, newest first, in the columns Preferred Name, Google Name, Google Email, Confession and Date Confessed. Write dates like `2026-12-28, 21:14`. They sort correctly, and without the comma Excel shows "########" until the column is made wider. Save the file as UTF-8 with a BOM, so ñ and emoji open correctly in Excel. Put an apostrophe before any cell that starts with `=`, `+`, `-`, `@` or a tab, so a message can't run as a formula.
@@ -282,7 +282,7 @@ Each one shows its heading and text, with the button "Go to the first page", whi
 
 These show the layout and the order of things, as the site looks on 28 December 2026. Section 8 has the colors and sizes.
 
-- The top row is the red bar. "Say It [Onin]" stands for the logo, "G" for Google's sign, "->" for the arrow, "<-" for the back arrow, and "[Moon]", "[Eye]" and "||" for icons.
+- The top row is the red bar. "Say It [Onin]" stands for the logo, "G" for Google's sign, "->" for the arrow, "<-" for the back arrow, and "[Moon]", "[Eye]", "[Bin]" and "||" for icons.
 - A double line is the box to fill in now. "(gray)" is a box that waits, and "(pink)" is the sender's copy.
 - Words between dashes are crossed out. "..." shortens a text from section 4. The captions of the animation are shortened too, and section 9 has the real ones. The pop-up after sending is in section 9 too.
 
@@ -347,28 +347,28 @@ only if no browser has opened
 ┌────────────────────────────────────────┐  ┌────────────────────────────────────────┐
 │ Say It [Onin]                   [Moon] │  │ Say It [Onin]                   [Moon] │
 ├────────────────────────────────────────┤  ├────────────────────────────────────────┤
-│ [ <- ]                                 │  │ What do you want to say to             │
-│                                        │  │ ONIN before 2026 ends?                 │
-│ What should                            │  │                                        │
-│ Onin call you?                         │  │ Make it an honest confession. Onin     │
-│                                        │  │ can't reply here, but may contact...   │
-│ Your preferred name. Anything works.   │  │                                        │
-│ Onin also sees your Google name and... │  │ ┌────────────┬────────────┬──────────┐ │
-│                                        │  │ │  Thought   │  Question  │ Opinion  │ │
-│ ╔════════════════════════════════════╗ │  │ ├────────────┼────────────┼──────────┤ │
-│ ║ Your preferred name                ║ │  │ │ Admiration │Displeasure │Criticism │ │
-│ ║ Secret Admirer                     ║ │  │ └────────────┴────────────┴──────────┘ │
-│ ╚═════════════════╤══════════════════╝ │  │                                        │
-│ │ To              │ Date             │ │  │ ┌────────────────────────────────────┐ │
-│ │ Onin            │ 28 Dec 2026      │ │  │ │ Your preferred name    Change name │ │
-│ ├─────────────────┴──────────────────┤ │  │ │ Secret Admirer                     │ │
-│ │ Continue to write your          -> │ │  │ ├────────────────────────────────────┤ │
-│ │ confession                         │ │  │ │ Date                   28 Dec 2026 │ │
-│ └────────────────────────────────────┘ │  │ ╔════════════════════════════════════╗ │
-│                                        │  │ ║ Confession                         ║ │
-├────────────────────────────────────────┤  │ ║                                    ║ │
-│ What Onin can see       Say It to Onin │  │ ║                                    ║ │
+│ What should                            │  │ What do you want to say to             │
+│ Onin call you?                         │  │ ONIN before 2026 ends?                 │
+│                                        │  │                                        │
+│ Your preferred name. Anything works.   │  │ Make it an honest confession. Onin     │
+│ Onin also sees your Google name and... │  │ can't reply here.                      │
+│                                        │  │                                        │
+│ ╔════════════════════════════════════╗ │  │ ┌────────────┬────────────┬──────────┐ │
+│ ║ Your preferred name                ║ │  │ │  Thought   │  Question  │ Opinion  │ │
+│ ║ Secret Admirer                     ║ │  │ ├────────────┼────────────┼──────────┤ │
+│ ╚═════════════════╤══════════════════╝ │  │ │ Admiration │Displeasure │Criticism │ │
+│ │ To              │ Date             │ │  │ └────────────┴────────────┴──────────┘ │
+│ │ Onin            │ 28 Dec 2026      │ │  │                                        │
+│ ├─────────────────┴──────────────────┤ │  │ ┌────────────────────────────────────┐ │
+│ │ Continue to write your          -> │ │  │ │ Your preferred name    Change name │ │
+│ │ confession                         │ │  │ │ Secret Admirer                     │ │
+│ └────────────────────────────────────┘ │  │ ├────────────────────────────────────┤ │
+│                                        │  │ │ Date                   28 Dec 2026 │ │
+├────────────────────────────────────────┤  │ ╔════════════════════════════════════╗ │
+│ What Onin can see       Say It to Onin │  │ ║ Write your confession here         ║ │
 └────────────────────────────────────────┘  │ ║                                    ║ │
+                                            │ ║                                    ║ │
+                                            │ ║                                    ║ │
                                             │ ║                                    ║ │
                                             │ ╚════════════════════════════════════╝ │
                                             │ │ Send to ONIN                    -> │ │
@@ -382,33 +382,33 @@ only if no browser has opened
 ┌────────────────────────────────────────┐  ┌────────────────────────────────────────┐
 │ Say It [Onin]                   [Moon] │  │ Say It [Onin]                   [Moon] │
 ├────────────────────────────────────────┤  ├────────────────────────────────────────┤
-│ Sent to ONIN.                          │  │ [ <- ]                                 │
+│ Sent to ONIN.                          │  │ My confessions                  [ <- ] │
 │                                        │  │                                        │
-│ As Secret Admirer, 28 Dec 2026,        │  │ My confessions                         │
-│ 9:14 PM.                               │  │                                        │
+│ As Secret Admirer, 28 Dec 2026,        │  │ ┌────────────────────────────────────┐ │
+│ 9:14 PM.                               │  │ │ Your preferred name         (pink) │ │
+│                                        │  │ │ Secret Admirer                     │ │
+│ To read it later, log in with the      │  │ ├────────────────────────────────────┤ │
+│ same Google account and open...        │  │ │ 28 Dec 2026, 9:14 PM               │ │
+│                                        │  │ │ Salamat, Onin. You helped          │ │
+│ ┌────────────────────────────────────┐ │  │ │ me more than you know.             │ │
+│ │\                                  /│ │  │ ├────────────────────────────────────┤ │
+│ │    \                          /    │ │  │ │ 26 Dec 2026, 11:02 PM              │ │
+│ │        \                  /        │ │  │ │ Do you still remember the          │ │
+│ │            \          /            │ │  │ │ jeepney we missed after            │ │
+│ │                \  /                │ │  │ │ finals?                            │ │
+│ │                Onin                │ │  │ └────────────────────────────────────┘ │
+│ └────────────────────────────────────┘ │  │                                        │
 │                                        │  │ ┌────────────────────────────────────┐ │
-│ To read it later, log in with the      │  │ │ Your preferred name         (pink) │ │
-│ same Google account and open...        │  │ │ Secret Admirer                     │ │
-│                                        │  │ ├────────────────────────────────────┤ │
-│ ┌────────────────────────────────────┐ │  │ │ 28 Dec 2026, 9:14 PM               │ │
-│ │\                                  /│ │  │ │ Salamat, Onin. You helped          │ │
-│ │    \                          /    │ │  │ │ me more than you know.             │ │
-│ │        \                  /        │ │  │ ├────────────────────────────────────┤ │
-│ │            \          /            │ │  │ │ 26 Dec 2026, 11:02 PM              │ │
-│ │                \  /                │ │  │ │ Do you still remember the          │ │
-│ │                Onin                │ │  │ │ jeepney we missed after            │ │
-│ └────────────────────────────────────┘ │  │ │ finals?                            │ │
-│                                        │  │ └────────────────────────────────────┘ │
-│ ┌────────────────────────────────────┐ │  │                                        │
-│ │ Your preferred name         (pink) │ │  │ ┌────────────────────────────────────┐ │
-│ │ Secret Admirer                     │ │  │ │ Your preferred name         (pink) │ │
-│ ├─────────────────┬──────────────────┤ │  │ │ Seatmate                           │ │
-│ │ To              │ Date             │ │  │ ├────────────────────────────────────┤ │
-│ │ Onin            │ 28 Dec 2026      │ │  │ │ 25 Dec 2026, 8:52 PM               │ │
-│ ├─────────────────┴──────────────────┤ │  │ │ It bothered me when you            │ │
-│ │ Confession                         │ │  │ │ stopped replying.                  │ │
-│ │ Salamat, Onin. You helped          │ │  │ └────────────────────────────────────┘ │
-│ │ me more than you know.             │ │  └────────────────────────────────────────┘
+│ ┌────────────────────────────────────┐ │  │ │ Your preferred name         (pink) │ │
+│ │ Your preferred name         (pink) │ │  │ │ Seatmate                           │ │
+│ │ Secret Admirer                     │ │  │ ├────────────────────────────────────┤ │
+│ ├─────────────────┬──────────────────┤ │  │ │ 25 Dec 2026, 8:52 PM               │ │
+│ │ To              │ Date             │ │  │ │ It bothered me when you            │ │
+│ │ Onin            │ 28 Dec 2026      │ │  │ │ stopped replying.                  │ │
+│ ├─────────────────┴──────────────────┤ │  │ └────────────────────────────────────┘ │
+│ │ Confession                         │ │  └────────────────────────────────────────┘
+│ │ Salamat, Onin. You helped          │ │
+│ │ me more than you know.             │ │
 │ ├────────────────────────────────────┤ │
 │ │ Your copy           My confessions │ │
 │ └────────────────────────────────────┘ │
@@ -441,7 +441,7 @@ only if no browser has opened
 │ │ Salamat, Onin. You helped          │ │  │ Onin can see your Google name and      │
 │ │ me more than you know.             │ │  │ email address, the name you picked...  │
 │ │                                    │ │  │                                        │
-│ │ 28 Dec 2026, 9:14 PM      [Delete] │ │  │ The site never gets your Google        │
+│ │ 28 Dec 2026, 9:14 PM         [Bin] │ │  │ The site never gets your Google        │
 │ └────────────────────────────────────┘ │  │ password, and it can't read...         │
 │                                        │  │                                        │
 │ ┌────────────────────────────────────┐ │  │ After you send a confession, you       │
@@ -452,7 +452,7 @@ only if no browser has opened
 │ │ I did something wrong ...          │ │  │ 1553 (toll-free from landlines),       │
 │ │ Read all                           │ │  │ 0919-057-1553 (Smart/TNT) or           │
 │ │                                    │ │  │ 0917-899-8727 (Globe/TM).              │
-│ │ 25 Dec 2026, 8:52 PM      [Delete] │ │  │ In an emergency, call 911.             │
+│ │ 25 Dec 2026, 8:52 PM         [Bin] │ │  │ In an emergency, call 911.             │
 │ └────────────────────────────────────┘ │  └────────────────────────────────────────┘
 │                                        │
 │ Page 1 of 6              Newer   Older │
@@ -487,7 +487,7 @@ only if no browser has opened
 
 ### Computer: Write
 
-The login page, Name, My confessions, What Onin can see, the error pages and Onin's login have the same two sides: the heading on the left, and the slip or the table on the right. On Name and My confessions, the back arrow is above both. On Write, "Your preferred name", "To" and "Date" share one row from about 1,190 px.
+The login page, Name, What Onin can see, the error pages and Onin's login have the same two sides: the heading on the left, and the slip or the table on the right. On Write, "Your preferred name", "To" and "Date" share one row from about 1,190 px.
 
 ```text
 ┌────────────────────────────────────────────────────────────────────────────────────┐
@@ -499,9 +499,9 @@ The login page, Name, My confessions, What Onin can see, the error pages and Oni
 │  before 2026 ends?                      │ Secret Admirer                        │  │
 │                                         ├───────────────────┬───────────────────┤  │
 │  Make it an honest confession. Onin     │ To                │ Date              │  │
-│  can't reply here, but may contact      │ Onin              │ 28 Dec 2026       │  │
-│  you at maria@gmail.com.                ╔═══════════════════╧═══════════════════╗  │
-│                                         ║ Confession                            ║  │
+│  can't reply here.                      │ Onin              │ 28 Dec 2026       │  │
+│                                         ╔═══════════════════╧═══════════════════╗  │
+│                                         ║ Write your confession here            ║  │
 │  ┌──────────┬────────────┬──────────┐   ║                                       ║  │
 │  │ Thought  │  Question  │ Opinion  │   ║                                       ║  │
 │  ├──────────┼────────────┼──────────┤   ║                                       ║  │
@@ -543,6 +543,35 @@ The login page, Name, My confessions, What Onin can see, the error pages and Oni
 └────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
+### Computer: My confessions
+
+Before the first message, the text with its button and the slip that waits are beside each other, under the heading.
+
+```text
+┌────────────────────────────────────────────────────────────────────────────────────┐
+│  Say It [Onin]                                            My confessions   [Moon]  │
+├────────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                    │
+│  My confessions                                                            [ <- ]  │
+│                                                                                    │
+│  ┌──────────────────────────────────────────────────────────────────────────────┐  │
+│  │ Your preferred name     Secret Admirer                                (pink) │  │
+│  ├──────────────────────────────────────────────────────────────────────────────┤  │
+│  │ 28 Dec 2026, 9:14 PM    Salamat, Onin. You helped me more than you know.     │  │
+│  ├──────────────────────────────────────────────────────────────────────────────┤  │
+│  │ 26 Dec 2026, 11:02 PM   Do you still remember the jeepney we missed after    │  │
+│  │                         finals?                                              │  │
+│  └──────────────────────────────────────────────────────────────────────────────┘  │
+│                                                                                    │
+│  ┌──────────────────────────────────────────────────────────────────────────────┐  │
+│  │ Your preferred name     Seatmate                                      (pink) │  │
+│  ├──────────────────────────────────────────────────────────────────────────────┤  │
+│  │ 25 Dec 2026, 8:52 PM    It bothered me when you stopped replying.            │  │
+│  └──────────────────────────────────────────────────────────────────────────────┘  │
+│                                                                                    │
+└────────────────────────────────────────────────────────────────────────────────────┘
+```
+
 ### Computer: Admin
 
 ```text
@@ -556,11 +585,11 @@ The login page, Name, My confessions, What Onin can see, the error pages and Oni
 │  ─────────────────────┬────────────────────────────────────┬─────────────────────  │
 │  Preferred Name       │ Confession                         │ Date Confessed        │
 │  ─────────────────────┼────────────────────────────────────┼─────────────────────  │
-│  Secret Admirer [Eye] │ Salamat, Onin. You helped me more  │ 28 Dec 2026 [Delete]  │
+│  Secret Admirer [Eye] │ Salamat, Onin. You helped me more  │ 28 Dec 2026    [Bin]  │
 │  Maria Santos         │ than you know.                     │ 9:14 PM               │
 │  maria@gmail.com      │                                    │                       │
 │  ─────────────────────┼────────────────────────────────────┼─────────────────────  │
-│  Seatmate       [Eye] │ It bothered me when you stopped    │ 25 Dec 2026 [Delete]  │
+│  Seatmate       [Eye] │ It bothered me when you stopped    │ 25 Dec 2026    [Bin]  │
 │                       │ replying. I thought I did          │ 8:52 PM               │
 │                       │ something wrong. I still ...       │                       │
 │                       │ Read all                           │                       │
@@ -618,13 +647,13 @@ It's one shared part of the code (`x-slip`) with all of these states. Never draw
 
 - Square corners. A 2 px line around a slip, 1 px lines inside it, and a line of 2 px above its last row.
 - The open box has a 4 px ink line inside it. It gets thicker while someone types. A box that waits has the fill color.
-- The page is 1,160 px wide. From 900 px up: the heading on the left (5 parts), a gap of 72 px and the slip on the right (6 parts), both starting at the same height. Below that: the heading and then the slip, with 16 px at both sides.
-- On a phone of 360 × 640 px, people see these without scrolling: "Continue with Google" (inside another app also at 560 px, because the app has bars of its own), "Message to Onin", "Continue to write your confession" on Name, and the start of the box "Confession" on Write. That's why Write hides "To" there and keeps the date on a single line.
+- The page is 1,160 px wide. From 900 px up: the heading on the left (5 parts), a gap of 72 px and the slip on the right (6 parts), both starting at the same height. Below that: the heading and then the slip, with 16 px at both sides. On My confessions, the copies are under the heading on every screen. From about 660 px, the name and the dates on them are beside their texts, like in a table.
+- On a phone of 360 × 640 px, people see these without scrolling: "Continue with Google" (inside another app also at 560 px, because the app has bars of its own), "Message to Onin", "Continue to write your confession" on Name, and the start of the text box on Write. That's why Write hides "To" there and keeps the date on a single line.
 
 **Buttons**
 
-- **Main button:** red and 60 px high, with the words on the left and the arrow from the logo on the right. One per page. On Name, Write and Onin's login it's the last row of the slip, from edge to edge.
-- **Second button:** a 2 px outline. "Copy link" is one when it's under "Continue with Google". **Small buttons,** such as "Copy link" and "Turn off": ink. "Delete" and the back arrow are small and have an outline. The back arrow is the arrow from the main button, turned around. Everything else is a link with a line under it.
+- **Main button:** red and 60 px high, with the words on the left and an arrow on the right. One per page. On Name, Write and Onin's login it's the last row of the slip, from edge to edge.
+- **Second button:** a 2 px outline. "Copy link" is one when it's under "Continue with Google". **Small buttons,** such as "Copy link" and "Turn off": ink. The trash can and the back arrow are squares of 44 px with an outline, like the light/dark button. Everything else is a link with a line under it.
 - Buttons that belong together share their lines, like the boxes of a slip.
 - A mouse makes the red darker. The focus is an ink line of 3 px, 3 px away from the button, and white on red. While it sends, the button says "Sending…", keeps its place and can't be pressed twice.
 - **"Continue with Google":** the main button where someone still has to log in. It follows [Google's own rules](https://developers.google.com/identity/branding-guidelines), which have a dark and a light version. Each page gets the one that stands out on it: `#131314` with a `#8E918F` border and `#E3E3E3` text on light pages, white with `#747775` and `#1F1F1F` on dark ones, and Google's colored G in front of the text. The G in `public/google-g.webp` comes from Google's own files. Never recolor or redraw it.
@@ -633,7 +662,8 @@ It's one shared part of the code (`x-slip`) with all of these states. Never draw
 
 - **Theme:** follow the phone's light or dark setting on the first visit, then remember the visitor's choice. Store the choice in a cookie, so the server sends the right theme and nothing flashes.
 - **Logo:** `public/logo/logo.svg`, "Say It" and an envelope with "Onin" on it, with an arrow between them. It has white letters and sits only on the red bar, 36 px high, and 30 px on phones. The icons and the link preview are in the same folder. The originals are in `design/logo/`. Never redraw them.
-- **Icons:** only a sun and a moon for light and dark, the signs for Pause and Play on the animation, an eye and a crossed-out eye for showing and hiding a Google account on Onin's page, and a square with a "!" for an error. There's a single light/dark button. It shows a moon on a light page and a sun on a dark one, and tapping it switches to the other. Draw the icons as SVG, all with lines of 2.4 px and square ends, and give each button its name for screen readers: "Light", "Dark", "Pause", "Play" or "Google account". The back arrow is called "Back".
+- **Arrow:** one line with round ends and an open head, like in the picture that Onin sent on 27 December 2026. Every main button has it, and the back arrow is the same one, turned around. Only the logo keeps its own arrow.
+- **Icons:** besides the arrow, only a sun and a moon for light and dark, the signs for Pause and Play on the animation, an eye and a crossed-out eye for showing and hiding a Google account on Onin's page, a trash can and an "x" for deleting there, and a square with a "!" for an error. There's a single light/dark button. It shows a moon on a light page and a sun on a dark one, and tapping it switches to the other. Draw the icons as SVG, all with lines of 2.4 px and square ends, and give each button its name for screen readers: "Light", "Dark", "Pause", "Play", "Google account", "Delete" or "Cancel". The back arrow is called "Back".
 - **Motion:** only the three moments in section 9.
 - **High contrast mode in Windows:** the bar and the envelope keep their colors, or the white logo would be gone.
 
@@ -911,12 +941,12 @@ Run every check. Never mark one as passed if you didn't run it.
 **Changed later** (so the numbers go on after 26)
 
 27. Senders can't add a picture, and one that is sent anyway isn't saved. The pictures from before still show to Onin, and anyone else who has a picture's address gets "page not found".
-28. "Delete" on `/admin` asks first. "Yes, delete it" removes only that confession, with its pictures, from the table, the CSV and the sender's list. Signed out, the same request does nothing.
+28. The trash can on `/admin` asks first. "Yes, delete it" removes only that confession, with its pictures, from the table, the CSV and the sender's list. Signed out, the same request does nothing.
 29. Nobody gets to Welcome, Name, Write or Sent without Google's login. A login that is cancelled, forged, or without a confirmed email logs nobody in. In Messenger, Facebook and Instagram, "Continue with Google" leads to the login in the phone's own browser. If none opens, and in any other app, the site says how to open it in Chrome or Safari. Someone who was logged out while writing, or whose browser now has another account, keeps their text, and nothing is saved until they log in again.
 30. The eye on `/admin` shows the Google name and email of that confession and hides them again, also without the script. A confession from before the Google login has no eye.
 31. The link opens the login page, which says that Onin sees the Google name and email. After Google's login, Welcome opens with "Message to Onin". Someone who is still logged in gets Welcome right away. With the switch off, people can still log in to read what they sent.
-32. On a 360 × 640 phone screen, people find the main button of the login page, Welcome and Name without scrolling, and the start of the box "Confession" on Write. Right after sending, the white copy slides into the envelope once, and the pink copy stays. With reduced motion on, the envelope is closed right away. Nothing from the list "Never bring back" in section 8 is on any page.
-33. Once a confession is saved, "Happy New Year!" comes up with fireworks and the thank-you, and then Sent opens by itself. A tap or a key ends it sooner, but not the second tap of a double tap on "Yes, send it". It doesn't come up when nothing was saved, and the Back button never shows it again. With reduced motion on, it stands still. The back arrow on Name and My confessions leads to Welcome, and "Log out" is on Welcome.
+32. On a 360 × 640 phone screen, people find the main button of the login page, Welcome and Name without scrolling, and the start of the text box on Write. Right after sending, the white copy slides into the envelope once, and the pink copy stays. With reduced motion on, the envelope is closed right away. Nothing from the list "Never bring back" in section 8 is on any page.
+33. Once a confession is saved, "Happy New Year!" comes up with fireworks and the thank-you, and then Sent opens by itself. A tap or a key ends it sooner, but not the second tap of a double tap on "Yes, send it". It doesn't come up when nothing was saved, and the Back button never shows it again. With reduced motion on, it stands still. The back arrow on My confessions leads to Welcome, and "Log out" is on Welcome.
 
 **After going live** (these can't be checked on localhost)
 
