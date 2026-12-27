@@ -46,7 +46,7 @@ Your question "What you want to say ONIN before 2026 end" keeps its meaning on t
 
 | Concept | Good | Bad |
 | --- | --- | --- |
-| **A message slip in two copies (chosen).** A printed slip like the ones at a mail counter, with boxes for From, To, Date and Confession. The white copy goes to Onin in a red envelope, and the pink one stays with the sender. | It's how the site really works: a sent message can't be changed, and the sender keeps a copy. Every page shows the same slip. It's lines and text, so it's fast on old phones. | The lines and sizes have to be exact, or it doesn't look printed. |
+| **A message slip in two copies (chosen).** A printed slip like the ones at a mail counter, with boxes for a name, To, Date and Confession. The white copy goes to Onin in a red envelope, and the pink one stays with the sender. | It's how the site really works: a sent message can't be changed, and the sender keeps a copy. Every page shows the same slip. It's lines and text, so it's fast on old phones. | The lines and sizes have to be exact, or it doesn't look printed. |
 | The last page of 2026. A wall calendar with big date numbers. People write on today's page, and sending tears it off. | It's about the year ending. | This was the first look. It looked like it came from an AI, so you replaced it on 26 December 2026. It doesn't come back. |
 | Sealed letter. An envelope with a wax seal. | Everyone understands it. | It looks like a love letter, which doesn't suit displeasure or criticism. |
 | New Year sky. Each confession rises as a lantern. | Pretty and festive. | Heavy for old phones, and it only works in dark mode. |
@@ -303,8 +303,8 @@ These show the layout and the order of things, as the site looks on 28 December 
 │                                        │  │ My confessions                         │
 │ [       G  Continue with Google      ] │  │                                        │
 │                                        │  │ ┌────────────────────────────────────┐ │
-│ ┌────────────────────────────────────┐ │  │ │ From                               │ │
-│ │ From                        (gray) │ │  │ │ Friend                             │ │
+│ ┌────────────────────────────────────┐ │  │ │ Your preferred name                │ │
+│ │ Your preferred name         (gray) │ │  │ │ Friend                             │ │
 │ │                                    │ │  │ ├─────────────────┬──────────────────┤ │
 │ ├─────────────────┬──────────────────┤ │  │ │ To              │ Date             │ │
 │ │ To              │ Date             │ │  │ │ Onin            │ 28 Dec 2026      │ │
@@ -387,7 +387,7 @@ only if no browser has opened
 │ As Secret Admirer, 28 Dec 2026,        │  │ My confessions                         │
 │ 9:14 PM.                               │  │                                        │
 │                                        │  │ ┌────────────────────────────────────┐ │
-│ To read it later, log in with the      │  │ │ From                        (pink) │ │
+│ To read it later, log in with the      │  │ │ Your preferred name         (pink) │ │
 │ same Google account and open...        │  │ │ Secret Admirer                     │ │
 │                                        │  │ ├────────────────────────────────────┤ │
 │ ┌────────────────────────────────────┐ │  │ │ 28 Dec 2026, 9:14 PM               │ │
@@ -400,8 +400,8 @@ only if no browser has opened
 │ └────────────────────────────────────┘ │  │ │ finals?                            │ │
 │                                        │  │ └────────────────────────────────────┘ │
 │ ┌────────────────────────────────────┐ │  │                                        │
-│ │ From                        (pink) │ │  │ ┌────────────────────────────────────┐ │
-│ │ Secret Admirer                     │ │  │ │ From                        (pink) │ │
+│ │ Your preferred name         (pink) │ │  │ ┌────────────────────────────────────┐ │
+│ │ Secret Admirer                     │ │  │ │ Your preferred name         (pink) │ │
 │ ├─────────────────┬──────────────────┤ │  │ │ Seatmate                           │ │
 │ │ To              │ Date             │ │  │ ├────────────────────────────────────┤ │
 │ │ Onin            │ 28 Dec 2026      │ │  │ │ 25 Dec 2026, 8:52 PM               │ │
@@ -466,19 +466,19 @@ only if no browser has opened
 │  Say It [Onin]                                            My confessions   [Moon]  │
 ├────────────────────────────────────────────────────────────────────────────────────┤
 │                                                                                    │
-│  Before 2026                            ┌──────────────────┬──────┬─────────────┐  │
-│  ends, say                              │ From             │ To   │ Date        │  │
-│  what you                               │ Friend           │ Onin │ 28 Dec 2026 │  │
-│  never said.                            ╔══════════════════╧══════╧═════════════╗  │
-│                                         ║ Confession                            ║  │
-│  A thank-you, a question, a secret,     ║ Salamat, Onin. You helped me more     ║  │
-│  even something that hurt. You pick     ║ than you know.                        ║  │
-│  the name Onin calls you. Onin also     ╚══════════╤═══════════╤═══════════╤════╝  │
-│  sees your Google name and email,       │ 1 Name   │ 2 Write   │ 3 Read    │ || │  │
-│  and may contact you about your         ├──────────┴───────────┴───────────┴────┤  │
-│  message.                               │ Your copy              My confessions │  │
-│                                         └───────────────────────────────────────┘  │
-│  [ Message to Onin -> ]                 How to use                        Log out  │
+│  Before 2026                         ┌─────────────────────┬──────┬─────────────┐  │
+│  ends, say                           │ Your preferred name │ To   │ Date        │  │
+│  what you                            │ Friend              │ Onin │ 28 Dec 2026 │  │
+│  never said.                         ╔═════════════════════╧══════╧═════════════╗  │
+│                                      ║ Confession                               ║  │
+│  A thank-you, a question, a secret,  ║ Salamat, Onin. You helped me more        ║  │
+│  even something that hurt. You pick  ║ than you know.                           ║  │
+│  the name Onin calls you. Onin also  ╚═══════════╤════════════╤════════════╤════╝  │
+│  sees your Google name and email,    │ 1 Name    │ 2 Write    │ 3 Read     │ || │  │
+│  and may contact you about your      ├───────────┴────────────┴────────────┴────┤  │
+│  message.                            │ Your copy                 My confessions │  │
+│                                      └──────────────────────────────────────────┘  │
+│  [ Message to Onin -> ]              How to use                           Log out  │
 │                                                                                    │
 ├────────────────────────────────────────────────────────────────────────────────────┤
 │  What Onin can see                                                 Say It to Onin  │
@@ -520,25 +520,25 @@ The login page, Name, My confessions, What Onin can see, the error pages and Oni
 │  Say It [Onin]                                            My confessions   [Moon]  │
 ├────────────────────────────────────────────────────────────────────────────────────┤
 │                                                                                    │
-│  Sent to ONIN.                          ┌───────────────────────────────────────┐  │
-│                                         │\                                     /│  │
-│  As Secret Admirer, 28 Dec 2026,        │    \                             /    │  │
-│  9:14 PM.                               │        \                     /        │  │
-│                                         │            \             /            │  │
-│  To read it later, log in with the      │                 \   /                 │  │
-│  same Google account and open           │                  Onin                 │  │
-│  My confessions.                        └───────────────────────────────────────┘  │
+│  Sent to ONIN.                       ┌──────────────────────────────────────────┐  │
+│                                      │\                                        /│  │
+│  As Secret Admirer, 28 Dec 2026,     │     \                              /     │  │
+│  9:14 PM.                            │          \                    /          │  │
+│                                      │               \          /               │  │
+│  To read it later, log in with the   │                    \/                    │  │
+│  same Google account and open        │                   Onin                   │  │
+│  My confessions.                     └──────────────────────────────────────────┘  │
 │                                                                                    │
-│  [Write another ->] [My confessions]    ┌──────────────────┬──────┬─────────────┐  │
-│                                         │ From (pink)      │ To   │ Date        │  │
-│                                         │ Secret Admirer   │ Onin │ 28 Dec 2026 │  │
-│                                         ├──────────────────┴──────┴─────────────┤  │
-│                                         │ Confession                            │  │
-│                                         │ Salamat, Onin. You helped me more     │  │
-│                                         │ than you know.                        │  │
-│                                         ├───────────────────────────────────────┤  │
-│                                         │ Your copy              My confessions │  │
-│                                         └───────────────────────────────────────┘  │
+│  [Write another ->] [My confessions] ┌─────────────────────┬──────┬─────────────┐  │
+│                                      │ Your preferred name │ To   │ Date        │  │
+│                                      │ Secret Admirer      │ Onin │ 28 Dec 2026 │  │
+│                                      ├─────────────────────┴──────┴─────────────┤  │
+│                                      │ Confession                        (pink) │  │
+│                                      │ Salamat, Onin. You helped me more        │  │
+│                                      │ than you know.                           │  │
+│                                      ├──────────────────────────────────────────┤  │
+│                                      │ Your copy                 My confessions │  │
+│                                      └──────────────────────────────────────────┘  │
 │                                                                                    │
 └────────────────────────────────────────────────────────────────────────────────────┘
 ```
@@ -571,7 +571,7 @@ The login page, Name, My confessions, What Onin can see, the error pages and Oni
 
 ## 8. Visual design
 
-**Concept: one message slip, two copies.** The site is a printed message slip, like the ones people fill in at a mail counter. It has black-lined boxes for From, To, Date and Confession, under a solid red bar. The white copy goes to Onin in a red envelope. The pink copy stays with the sender. The site works the same way: nobody can change a sent message, and senders can read their copy later. Every page shows the same slip at another moment:
+**Concept: one message slip, two copies.** The site is a printed message slip, like the ones people fill in at a mail counter. It has black-lined boxes for "Your preferred name", "To", "Date" and "Confession", under a solid red bar. The white copy goes to Onin in a red envelope. The pink copy stays with the sender. The site works the same way: nobody can change a sent message, and senders can read their copy later. Every page shows the same slip at another moment:
 
 | Page                 | The slip                                                                       |
 | -------------------- | ------------------------------------------------------------------------------ |
@@ -584,7 +584,7 @@ The login page, Name, My confessions, What Onin can see, the error pages and Oni
 | Error pages          | An empty slip.                                                                 |
 | Admin                | The copies that Onin got, as a table. On a phone, each row is a slip.          |
 
-It's one shared part of the code (`x-slip`) with all of these states. Never draw another slip for one page. On Name and Write, where people fill it in, the box "From" is called "Your preferred name".
+It's one shared part of the code (`x-slip`) with all of these states. Never draw another slip for one page.
 
 **Colors**
 
@@ -662,8 +662,8 @@ It sits to the right of the heading on wide screens, and under the main button o
 ```text
 1 Pick a name                2 Write it                   3 Read it later
 ╔═════════════════════════╗  ┌─────────────────────────┐  ┌─────────────────────────┐
-║ From                    ║  │ From                    │  │ From             (pink) │
-║ Frie                    ║  │ Friend                  │  │ Friend                  │
+║ Your preferred name     ║  │ Your preferred name     │  │ Your preferred name     │
+║ Frie                    ║  │ Friend                  │  │ Friend           (pink) │
 ╚═════════╤═══════════════╝  ├─────────┬───────────────┤  ├─────────┬───────────────┤
 │ To      │ Date          │  │ To      │ Date          │  │ To      │ Date          │
 │ Onin    │ 28 Dec 2026   │  │ Onin    │ 28 Dec 2026   │  │ Onin    │ 28 Dec 2026   │
@@ -676,7 +676,7 @@ It sits to the right of the heading on wide screens, and under the main button o
 
 | Time          | Caption         | What happens                                                                                                                                                             |
 | ------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 0 to 3.5 s    | 1 Pick a name   | The box "From" is open, and "Friend" types itself into it.                                                                                                               |
+| 0 to 3.5 s    | 1 Pick a name   | The box "Your preferred name" is open, and "Friend" types itself into it.                                                                                                |
 | 3.5 to 8.5 s  | 2 Write it      | The box "Confession" is open, and "Salamat, Onin. You helped me more than you know." types itself. After 7 s a red envelope comes up, and the white copy slides into it. |
 | 8.5 to 13 s   | 3 Read it later | The envelope leaves to the right, to Onin. The pink copy that was under it stays, and the box "Your copy … My confessions" is open. Then it starts again.                |
 

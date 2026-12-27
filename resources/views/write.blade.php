@@ -34,7 +34,7 @@
             </div>
         </div>
 
-        <x-slip :from="$name" from-label="Your preferred name" open="confession" is-form>
+        <x-slip :from="$name" open="confession" is-form>
             <x-slot:with-from>
                 <a href="/name" class="tap">Change name</a>
             </x-slot>

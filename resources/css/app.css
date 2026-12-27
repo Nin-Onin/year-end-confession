@@ -446,7 +446,7 @@
         background: var(--page);
     }
 
-    /* "From" lies beside "To" and "Date" when there's room for a whole name, or else above
+    /* The name lies beside "To" and "Date" when there's room for a whole one, or else above
        them. */
     .slip-from {
         flex: 5 1 13rem;

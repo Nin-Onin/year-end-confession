@@ -141,7 +141,7 @@ White paper, black ink and one red. Dark mode is plain black, and the red stays 
 
 ## Layout
 
-The page is 1,160 px wide. From 900 px up it has two sides, 5 parts to 6, with 72 px between them, and both start at the same height. Below 900 px, everything is in one column with 16 px at both sides. Below 700 px, "From" is above "To" and "Date", and each row of Onin's table is a slip of its own.
+The page is 1,160 px wide. From 900 px up it has two sides, 5 parts to 6, with 72 px between them, and both start at the same height. Below 900 px, everything is in one column with 16 px at both sides. Below 700 px, the name is above "To" and "Date", and each row of Onin's table is a slip of its own.
 
 ## Elevation & Depth
 
@@ -153,7 +153,7 @@ Square corners everywhere. A slip has a line of 2 px around it, 1 px between its
 
 ## Components
 
-- **The slip** (`x-slip`, `x-slip-box`): From, To, Date and Confession. A box is filled in, open or waiting. The same part of the code draws it on every page. On Name and Write, "From" is called "Your preferred name".
+- **The slip** (`x-slip`, `x-slip-box`): "Your preferred name", "To", "Date" and "Confession". A box is filled in, open or waiting. The same part of the code draws it on every page.
 - **Main button:** the words on the left and the arrow from the logo on the right. On Name, Write and Onin's login it's the last row of the slip. Darker red under a mouse or a finger. While it sends, it says so and keeps its place.
 - **Second button:** a 2 px outline, also "Copy link" when it's under "Continue with Google". **Small buttons:** ink. **Cells:** buttons that share their lines, like the boxes of a slip.
 - **Continue with Google:** in Google's own look. Never recolor it.

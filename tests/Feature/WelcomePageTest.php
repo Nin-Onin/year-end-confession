@@ -34,7 +34,7 @@ class WelcomePageTest extends TestCase
                 'When you send a message, Onin sees your Google name and email, and may contact you about it.',
                 'Continue with Google',
                 // The slip, still empty.
-                'From', 'To', 'Onin', 'Date', '28 Dec 2026', 'Confession',
+                'Your preferred name', 'To', 'Onin', 'Date', '28 Dec 2026', 'Confession',
                 'Your copy', 'My confessions',
                 'What Onin can see',
             ])
@@ -57,12 +57,12 @@ class WelcomePageTest extends TestCase
                 'My confessions',
                 // The how-to animation, section 9: the slip at each of its three steps.
                 '1 Pick a name',
-                'From', 'Friend', 'To', 'Onin', 'Date', '28 Dec 2026', 'Confession',
+                'Your preferred name', 'Friend', 'To', 'Onin', 'Date', '28 Dec 2026', 'Confession',
                 '2 Write it',
-                'From', 'Friend', 'To', 'Onin', 'Date', '28 Dec 2026',
+                'Your preferred name', 'Friend', 'To', 'Onin', 'Date', '28 Dec 2026',
                 'Confession', 'Salamat, Onin. You helped me more than you know.',
                 '3 Read it later',
-                'From', 'Friend', 'To', 'Onin', 'Date', '28 Dec 2026',
+                'Your preferred name', 'Friend', 'To', 'Onin', 'Date', '28 Dec 2026',
                 'Confession', 'Salamat, Onin. You helped me more than you know.',
                 'Your copy', 'My confessions',
                 'How to use', 'Log out',

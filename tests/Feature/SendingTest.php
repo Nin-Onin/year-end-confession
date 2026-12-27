@@ -200,6 +200,9 @@ class SendingTest extends TestCase
                 'Sent to ONIN.',
                 'As Secret Admirer, '.$time->format('j M Y, g:i A').'.',
                 'To read it later, log in with the same Google account and open My confessions.',
+                'Your preferred name', 'Secret Admirer', 'To', 'Onin', 'Date', $time->format('j M Y'),
+                'Confession', 'Hello',
+                'Your copy', 'My confessions',
                 'Write another',
                 'My confessions',
             ])

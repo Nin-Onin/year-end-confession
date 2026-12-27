@@ -2,7 +2,6 @@
 
 @props([
     'from' => null,
-    'fromLabel' => 'From',
     'date' => Manila::today(),
     'confession' => null,
     'messages' => null,
@@ -13,18 +12,18 @@
 ])
 
 {{-- The slip that every page shows at another moment (SPEC.md, section 8).
+     - "from" is the name that the sender picked.
      - "open" is the box to fill in now, "from" or "confession". With "is-form", what's in that
        box is a real input.
      - "is-copy" makes it the sender's pink copy. With "messages" it has everything that was sent
        under one name, each with its own date.
      - "is-blank" makes it a slip that nobody has touched yet.
      - If "confession" is false, there's no such box.
-     - "from-label" is what the box "From" says on the pages where people fill in their name.
-     The slot "with-from" is for what else is in the box "From", and the other slot for more rows
-     under the boxes. --}}
+     The slot "with-from" is for what else is in the box with the name, and the other slot for
+     more rows under the boxes. --}}
 <div {{ $attributes->class(['slip', 'is-copy' => $isCopy]) }}>
     @if ($messages !== null)
-        <x-slip-box label="From" class="slip-name" :content="$from" />
+        <x-slip-box label="Your preferred name" class="slip-name" :content="$from" />
 
         <ul class="slip-list" role="list">
             @foreach ($messages as $sent)
@@ -38,7 +37,7 @@
         </ul>
     @else
         <div class="slip-row">
-            <x-slip-box :label="$fromLabel" class="slip-from" :content="$from" :is-open="$open === 'from'" :is-field="$isForm && $open === 'from'">
+            <x-slip-box label="Your preferred name" class="slip-from" :content="$from" :is-open="$open === 'from'" :is-field="$isForm && $open === 'from'">
                 {{ $withFrom ?? '' }}
             </x-slip-box>
 

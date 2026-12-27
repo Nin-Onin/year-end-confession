@@ -86,19 +86,19 @@ class MyConfessionsTest extends TestCase
 
         $page = $visitor->get('/mine')->assertSeeTextInOrder([
             'My confessions',
-            'From', 'Seatmate',
+            'Your preferred name', 'Seatmate',
             '1 Jun 2027, 12:05 PM', 'Fourth',
             // Two in a row under one name are on one copy.
-            'From', 'Secret Admirer',
+            'Your preferred name', 'Secret Admirer',
             '27 Dec 2026, 9:14 PM', 'Third',
             '27 Dec 2026, 9:00 AM', 'Second',
             // The newest comes first, so an earlier name can come back.
-            'From', 'Seatmate',
+            'Your preferred name', 'Seatmate',
             // Still the 26th in UTC.
             '27 Dec 2026, 12:30 AM', 'First',
         ])->getContent();
 
-        $this->assertSame(3, substr_count($page, '<p class="slip-label">From</p>'));
+        $this->assertSame(3, substr_count($page, '<p class="slip-label">Your preferred name</p>'));
     }
 
     /**

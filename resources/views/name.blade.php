@@ -13,7 +13,7 @@
             @csrf
 
             {{-- "Confession" comes on the next page. Here, people would try to write in it. --}}
-            <x-slip from-label="Your preferred name" open="from" :confession="false" is-form>
+            <x-slip open="from" :confession="false" is-form>
                 {{-- "autocomplete" is off so a shared phone never offers the last visitor's name. --}}
                 <x-slot:from>
                     <input

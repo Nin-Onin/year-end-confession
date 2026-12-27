@@ -122,9 +122,9 @@ test('check 19: each step shows what the spec says', async ({ page }) => {
     const strip = howTo(page).getByText('Your copy My confessions');
     const lineAround = (part) => part.evaluate((element) => getComputedStyle(element).outlineStyle);
 
-    // The box "From" is open, and the name types itself. "Confession" waits.
+    // The box for the name is open, and the name types itself. "Confession" waits.
     await expect(pictures(page)).toHaveCount(1);
-    await expect(slipBox(page, 'From')).toHaveClass(isOpen);
+    await expect(slipBox(page, 'Your preferred name')).toHaveClass(isOpen);
     await expect(slipBox(page, 'To')).toHaveText('To Onin');
     await expect(slipBox(page, 'Date')).toHaveText('Date 28 Dec 2026');
     await expect(slipBox(page, 'Confession')).toHaveClass(isWaiting);
@@ -141,8 +141,8 @@ test('check 19: each step shows what the spec says', async ({ page }) => {
     await goTo(3.6);
     expect(await places()).toEqual(before);
     expect(await moves(page)).toEqual([]);
-    await expect(slipBox(page, 'From')).toHaveText('From Friend');
-    await expect(slipBox(page, 'From')).not.toHaveClass(isOpen);
+    await expect(slipBox(page, 'Your preferred name')).toHaveText('Your preferred name Friend');
+    await expect(slipBox(page, 'Your preferred name')).not.toHaveClass(isOpen);
     await expect(slipBox(page, 'Confession')).toHaveClass(isOpen);
     await expect(typed(page)).toHaveText('');
     await goTo(5.1);
@@ -177,7 +177,7 @@ test('check 19: each step shows what the spec says', async ({ page }) => {
     await expect(pictures(page)).toHaveCount(1);
     await expect(pictures(page).locator('.slip')).toHaveClass(/is-copy/);
     await expect(pictures(page).locator('.slip-box')).toHaveText([
-        'From Friend',
+        'Your preferred name Friend',
         'To Onin',
         'Date 28 Dec 2026',
         `Confession ${MESSAGE}`,
@@ -261,7 +261,7 @@ test('check 19: with reduced motion on, it is three still pictures with their ca
     await page.goto('/');
 
     const expectStill = async () => {
-        const slip = 'From Friend To Onin Date 28 Dec 2026 Confession';
+        const slip = 'Your preferred name Friend To Onin Date 28 Dec 2026 Confession';
         await expect(page.locator('.picture')).toHaveText([
             `${PICK} ${slip}`,
             `${WRITE} ${slip} ${MESSAGE}`,
@@ -431,7 +431,7 @@ test('the main button works even if the script never loads', async ({ page }) =>
     // The first picture is there, with the three captions.
     await expect(pictures(page)).toHaveCount(1);
     await expect(pictures(page).locator('.slip-box')).toHaveText([
-        /^\s*From\s+Friend\s*$/,
+        /^\s*Your preferred name\s+Friend\s*$/,
         /^\s*To\s+Onin\s*$/,
         /^\s*Date\s+\d+ \w+ \d+\s*$/,
         /^\s*Confession\s*$/,

@@ -382,3 +382,21 @@ The site still says that Onin sees the Google account: before the login, on Welc
 No test was made easier. Where the pages changed, the tests look for the new words and go past the pop-up. Only the tests of the countdown and of the visitor's own Google account on Welcome are gone, because those parts are gone.
 
 Not checked: a real phone, and old ones with iOS 15 or Chrome 100.
+
+## "Your preferred name" on every slip
+
+On Name and Write, Onin had already changed "From". On 27 December 2026, Onin wanted the same on the other pages.
+
+- [x] On Sent, on My confessions and in the animation on Welcome, the box "From" is now "Your preferred name".
+- [x] The login page and the error pages show the same slip, so they say it too. "From" isn't on any page anymore.
+
+| Check | Result |
+|---|---|
+| PHP tests | All 220 passed. The test of Sent now also reads the slip on it. |
+| Browser tests | All 215 passed in Chromium and WebKit |
+| How the label fits | On one line at 29 widths from 320 to 1440 px, in both browsers. With text twice as big, it takes two lines at 320 and 340 px. |
+| Accessibility (axe) and design checker | No accessibility mistakes in 29 pages and states, at 390 and 1366 px, in light and dark. The design checker has the same two notes as before. |
+
+No test was deleted or made easier.
+
+Still open: whether the "Happy New Year!" pop-up should stop on some date.

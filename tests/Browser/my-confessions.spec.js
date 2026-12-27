@@ -126,9 +126,9 @@ test('confessions show newest first, each with the name it was sent under', asyn
     await button(page, 'My confessions').tap();
     // Each pink copy has the name at the top. Where the name changes, the next one starts.
     await expect(page.locator('.slip.is-copy')).toContainText([
-        new RegExp(`From\\s+Seatmate\\s.*${mark} Four`, 's'),
-        new RegExp(`From\\s+Secret Admirer\\s.*${mark} Three.*${mark} Two`, 's'),
-        new RegExp(`From\\s+Seatmate\\s.*${mark} One`, 's'),
+        new RegExp(`Your preferred name\\s+Seatmate\\s.*${mark} Four`, 's'),
+        new RegExp(`Your preferred name\\s+Secret Admirer\\s.*${mark} Three.*${mark} Two`, 's'),
+        new RegExp(`Your preferred name\\s+Seatmate\\s.*${mark} One`, 's'),
     ]);
     await expect(page.getByRole('listitem')).toHaveCount(4);
 });
