@@ -33,7 +33,8 @@ class GoogleLoginController extends Controller
     {
         $to = $request->query('to');
         $page = is_string($to) ? self::PAGES[$to] ?? '/' : '/';
-        $home = rtrim(config('app.url'), '/');
+        // Browsers always say the address in small letters.
+        $home = Str::lower(rtrim(config('app.url'), '/'));
 
         // Google sends everyone back to APP_URL. A browser that started at another address,
         // such as a phone over Wi-Fi, couldn't finish the login there.

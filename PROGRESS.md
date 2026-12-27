@@ -445,3 +445,46 @@ On 27 December 2026, Onin wanted the new arrow in the logo too. SPEC.md and PROD
 No test was changed.
 
 Not checked: the icon on the home screen of a real phone.
+
+## Phase 9: Ready for hosting
+
+On 27 December 2026, Onin asked for a last check of everything behind the pages, from the login to the end, so that the site is ready to go online. No text and no design changed. The steps for going online are in GO-LIVE.md, and only Onin can do them.
+
+What was wrong, and is fixed now:
+
+- [x] **The login could end on an error page of the host.** After Google's login, the headers of the site's answer were about 3,950 bytes for an ordinary account. Many servers allow 4,096, so someone with a long name or a school address would have got "502 Bad Gateway". Now it's about 2,800, and about 3,100 with a long name and a school address.
+- [x] **Laravel Cloud collects every error by itself,** with the visitor's IP address, the browser and Google's code. SPEC.md forbids that, so errors go only to the site's own log now.
+- [x] **Someone who came over `http` stayed there.** Now they go on over `https`.
+- [x] **The database would have paused after a quiet week.** Once the host's scheduler is on, the site reads the database every six hours and writes "The database is awake." to the log.
+- [x] **A login from another version of the site** gave an error page. Now it counts as logged out.
+- [x] **Two security holes in the package Carbon,** made public on 26 December 2026. It's updated.
+- [x] **Capital letters in `APP_URL`** stopped every Google login. Now they don't matter.
+- [x] **The host's build could leave a file in the folder where wrong passwords are counted,** and the pages might not be able to change it. Commands don't write there anymore, and the folder is in git.
+- [x] **A very slow Google could take 20 seconds,** and then the host stops the page. Now it's 16 at most, so the site's own message shows.
+- [x] **A page number with 18 digits** on Onin's page gave an error. Now it opens the last page.
+- [x] README.md: the code is on GitHub too, and PHP has to be 8.5 or newer.
+
+Then a rehearsal: exactly the files in git, set up with the commands and settings from GO-LIVE.md, behind a server that does what Laravel Cloud's does (https, a proxy, a new and empty Postgres database). Only Google was played by a stand-in.
+
+| Check | Result |
+|---|---|
+| The whole way, from the link to "Log out", and Onin's page | Passed in Chromium and WebKit, on a phone and on a computer |
+| 23. 100 people at the same moment, all from one network, and everyone sends the same thing twice | 100 saved, each one once |
+| The database breaks again and again, and then is gone for a while, while 40 people send | Passed three times. Every message was saved once. 9 times it was already saved, but the sender didn't hear it and tried again. Nobody read "sent" for something that wasn't saved. |
+| A phone is at "Yes, send it" when the database goes away | "Not sent. Your message is still here." A reload and a second try later, it's saved once. |
+| Forms on other sites, and old browsers without the page's token | Refused: send, change the name, log out, delete, switch off |
+| 950 odd and broken requests to every address, as nobody, as a sender and as Onin | No error of the server |
+| 21. No traces | No IP address and no browser name in the database or in any file, and no name, account or message in the log. No other site was asked. |
+| 24. The task that keeps the database awake | It runs. The live site still has to show that it runs every six hours. |
+| 25. Only https, `Secure` cookies, HSTS, and the count of wrong passwords for each visitor | Passed behind the stand-in for the proxy. To be checked once more on the live site. |
+| PHP tests | All 243 passed, on PHP 8.5 and on PHP 8.6, which Laravel Cloud uses for new sites |
+| Browser tests | All 217 passed in Chromium and WebKit |
+
+No test was deleted or made easier. In the login tests, Google's answer is now as long as the real one.
+
+Not checked, because it needs the live site: Laravel Cloud itself with its firewall, the link in Messenger, and a real iPhone and Android phone with Google's real login. GO-LIVE.md, step 5, has these checks.
+
+Still open:
+
+- Whether the "Happy New Year!" pop-up should stop on some date.
+- Whether the live site should refuse the command `php artisan migrate:fresh`. It would delete every confession, and the database can't stop it.

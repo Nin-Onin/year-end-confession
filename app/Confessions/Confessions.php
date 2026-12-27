@@ -4,6 +4,7 @@ namespace App\Confessions;
 
 use Illuminate\Database\Query\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\LazyCollection;
@@ -128,7 +129,8 @@ class Confessions
                  from pictures where confession_id = confessions.id",
                 'pictures',
             )
-            ->paginate(self::PER_PAGE)
+            // Nobody has this many pages. Typed by hand, a much higher number breaks the query.
+            ->paginate(self::PER_PAGE, page: min(Paginator::resolveCurrentPage(), 1_000_000))
             ->through(function (stdClass $sent): stdClass {
                 $sent->pictures = json_decode($sent->pictures ?? '[]');
 

@@ -30,9 +30,12 @@ class AppServiceProvider extends ServiceProvider
         array_push(ServeCommand::$passthroughVariables, 'TEMP', 'TMP');
 
         // After a page is sent, delete the counts of failed logins that have run out. If
-        // that fails, it's logged, and the page that was just sent stays as it is.
+        // that fails, it's logged, and the page that was just sent stays as it is. A command
+        // has no route. The host may run it as someone whose files the pages can't change.
         $this->app->terminating(function (): void {
-            rescue(FailedLogins::deleteOld(...));
+            if (request()->route() !== null) {
+                rescue(FailedLogins::deleteOld(...));
+            }
         });
     }
 }

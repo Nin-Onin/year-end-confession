@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use Illuminate\Cache\RateLimiter;
+use Illuminate\Console\Scheduling\Event;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
@@ -36,6 +37,43 @@ class FailedLoginsTest extends TestCase
 
         (new Visitor($this, '2001:db8:1:2:ffff::1'))->post('/admin/login', self::WRONG)->assertTooManyRequests();
         (new Visitor($this, '2001:db8:1:3::1'))->post('/admin/login', self::WRONG)->assertUnprocessable();
+    }
+
+    /**
+     * SPEC.md, section 17. On Laravel Cloud, every request comes from the host's proxy, which
+     * adds the visitor's own address at the end of a list. If all of them shared one count, a
+     * stranger could keep Onin out.
+     */
+    public function test_behind_the_hosts_proxy_each_visitor_has_a_count_of_their_own(): void
+    {
+        $_SERVER['LARAVEL_CLOUD'] = '1';
+        $this->beforeApplicationDestroyed(function (): void {
+            unset($_SERVER['LARAVEL_CLOUD']);
+        });
+        $proxy = new Visitor($this, '10.0.0.5');
+        $guess = fn (string $addresses) => $proxy->post('/admin/login', self::WRONG, ['X-Forwarded-For' => $addresses]);
+
+        for ($i = 1; $i <= 5; $i++) {
+            // Someone who guesses can put made-up addresses in front, and that doesn't help.
+            $guess("198.51.100.{$i}, 203.0.113.77")->assertUnprocessable();
+        }
+
+        $guess('198.51.100.6, 203.0.113.77')->assertTooManyRequests();
+        $guess('203.0.113.78')->assertUnprocessable();
+    }
+
+    /**
+     * Without a proxy, those addresses are only something that the visitor made up.
+     */
+    public function test_without_a_proxy_made_up_addresses_dont_count(): void
+    {
+        $visitor = new Visitor($this, '203.0.113.77');
+
+        for ($i = 1; $i <= 5; $i++) {
+            $visitor->post('/admin/login', self::WRONG, ['X-Forwarded-For' => "198.51.100.{$i}"])->assertUnprocessable();
+        }
+
+        $visitor->post('/admin/login', self::WRONG, ['X-Forwarded-For' => '198.51.100.6'])->assertTooManyRequests();
     }
 
     /**
@@ -76,12 +114,30 @@ class FailedLoginsTest extends TestCase
         $traces = $this->filesIn($folder);
 
         $this->travel(61)->minutes();
-        $job = collect($this->app->make(Schedule::class)->events())->sole();
+        $job = collect($this->app->make(Schedule::class)->events())
+            ->sole(fn (Event $job): bool => $job->description === 'Delete old counts of failed logins');
         $this->assertSame('0 */6 * * *', $job->expression);
         $job->run($this->app);
 
         $this->assertNotEmpty($traces);
         $this->assertSame([], array_intersect_key($this->filesIn($folder), $traces));
+    }
+
+    /**
+     * The host runs commands while it builds the site, maybe as another user, and the pages
+     * couldn't change a file from them.
+     */
+    public function test_a_command_leaves_nothing_in_the_folder(): void
+    {
+        $folder = $this->countInFiles();
+        File::ensureDirectoryExists($folder);
+
+        $this->artisan('inspire')->run();
+        $this->app->terminate();
+        $this->assertSame([], $this->filesIn($folder));
+
+        (new Visitor($this))->get('/privacy');
+        $this->assertCount(1, $this->filesIn($folder));
     }
 
     /**

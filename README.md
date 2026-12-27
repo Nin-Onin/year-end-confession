@@ -20,11 +20,11 @@ If the pages have lost their design, stop the site, delete the file `public/hot`
 
 ## Set up a new computer
 
-You need PHP 8.3 or newer, Composer, and Node.js 22.12 or newer. On Windows, [Laravel Herd](https://herd.laravel.com) installs the first two. Type `php -m` to check: the list must have `gd` and `pdo_pgsql` in it.
+You need PHP 8.5 or newer, Composer, and Node.js 22.12 or newer. On Windows, [Laravel Herd](https://herd.laravel.com) installs the first two. Type `php -m` to check: the list must have `gd` and `pdo_pgsql` in it.
 
 **With the database you already have**
 
-1. Copy the whole project folder from the old computer, with the file `.env`. Leave out the folders `vendor` and `node_modules`. The code isn't stored online, so that folder is the only copy.
+1. Copy the whole project folder from the old computer, with the file `.env`. Leave out the folders `vendor` and `node_modules`. The code is on GitHub too, but `.env` isn't.
 2. Type `composer run setup`. It installs everything and builds the pages.
 3. Type `composer run dev`.
 
@@ -72,7 +72,7 @@ GOOGLE_CLIENT_SECRET=
 
 5. Stop the site and start it again.
 
-You don't need to publish the app on Google's side. Anyone can log in while its status is "Testing", because the site asks only for a name and an email.
+While the site is only on your computer, you don't need to publish the app on Google's side. Its status stays "Testing", and you can log in anyway, because the site asks only for a name and an email.
 
 If Google says `redirect_uri_mismatch`, the address in step 3 isn't exactly the one above. A change there works after 5 minutes, or sometimes after a few hours.
 
@@ -203,4 +203,4 @@ Run them one after the other, never at the same time. They use the schema `app_t
 
 ## Put the site online
 
-SPEC.md, section 17, has the steps and the checks that can only be done then.
+[GO-LIVE.md](GO-LIVE.md) has every step, from the new database to the last check before you share the link. It also says what to do if something doesn't work, and how to keep the site open.

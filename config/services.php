@@ -20,8 +20,9 @@ return [
         'client_id' => env('GOOGLE_CLIENT_ID'),
         'client_secret' => env('GOOGLE_CLIENT_SECRET'),
         'redirect' => '/login/google/callback',
-        // In seconds. Without these, a page could wait for Google forever.
-        'guzzle' => ['connect_timeout' => 5, 'timeout' => 10],
+        // In seconds. Without these, a page could wait for Google forever. A login asks Google
+        // two things, one after the other, and Laravel Cloud stops a page after 20 seconds.
+        'guzzle' => ['connect_timeout' => 5, 'timeout' => 8],
     ],
 
     'postmark' => [

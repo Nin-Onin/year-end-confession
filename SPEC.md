@@ -95,6 +95,7 @@ Your question "What you want to say ONIN before 2026 end" keeps its meaning on t
 | Phase 6 | All checks, and a test on your phone                   | localhost and your Wi-Fi |
 | Phase 7 | Login with Google, and nothing anonymous anymore       | localhost                |
 | Phase 8 | New look: the message slip on every page               | localhost                |
+| Phase 9 | Ready for hosting: the code and the steps              | localhost                |
 | Go live | Hosting, a clean live database, last checks            | Online, when you decide  |
 
 ---
@@ -259,7 +260,7 @@ Each one shows its heading and text, with the button "Go to the first page", whi
 4. A preferred name is only a label. Two people can use the same one, and neither can see the other's confessions.
 5. Every confession is saved with the ID number, the name and the email of the account that sent it. Look up someone's own confessions by the ID number only. A name can be the same as someone else's, and an email address can change or move to another person.
 6. Write tells the server which account it was opened with. If the browser is logged out by now, or logged in with another account, the server saves nothing. On a shared phone, one person's words must never go out under another person's name.
-7. Never save an IP address, browser details, location or referrer in any table, session or log the app controls. The only exception is the scrambled, short-lived key that counts failed logins (section 11). Never write names, Google accounts, confessions or anything Google sends back to logs or error reports.
+7. Never save an IP address, browser details, location or referrer in any table, session or log the app controls. The only exception is the scrambled, short-lived key that counts failed logins (section 11). Never write names, Google accounts, confessions or anything Google sends back to logs or error reports. Laravel Cloud collects errors by itself, with the visitor's IP address and browser. So every error goes to the site's own log and nowhere else.
 8. No analytics, ad pixels, outside fonts or embeds.
 
 ## 6. Admin page
@@ -858,6 +859,8 @@ commit;
 - To count those, use an HMAC of the IP address with a key that changes daily. Keep it only in the rate limiter's store and delete it within a day.
 - Answer every failed login after the same time. With an unknown email there's no password to check, and a quicker answer would tell strangers which email is Onin's.
 - Send a Content Security Policy that blocks inline scripts without a nonce, `frame-ancestors 'none'`, `X-Content-Type-Options: nosniff` and `Referrer-Policy: same-origin`. Loosen the policy only for Vite's dev server on localhost, and for a picture that is opened by itself, because the browser's own picture viewer needs inline styles. Send HSTS only over https.
+- On the live site, send everyone who comes over http to the same page over https, but only when the host's proxy says that they came over http. Otherwise a page could go round in circles.
+- Keep the headers of every answer under 4 KB, also after the login of someone with a long name. Many servers answer with an error above that. So the session keeps no address with a query string, and there's no `XSRF-TOKEN` cookie.
 - Send `X-Robots-Tag: noindex` on every page, so people reach the site only by link. Don't block crawlers in `robots.txt`, or Messenger can't load the link preview.
 - Keep secrets only in `.env` on localhost, and in the host's settings once the site is live. Commit an `.env.example` with names and no values.
 
@@ -876,7 +879,7 @@ commit;
 
 Check the current docs before installing or configuring anything.
 
-- Laravel 13 on PHP 8.3 or newer, Blade pages, and plain JavaScript modules built with Vite. The site runs locally with `composer run dev`.
+- Laravel 13 on PHP 8.5 or newer, Blade pages, and plain JavaScript modules built with Vite. The site runs locally with `composer run dev`.
 - Tailwind CSS 3.4 through PostCSS, with Vite's `build.target` set to `['chrome100', 'safari15', 'ios15']`. New Laravel projects install Tailwind 4 and a Vite whose defaults [need Safari 16.4](https://tailwindcss.com/docs/compatibility), which breaks the iOS 15 support in section 12. Remove `@tailwindcss/vite` and the starter project's default web font. For the same reason, don't rely on `<dialog>`, `:has()`, container queries or CSS nesting.
 - Supabase Postgres in the Singapore region, through the [Session pooler](https://supabase.com/docs/guides/getting-started/quickstarts/laravel) on port 5432 with `DB_SSLMODE=require`. In `config/database.php`, change the fixed `'search_path' => 'public'` to read `DB_SCHEMA`, because Supabase can expose `public` through its API. Create the `app` and `app_test` schemas before the first migration.
 - The pooler accepts only as many clients as the project's pool size, so keep the number of PHP workers below it and leave persistent connections off.
@@ -898,6 +901,7 @@ Everything runs on localhost. Do one phase, then stop and wait for Onin. At the 
 6. **Final checks.** Checks 1 to 21, 27 and 28 on a built version, a review against this spec in each of the four roles from section 1, fixes, and the README.
 7. **Google login.** Sections 5, 6 and 11: everyone logs in with Google, every confession says which account it came from, and Onin sees it with the eye button. Nothing anonymous stays, in the design, the texts or the code. Then all checks again, with 29 and 30. The login page came after this phase, with check 31.
 8. **New look.** The printed message slip from sections 7 to 9 on every page, in the three stages of `design/BRIEF.md`. The site works as before. Check 32 came with it. After it, Onin asked for shorter pages, a back arrow and the Happy New Year pop-up, with check 33.
+9. **Ready for hosting.** Everything in section 17 that only needs code, a rehearsal on a copy that runs the way Laravel Cloud runs it, and `GO-LIVE.md` with Onin's steps.
 
 Going live is a separate stage (section 17), and Onin starts it himself. When you need an account, a key or a password, write him the exact steps and carry on with whatever isn't blocked.
 
@@ -959,18 +963,19 @@ Run every check. Never mark one as passed if you didn't run it.
 ## 16. When the phases are done
 
 - The whole site runs on localhost with `composer run dev`.
-- A README covers setting up on a new computer, environment variable names, setting up Google's login, creating Onin's login or changing its password, turning confessions off and on, deleting a confession, downloading the CSV, resuming a paused Supabase project and testing on a phone over Wi-Fi.
+- A README covers setting up on a new computer, environment variable names, setting up Google's login, creating Onin's login or changing its password, turning confessions off and on, deleting a confession, downloading the CSV, resuming a paused Supabase project and testing on a phone over Wi-Fi. `GO-LIVE.md` covers putting the site online.
 - A table marks checks 1 to 21 and 27 to 33 as passed, failed or not tested, with the evidence for each. Checks 22 to 26 are listed as waiting for the live site.
 
 ## 17. Going live later
 
-Onin starts this stage himself. Do none of it before he asks, and leave the steps that need his accounts, card or passwords to him.
+Onin starts this stage himself. Do none of it before he asks, and leave the steps that need his accounts, card or passwords to him. `GO-LIVE.md` has them in order.
 
-- Create a new, empty Supabase project in Singapore for the live site, so no test confessions go with it. The [free plan allows two active projects](https://supabase.com/pricing).
+- Create a new, empty Supabase project in Singapore for the live site, so no test confessions go with it. The [free plan allows two active projects](https://supabase.com/pricing). Create the schema `app` before the first deployment. Set the pool size to 20: the smallest server of Laravel Cloud has 17 PHP workers, and Supabase starts with 15.
 - Host on [Laravel Cloud](https://laravel.com/cloud/pricing), Starter plan, Singapore region. Set a spending limit, but agree the amount with Onin first, because reaching it can take the site offline.
-- Make the app trust the host's proxy, so it sees https and each visitor's real IP address. Without this, everyone shares one count of failed logins, so a stranger could keep Onin out.
-- Put the live address in `APP_URL`, and add `https://` + that address + `/login/google/callback` to the redirect addresses of the Google client. The status "Testing" is enough, because [an app that asks only for name, email and profile](https://support.google.com/cloud/answer/15549945?hl=en) needs no list of test users and shows no warning. Google's page then names the web address and not "Say It to Onin". To change that, Onin publishes the app and [has the name checked by Google](https://support.google.com/cloud/answer/15549049?hl=en), with `/` as the home page and `/privacy` as the privacy policy. Google [accepts no home page that is only a login page](https://support.google.com/cloud/answer/13464321?hl=en), so the texts on it must stay. If they aren't enough for Google, ask Onin before adding more.
+- Build with `composer install --no-dev`, `npm ci --include=dev`, `npm run build` and `php artisan optimize`, and deploy with `php artisan migrate --force`. Without `--include=dev`, npm can leave out Vite.
+- The app has to trust the host's proxy, so it sees https and each visitor's real IP address. Without this, everyone shares one count of failed logins, so a stranger could keep Onin out. On Laravel Cloud, Laravel does this by itself, and check 25 shows if it works. On another host, set it in `bootstrap/app.php`.
+- Put the live address in `APP_URL`, and add `https://` + that address + `/login/google/callback` to the redirect addresses of the Google client. Then publish the app on Google's side. With the status "Testing", [an app that asks only for name, email and profile](https://support.google.com/cloud/answer/15549945?hl=en) needs no list of test users, but [accounts of schools and companies may need one](https://developers.google.com/identity/protocols/oauth2/production-readiness/overview). A published app needs a home page, `/`, and a privacy policy, `/privacy`, and Google doesn't have to check it. Google's page then names the web address and not "Say It to Onin". To change that, Onin [has the name checked by Google](https://support.google.com/cloud/answer/15549049?hl=en). Google [accepts no home page that is only a login page](https://support.google.com/cloud/answer/13464321?hl=en), so the texts on it must stay. If they aren't enough for Google, ask Onin before adding more.
 - Once the site is live, keep its `APP_KEY`. A new one logs everybody out.
-- Keep the database awake, because the site has no closing date. Turn on Laravel Cloud's scheduler and read `site_settings` every six hours. The scheduler [wakes a sleeping app](https://laravel.com/cloud/docs/scheduled-tasks) to do it. Supabase says [a few requests a day is usually enough](https://supabase.com/kb/faqs/platform/free-project-pausing), with no guarantee.
-- Run checks 22 to 26.
-- Write Onin a short note on keeping the site open: the monthly hosting cost after the free period, how to tell if the database has paused, and a reminder to download the CSV now and then. Daily backups come only with Supabase's paid plan, so on the free plan the CSV is his backup.
+- Keep the database awake, because the site has no closing date. Once Laravel Cloud's scheduler is on, the app reads `site_settings` every six hours and writes "The database is awake." to the log. The scheduler [wakes a sleeping app](https://laravel.com/cloud/docs/scheduled-tasks) to do it. Supabase says [a few requests a day is usually enough](https://supabase.com/kb/faqs/platform/free-project-pausing), with no guarantee.
+- Run checks 22 to 26. Online, check 23 would need 100 Google accounts, so it counts from the rehearsal in phase 9.
+- The end of `GO-LIVE.md` is a short note for Onin on keeping the site open: the monthly hosting cost after the free period, how to tell if the database has paused, and a reminder to download the CSV. Daily backups come only with Supabase's paid plan, so on the free plan the CSV is his backup.

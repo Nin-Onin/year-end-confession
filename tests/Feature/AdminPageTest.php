@@ -62,6 +62,7 @@ class AdminPageTest extends TestCase
 
         // There's no page 41, and it must not say "No confessions yet".
         $this->onin->get('/admin?page=41')->assertRedirect('/admin?page=40');
+        $this->onin->get('/admin?page='.PHP_INT_MAX)->assertRedirect('/admin?page=40');
 
         $lines = $this->read($this->onin->get('/admin/csv')->streamedContent());
         $this->assertSame(array_map(fn (int $n): string => "Sender {$n}", range(1, 1000)), array_slice(array_column($lines, 0), 1));

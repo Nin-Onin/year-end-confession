@@ -6,6 +6,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
+use PDOException;
 use RuntimeException;
 use Tests\FakeGoogle;
 use Tests\TestCase;
@@ -80,6 +81,20 @@ class ErrorLogPrivacyTest extends TestCase
             ->assertServerError());
 
         $this->assertLogged('SQLSTATE 42P01', ['onin@example.com', 'made-up']);
+    }
+
+    /**
+     * Laravel puts the database's error inside another one, for example when a page breaks.
+     */
+    public function test_a_failed_query_inside_another_error_logs_nothing_private_either(): void
+    {
+        $refused = new PDOException('Failing row contains (Maria Santos, Salamat).');
+        $refused->errorInfo = ['23514'];
+        Route::get('/_test/page', fn () => throw new RuntimeException("The page broke: {$refused->getMessage()}", previous: $refused));
+
+        $this->get('/_test/page')->assertServerError();
+
+        $this->assertLogged('SQLSTATE 23514', ['Maria', 'Salamat', 'The page broke']);
     }
 
     public function test_an_error_trace_leaves_out_the_values_passed_to_functions(): void

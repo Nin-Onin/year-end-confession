@@ -2,6 +2,7 @@
 
 namespace App\Confessions;
 
+use Error;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Cookie;
 
@@ -59,7 +60,12 @@ final readonly class Sender
             return null;
         }
 
-        $sender = new self(...$saved);
+        try {
+            $sender = new self(...$saved);
+        } catch (Error) {
+            // Another version of the site made this cookie, and its parts don't fit anymore.
+            return null;
+        }
 
         // The browser throws the cookie away by then, but a copy of it could be used again.
         return $sender->until > now()->getTimestamp() ? $sender : null;

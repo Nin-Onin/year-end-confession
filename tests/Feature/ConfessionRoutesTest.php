@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Confessions\Confessions;
+use App\Http\Middleware\PreventForgery;
+use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Routing\Route;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Route as Router;
@@ -87,10 +89,28 @@ class ConfessionRoutesTest extends TestCase
     }
 
     /**
+     * SPEC.md, section 11: a page on another site can't make someone's browser send or delete
+     * something here. NameTest and NothingIsLostTest show what the check does.
+     */
+    public function test_every_form_is_checked_for_forgery(): void
+    {
+        $forms = $this->routes()->filter(fn (Route $route): bool => in_array('POST', $route->methods(), true));
+
+        $this->assertCount(7, $forms);
+
+        foreach ($forms as $route) {
+            $this->assertContains(PreventForgery::class, Router::gatherRouteMiddleware($route), $route->uri());
+        }
+    }
+
+    /**
      * @return Collection<int, Route>
      */
     private function routes(): Collection
     {
+        // Only the kernel tells the router what every page has to pass, in the group "web".
+        $this->app->make(Kernel::class);
+
         return collect(Router::getRoutes()->getRoutes());
     }
 }

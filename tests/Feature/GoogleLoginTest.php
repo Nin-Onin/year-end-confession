@@ -10,7 +10,9 @@ use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Middleware;
 use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
+use Illuminate\Cookie\CookieValuePrefix;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -37,6 +39,9 @@ class GoogleLoginTest extends TestCase
         'email' => 'maria@gmail.com',
         'email_verified' => true,
     ];
+
+    /** Google's codes look like this, and are about this long. */
+    private const CODE = '4/0A-made-up-code-with-as-many-letters-as-the-ones-that-google-sends-back';
 
     private const FAILED = "Google didn't log you in. Try again, or use another Google account.";
 
@@ -100,7 +105,7 @@ class GoogleLoginTest extends TestCase
         [$token, $account] = array_column($this->asked, 'request');
         parse_str((string) $token->getBody(), $sent);
         $this->assertSame(
-            ['a-code', 'the-secret-of-the-tests', 'http://localhost:8000/login/google/callback'],
+            [self::CODE, 'the-secret-of-the-tests', 'http://localhost:8000/login/google/callback'],
             [$sent['code'], $sent['client_secret'], $sent['redirect_uri']],
         );
         $this->assertSame(
@@ -177,13 +182,13 @@ class GoogleLoginTest extends TestCase
         foreach ([
             // "Cancel" on Google's page.
             ['error' => 'access_denied', 'state' => $state],
-            ['code' => ['a-code'], 'state' => $state],
+            ['code' => [self::CODE], 'state' => $state],
             [],
             // Someone else's login, put in a link. The right "state" is only in the browser
             // that started, and only once.
-            ['code' => 'a-code', 'state' => 'another-state'],
-            ['code' => 'a-code', 'state' => $state],
-            ['code' => 'a-code'],
+            ['code' => self::CODE, 'state' => 'another-state'],
+            ['code' => self::CODE, 'state' => $state],
+            ['code' => self::CODE],
         ] as $query) {
             $this->assertNotLoggedIn($this->visitor->get('/login/google/callback?'.http_build_query($query)));
         }
@@ -240,9 +245,11 @@ class GoogleLoginTest extends TestCase
             $this->visitor->get("{$address}/mine")->assertSeeText('Google login works only at http://localhost:8000.');
         }
 
-        // Once the site is live.
-        config(['app.url' => 'https://example.com']);
-        $this->visitor->get('https://example.com/login/google')->assertRedirectContains('https://accounts.google.com/');
+        // Once the site is live. Onin may type the address with capital letters.
+        foreach (['https://example.com', 'https://Example.com/'] as $address) {
+            config(['app.url' => $address]);
+            $this->visitor->get('https://example.com/login/google')->assertRedirectContains('https://accounts.google.com/');
+        }
     }
 
     #[TestWith(['client_id', 'GOOGLE_CLIENT_ID'])]
@@ -290,6 +297,28 @@ class GoogleLoginTest extends TestCase
     }
 
     /**
+     * A cookie lasts 30 days, and the site can change in that time.
+     */
+    #[TestWith([[]])]
+    #[TestWith([['1', 'Maria Santos', 'maria@gmail.com']])]
+    #[TestWith([['1', 'Maria Santos', 'maria@gmail.com', null, 'next month']])]
+    #[TestWith([['id' => '1', 'mail' => 'maria@gmail.com']])]
+    #[TestWith(['maria@gmail.com'])]
+    public function test_a_cookie_from_another_version_of_the_site_counts_as_logged_out(array|string $saved): void
+    {
+        $prefix = CookieValuePrefix::create(Sender::COOKIE, app('encrypter')->getKey());
+        $this->visitor->cookies[Sender::COOKIE] = Crypt::encryptString($prefix.json_encode($saved));
+
+        $this->visitor->get('/')->assertOk()->assertSeeText('Continue with Google');
+        $this->visitor->get('/mine')->assertOk()->assertSeeText('Continue with Google');
+        $this->assertNobodyIsLoggedIn();
+
+        // A new login takes its place.
+        $this->logIn(self::MARIA)->assertRedirect('/');
+        $this->assertWritesAs('maria@gmail.com');
+    }
+
+    /**
      * Browsers drop a cookie over 4 KB without saying so, and nobody could log in.
      */
     public function test_the_longest_names_and_email_fit_in_the_cookie(): void
@@ -304,6 +333,34 @@ class GoogleLoginTest extends TestCase
         $this->assertLessThan(4096, strlen((string) $cookie));
         $this->assertSame(str_repeat('😀', 100), $this->inTheCookie()[1]);
         $this->visitor->get('/write')->assertOk();
+    }
+
+    /**
+     * Laravel keeps the last address in the session, and here Google's code is in it.
+     */
+    public function test_the_session_doesnt_keep_what_google_sent_back(): void
+    {
+        $this->logIn(self::MARIA)->assertRedirect('/');
+
+        foreach ($this->visitor->cookies as $cookie) {
+            $this->assertStringNotContainsString('as-many-letters-as-the-ones-that-google-sends', decrypt($cookie, false));
+        }
+    }
+
+    /**
+     * Many servers answer with an error when the headers are over 4 KB, and add a few themselves.
+     */
+    public function test_a_long_name_and_email_dont_make_the_headers_too_big(): void
+    {
+        $login = $this->logIn([
+            ...self::MARIA,
+            'name' => str_repeat('ñ', 121),
+            'email' => str_repeat('m', 64).'@student.a-university-with-a-long-name.edu.ph',
+        ]);
+        $name = $this->visitor->post('/name', ['preferred_name' => str_repeat('😀', 40)])->assertRedirect('/write');
+
+        $this->assertLessThan(3800, strlen((string) $login->headers));
+        $this->assertLessThan(3800, strlen((string) $name->headers));
     }
 
     /**
@@ -475,7 +532,16 @@ class GoogleLoginTest extends TestCase
 
         $state = $this->start($to)['state'];
 
-        return $this->visitor->get('/login/google/callback?'.http_build_query(['code' => 'a-code', 'state' => $state]));
+        // Everything that Google adds to the address.
+        return $this->visitor->get('/login/google/callback?'.http_build_query([
+            'state' => $state,
+            'iss' => 'https://accounts.google.com',
+            'code' => self::CODE,
+            'scope' => 'email profile openid https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/userinfo.profile',
+            'authuser' => '0',
+            'hd' => 'student.a-university-with-a-long-name.edu.ph',
+            'prompt' => 'select_account',
+        ]));
     }
 
     /**

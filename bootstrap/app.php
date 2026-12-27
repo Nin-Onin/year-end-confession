@@ -1,13 +1,17 @@
 <?php
 
 use App\Http\Controllers\WriteController;
+use App\Http\Middleware\KeepSessionSmall;
+use App\Http\Middleware\OnlyHttps;
+use App\Http\Middleware\PreventForgery;
 use App\Http\Middleware\RememberTheme;
 use App\Http\Middleware\SecurityHeaders;
-use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Http\Request;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
@@ -24,6 +28,12 @@ return Application::configure(basePath: dirname(__DIR__))
         // These run before everything else, so error pages get the headers and the
         // right colors too.
         $middleware->prepend([SecurityHeaders::class, RememberTheme::class]);
+        $middleware->append(OnlyHttps::class);
+
+        $middleware->web(replace: [
+            StartSession::class => KeepSessionSmall::class,
+            PreventRequestForgery::class => PreventForgery::class,
+        ]);
 
         // Laravel removes the spaces and line breaks around every field. A confession
         // has to stay exactly as it was typed.
@@ -36,10 +46,23 @@ return Application::configure(basePath: dirname(__DIR__))
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
 
-        // When Postgres refuses a row, its message quotes the whole row. Log the
-        // error code of a failed query and nothing else.
-        $exceptions->report(function (QueryException $e): bool {
-            Log::error('A database query failed. SQLSTATE '.($e->errorInfo[0] ?? $e->getCode()));
+        // Every error goes to the site's own log, and "false" keeps it from anything else that
+        // collects errors. Laravel Cloud does that by itself, together with the visitor's IP
+        // address and browser and the address with Google's code in it (SPEC.md, section 5).
+        $exceptions->report(function (Throwable $e): bool {
+            $cause = $e;
+
+            while ($cause !== null && ! $cause instanceof PDOException) {
+                $cause = $cause->getPrevious();
+            }
+
+            if ($cause === null) {
+                Log::error($e->getMessage(), ['exception' => $e]);
+            } else {
+                // When Postgres refuses a row, its message quotes the whole row. So log the
+                // error code of a failed query and nothing else.
+                Log::error('A database query failed. SQLSTATE '.($cause->errorInfo[0] ?? $cause->getCode()));
+            }
 
             return false;
         });
