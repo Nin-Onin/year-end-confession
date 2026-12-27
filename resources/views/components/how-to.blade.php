@@ -8,14 +8,14 @@
         <div class="pictures" aria-hidden="true">
             <div class="picture">
                 <p class="caption">1 Pick a name</p>
-                <x-slip open="from">
+                <x-slip open="from" is-example>
                     <x-slot:from><span class="typed">Friend</span><span class="rest"></span></x-slot>
                 </x-slip>
             </div>
 
             <div class="picture">
                 <p class="caption">2 Write it</p>
-                <x-slip from="Friend" open="confession">
+                <x-slip from="Friend" open="confession" is-example>
                     <x-slot:confession><span class="typed">{{ $message }}</span><span class="rest"></span></x-slot>
                 </x-slip>
             </div>
@@ -23,7 +23,7 @@
             <div class="picture">
                 <p class="caption">3 Read it later</p>
                 <x-envelope />
-                <x-slip from="Friend" :confession="$message" is-copy />
+                <x-slip from="Friend" :confession="$message" is-copy is-example />
             </div>
         </div>
 

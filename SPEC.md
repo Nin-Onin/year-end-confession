@@ -310,7 +310,7 @@ These show the layout and the order of things, as the site looks on 28 December 
 │ ├─────────────────┬──────────────────┤ │  │ │ To              │ Date             │ │
 │ │ To              │ Date             │ │  │ │ Onin            │ 28 Dec 2026      │ │
 │ │ Onin            │ 28 Dec 2026      │ │  │ ╔═════════════════╧══════════════════╗ │
-│ ├─────────────────┴──────────────────┤ │  │ ║ Confession                         ║ │
+│ ├─────────────────┴──────────────────┤ │  │ ║ Write your confession here         ║ │
 │ │ Confession                  (gray) │ │  │ ║ Salamat, Onin. You helped          ║ │
 │ │                                    │ │  │ ║ me more than you know.             ║ │
 │ │                                    │ │  │ ╚═════════╤══════════╤══════════╤════╝ │
@@ -471,7 +471,7 @@ only if no browser has opened
 │  ends, say                           │ Your preferred name │ To   │ Date        │  │
 │  what you                            │ Friend              │ Onin │ 28 Dec 2026 │  │
 │  never said.                         ╔═════════════════════╧══════╧═════════════╗  │
-│                                      ║ Confession                               ║  │
+│                                      ║ Write your confession here               ║  │
 │  A thank-you, a question, a secret,  ║ Salamat, Onin. You helped me more        ║  │
 │  even something that hurt. You pick  ║ than you know.                           ║  │
 │  the name Onin calls you. Onin also  ╚═══════════╤════════════╤════════════╤════╝  │
@@ -691,29 +691,30 @@ Three moments move, and nothing else does. All of them use only `transform` and 
 It sits to the right of the heading on wide screens, and under the main button on phones. It shows a new visitor what comes next, in 13 seconds, and then loops. This is how it looks on a phone:
 
 ```text
-1 Pick a name                2 Write it                   3 Read it later
-╔═════════════════════════╗  ┌─────────────────────────┐  ┌─────────────────────────┐
-║ Your preferred name     ║  │ Your preferred name     │  │ Your preferred name     │
-║ Frie                    ║  │ Friend                  │  │ Friend           (pink) │
-╚═════════╤═══════════════╝  ├─────────┬───────────────┤  ├─────────┬───────────────┤
-│ To      │ Date          │  │ To      │ Date          │  │ To      │ Date          │
-│ Onin    │ 28 Dec 2026   │  │ Onin    │ 28 Dec 2026   │  │ Onin    │ 28 Dec 2026   │
-├─────────┴───────────────┤  ╔═════════╧═══════════════╗  ├─────────┴───────────────┤
-│ Confession       (gray) │  ║ Confession              ║  │ Confession              │
-│                         │  ║ Salamat, Onin. You      ║  │ Salamat, Onin. You      │
-│                         │  ║ helped me mo            ║  │ helped me more than...  │
-└─────────────────────────┘  ╚═════════════════════════╝  └─────────────────────────┘
+1 Pick a name                   2 Write it                      3 Read it later
+╔════════════════════════════╗  ┌────────────────────────────┐  ┌────────────────────────────┐
+║ Your preferred name        ║  │ Your preferred name        │  │ Your preferred name        │
+║ Frie                       ║  │ Friend                     │  │ Friend              (pink) │
+╚═════════╤══════════════════╝  ├─────────┬──────────────────┤  ├─────────┬──────────────────┤
+│ To      │ Date             │  │ To      │ Date             │  │ To      │ Date             │
+│ Onin    │ 28 Dec 2026      │  │ Onin    │ 28 Dec 2026      │  │ Onin    │ 28 Dec 2026      │
+├─────────┴──────────────────┤  ╔═════════╧══════════════════╗  ├─────────┴──────────────────┤
+│ Write your confession here │  ║ Write your confession here ║  │ Write your confession here │
+│                     (gray) │  ║ Salamat, Onin. You helped  ║  │ Salamat, Onin. You helped  │
+│                            │  ║ me mo                      ║  │ me more than you know.     │
+└────────────────────────────┘  ╚════════════════════════════╝  └────────────────────────────┘
 ```
 
-| Time          | Caption         | What happens                                                                                                                                                             |
-| ------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 0 to 3.5 s    | 1 Pick a name   | The box "Your preferred name" is open, and "Friend" types itself into it.                                                                                                |
-| 3.5 to 8.5 s  | 2 Write it      | The box "Confession" is open, and "Salamat, Onin. You helped me more than you know." types itself. After 7 s a red envelope comes up, and the white copy slides into it. |
-| 8.5 to 13 s   | 3 Read it later | The envelope leaves to the right, to Onin. The pink copy that was under it stays, and the box "Your copy … My confessions" is open. Then it starts again.                |
+| Time          | Caption         | What happens                                                                                                                                                                             |
+| ------------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0 to 3.5 s    | 1 Pick a name   | The box "Your preferred name" is open, and "Friend" types itself into it.                                                                                                                |
+| 3.5 to 8.5 s  | 2 Write it      | The box "Write your confession here" is open, and "Salamat, Onin. You helped me more than you know." types itself. After 7 s a red envelope comes up, and the white copy slides into it. |
+| 8.5 to 13 s   | 3 Read it later | The envelope leaves to the right, to Onin. The pink copy that was under it stays, and the box "Your copy … My confessions" is open. Then it starts again.                                |
 
 - The three captions are a row under the slip, and the current one is black. At the end of that row is the Pause/Play button. Under it is the pink strip with "Your copy" and "My confessions". It's there all the time, and in this picture it isn't a link. Below the slip, in small text: "How to use", with "Log out" at the other end of the line.
 - Build it from the site's own slip, HTML and CSS, so it follows the theme and loads fast. No video, GIF or Lottie file, and no blinking cursor.
 - Show today's Manila date on the slip.
+- The box for the text is called "Write your confession here" in all three steps, like the one on Write. Onin wanted it so on 27 December 2026.
 - Nothing around it moves while it plays. Every picture is as tall as the tallest one, and letters that are still to come keep their place.
 - Play it only while at least half of it is on screen. When it's taller than the screen, as with very large text on a phone, play it while it fills at least half of the screen.
 - When reduced motion is on, show the three steps as still pictures under each other, each with its caption.
@@ -846,6 +847,8 @@ set local confession.delete = 'allowed';
 delete from confessions where id = 123; -- its pictures go with it
 commit;
 ```
+
+The trigger can't stop a command that deletes the tables themselves. So the live site refuses `php artisan migrate:fresh` and `php artisan db:wipe`, which delete every confession, and `migrate:refresh`, `migrate:reset` and `migrate:rollback`, which undo migrations. They run only where `APP_ENV` is `local` or `testing`. `php artisan migrate` deletes nothing and works everywhere, because every deployment needs it.
 
 ## 11. Security and abuse
 

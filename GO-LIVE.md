@@ -129,6 +129,7 @@ Look in **Logs** first. The site never writes names, emails or messages there, s
 | "Google login works only at …" | `APP_URL` isn't the address that you opened. Change it and deploy again. |
 | Google says `redirect_uri_mismatch` | The address in step 4.1 isn't exactly right, or Google needs a few hours. |
 | "Google didn't log you in" every time, and `invalid_client` in the logs | `GOOGLE_CLIENT_SECRET` isn't the new one. |
+| "This command is prohibited from running in this environment" | Nothing is broken. The live site refuses commands that would delete the whole database, such as `php artisan migrate:fresh`. |
 
 After every change of a variable, deploy again.
 

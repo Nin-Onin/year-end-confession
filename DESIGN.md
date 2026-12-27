@@ -153,7 +153,7 @@ Square corners everywhere. A slip has a line of 2 px around it, 1 px between its
 
 ## Components
 
-- **The slip** (`x-slip`, `x-slip-box`): "Your preferred name", "To", "Date" and "Confession". A box is filled in, open or waiting. The same part of the code draws it on every page.
+- **The slip** (`x-slip`, `x-slip-box`): "Your preferred name", "To", "Date" and "Confession". On Write and in the how-to animation, the last one is called "Write your confession here". A box is filled in, open or waiting. The same part of the code draws it on every page.
 - **Main button:** the words on the left and an arrow on the right: one line with round ends and an open head. On Name, Write and Onin's login it's the last row of the slip. Darker red under a mouse or a finger. While it sends, it says so and keeps its place.
 - **Second button:** a 2 px outline, also "Copy link" when it's under "Continue with Google". **Small buttons:** ink. **Cells:** buttons that share their lines, like the boxes of a slip.
 - **Continue with Google:** in Google's own look. Never recolor it.

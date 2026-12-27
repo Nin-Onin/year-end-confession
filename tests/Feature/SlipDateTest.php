@@ -25,11 +25,15 @@ class SlipDateTest extends TestCase
 
         $boxes = ['Your preferred name', 'To', 'Onin', 'Date', $date];
 
-        foreach ([$loginPage, $visitor->get('/'), $visitor->get('/mine')] as $page) {
+        foreach ([$loginPage, $visitor->get('/mine')] as $page) {
             $page->assertSeeTextInOrder([...$boxes, 'Confession']);
         }
 
-        $visitor->get('/write')->assertSeeTextInOrder([...$boxes, 'Write your confession here']);
+        // The animation on Welcome shows the slip as it is on Write.
+        foreach ([$visitor->get('/'), $visitor->get('/write')] as $page) {
+            $page->assertSeeTextInOrder([...$boxes, 'Write your confession here']);
+        }
+
         // The box for the confession comes after this page.
         $visitor->get('/name')->assertSeeTextInOrder($boxes);
     }

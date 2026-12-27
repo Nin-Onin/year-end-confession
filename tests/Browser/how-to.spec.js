@@ -12,6 +12,8 @@ const PICK = '1 Pick a name';
 const WRITE = '2 Write it';
 const READ = '3 Read it later';
 const MESSAGE = 'Salamat, Onin. You helped me more than you know.';
+/** The label of the box for the message, the same as on Write. */
+const HERE = 'Write your confession here';
 
 // The day in the wireframes.
 const START = Date.parse('2026-12-28T21:14:00+08:00');
@@ -122,12 +124,12 @@ test('check 19: each step shows what the spec says', async ({ page }) => {
     const strip = howTo(page).getByText('Your copy My confessions');
     const lineAround = (part) => part.evaluate((element) => getComputedStyle(element).outlineStyle);
 
-    // The box for the name is open, and the name types itself. "Confession" waits.
+    // The box for the name is open, and the name types itself. The one for the message waits.
     await expect(pictures(page)).toHaveCount(1);
     await expect(slipBox(page, 'Your preferred name')).toHaveClass(isOpen);
     await expect(slipBox(page, 'To')).toHaveText('To Onin');
     await expect(slipBox(page, 'Date')).toHaveText('Date 28 Dec 2026');
-    await expect(slipBox(page, 'Confession')).toHaveClass(isWaiting);
+    await expect(slipBox(page, HERE)).toHaveClass(isWaiting);
     await expect(typed(page)).toHaveText('');
     await goTo(1.1);
     await expect(typed(page)).toHaveText(/^Frie?$/);
@@ -135,7 +137,7 @@ test('check 19: each step shows what the spec says', async ({ page }) => {
     await expect(typed(page)).toHaveText('Friend');
     expect(await moves(page)).toEqual([]);
 
-    // On the same slip, "Confession" opens, and the message types itself.
+    // On the same slip, that one opens, and the message types itself.
     const places = async () => Promise.all((await pictures(page).locator('.slip-box').all()).map((box) => box.boundingBox()));
     const before = await places();
     await goTo(3.6);
@@ -143,7 +145,7 @@ test('check 19: each step shows what the spec says', async ({ page }) => {
     expect(await moves(page)).toEqual([]);
     await expect(slipBox(page, 'Your preferred name')).toHaveText('Your preferred name Friend');
     await expect(slipBox(page, 'Your preferred name')).not.toHaveClass(isOpen);
-    await expect(slipBox(page, 'Confession')).toHaveClass(isOpen);
+    await expect(slipBox(page, HERE)).toHaveClass(isOpen);
     await expect(typed(page)).toHaveText('');
     await goTo(5.1);
     await expect(typed(page)).toHaveText(/^Salamat, Onin\. You h[elpd]*$/);
@@ -180,7 +182,7 @@ test('check 19: each step shows what the spec says', async ({ page }) => {
         'Your preferred name Friend',
         'To Onin',
         'Date 28 Dec 2026',
-        `Confession ${MESSAGE}`,
+        `${HERE} ${MESSAGE}`,
     ]);
     expect(await lineAround(strip)).toBe('solid');
     await goTo(9.3);
@@ -261,7 +263,7 @@ test('check 19: with reduced motion on, it is three still pictures with their ca
     await page.goto('/');
 
     const expectStill = async () => {
-        const slip = 'Your preferred name Friend To Onin Date 28 Dec 2026 Confession';
+        const slip = `Your preferred name Friend To Onin Date 28 Dec 2026 ${HERE}`;
         await expect(page.locator('.picture')).toHaveText([
             `${PICK} ${slip}`,
             `${WRITE} ${slip} ${MESSAGE}`,
@@ -434,7 +436,7 @@ test('the main button works even if the script never loads', async ({ page }) =>
         /^\s*Your preferred name\s+Friend\s*$/,
         /^\s*To\s+Onin\s*$/,
         /^\s*Date\s+\d+ \w+ \d+\s*$/,
-        /^\s*Confession\s*$/,
+        /^\s*Write your confession here\s*$/,
     ]);
     await expect(howTo(page).getByRole('listitem')).toHaveText([PICK, WRITE, READ]);
     await expect(button(page, 'Pause')).toBeHidden();

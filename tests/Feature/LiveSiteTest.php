@@ -48,7 +48,7 @@ class LiveSiteTest extends TestCase
 
     protected function tearDown(): void
     {
-        unset($_SERVER['LARAVEL_CLOUD'], $_SERVER['LARAVEL_CLOUD_EXCEPTIONS'], $_SERVER['APP_RUNNING_IN_CONSOLE']);
+        unset($_SERVER['APP_ENV'], $_SERVER['LARAVEL_CLOUD'], $_SERVER['LARAVEL_CLOUD_EXCEPTIONS'], $_SERVER['APP_RUNNING_IN_CONSOLE']);
         Events::$socketFactory = null;
 
         parent::tearDown();
@@ -172,5 +172,28 @@ class LiveSiteTest extends TestCase
 
         $this->assertSame('0 */6 * * *', $task->expression);
         $this->assertSame(0, $task->exitCode, 'It counts as failed.');
+    }
+
+    /**
+     * They go for the tables themselves, and no trigger can stop that (SPEC.md, section 10).
+     */
+    #[TestWith(['production', 'migrate:fresh'])]
+    #[TestWith(['production', 'db:wipe'])]
+    #[TestWith(['production', 'migrate:refresh'])]
+    #[TestWith(['production', 'migrate:reset'])]
+    #[TestWith(['production', 'migrate:rollback'])]
+    #[TestWith(['staging', 'migrate:fresh'])]
+    public function test_the_commands_that_delete_tables_are_refused(string $environment, string $command): void
+    {
+        $_SERVER['APP_ENV'] = $environment;
+        $this->refreshApplication();
+
+        // If one did run, it would only find an empty database in memory.
+        config([
+            'database.default' => 'nowhere',
+            'database.connections.nowhere' => ['driver' => 'sqlite', 'database' => ':memory:'],
+        ]);
+
+        $this->artisan($command, ['--force' => true])->expectsOutputToContain('prohibited')->assertFailed();
     }
 }

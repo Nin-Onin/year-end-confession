@@ -487,4 +487,23 @@ Not checked, because it needs the live site: Laravel Cloud itself with its firew
 Still open:
 
 - Whether the "Happy New Year!" pop-up should stop on some date.
-- Whether the live site should refuse the command `php artisan migrate:fresh`. It would delete every confession, and the database can't stop it.
+- Whether the live site should refuse the command `php artisan migrate:fresh`. It would delete every confession, and the database can't stop it. Onin said yes the same day (next section).
+
+## "Write your confession here" in the animation, and a lock on the live database
+
+On 27 December 2026, Onin asked for two changes. SPEC.md, DESIGN.md and GO-LIVE.md say the same.
+
+- [x] In the how-to animation on Welcome, the box for the text is called "Write your confession here" in all three steps, like the one on Write. Everywhere else the slip still says "Confession": on the login page, on My confessions before the first message, and on the copy after sending.
+- [x] The live site refuses `php artisan migrate:fresh`, which would delete every confession. It also refuses `db:wipe`, which does the same, and the three commands that undo migrations. On Onin's computer they still work.
+
+| Check | Result |
+|---|---|
+| PHP tests | All 249 passed. New: the five commands are refused on the live site, and also on a copy of it with another name. Without the lock, these tests fail. |
+| Browser tests | All 217 passed in Chromium and WebKit |
+| The lock in a real console | Passed in a copy of the project that can't reach any database, also after `php artisan optimize`. `php artisan migrate`, which every deployment runs, isn't refused. |
+| How the new words fit | On one line at 29 widths from 320 to 1440 px, in both browsers, and at the same place in all three steps. With text twice as big, they take two lines on phones and from 900 to 940 px, and still fit. |
+| Nothing else changed | All 360 pictures of the pages were compared with the ones from before. On Welcome, only this one line changed. Elsewhere only the random texts and the times of the tests differ. In two pictures of Write, the row with the button was caught a moment too early. Taken again, they were the same as before. |
+
+No test was deleted or made easier. The tests of the animation now look for the new words.
+
+Still open: whether the "Happy New Year!" pop-up should stop on some date.

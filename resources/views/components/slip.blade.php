@@ -7,6 +7,7 @@
     'messages' => null,
     'open' => null,
     'isForm' => false,
+    'isExample' => false,
     'isCopy' => false,
     'isBlank' => false,
 ])
@@ -15,6 +16,8 @@
      - "from" is the name that the sender picked.
      - "open" is the box to fill in now, "from" or "confession". With "is-form", what's in that
        box is a real input.
+     - "is-example" is for the how-to animation. The box for the text is called the same as on
+       Write there.
      - "is-copy" makes it the sender's pink copy. With "messages" it has everything that was sent
        under one name, each with its own date.
      - "is-blank" makes it a slip that nobody has touched yet.
@@ -48,7 +51,7 @@
         </div>
 
         @if ($confession !== false)
-            <x-slip-box :label="$isForm ? 'Write your confession here' : 'Confession'" class="slip-confession" :content="$confession" :is-open="$open === 'confession'" :is-field="$isForm && $open === 'confession'" />
+            <x-slip-box :label="$isForm || $isExample ? 'Write your confession here' : 'Confession'" class="slip-confession" :content="$confession" :is-open="$open === 'confession'" :is-field="$isForm && $open === 'confession'" />
         @endif
     @endif
 
