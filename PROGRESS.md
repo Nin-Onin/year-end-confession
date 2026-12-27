@@ -323,13 +323,14 @@ Not checked, because it needs the real thing: a real phone with its keyboard, Me
 Google refuses its login inside Messenger. Until now people had to copy the link and open Chrome themselves, and a nervous sender may give up there. Onin said yes to a button for it.
 
 - [x] In Messenger, Facebook and Instagram on Android, a red "Open in Chrome" button opens the same page in Chrome. It's a plain link, so it works without the script too.
-- [x] The text and "Copy link" are still there as the other way. "Copy link" has an outline there, because a page has only one main button.
+- [x] "Copy link" is still there as the other way. It has an outline there, because a page has only one main button.
+- [x] Under the button, the text now says "If the button doesn't work, use the app's menu, or copy the link." The old text sounded like people have to use the menu too. Onin agreed to the new one.
 - [x] iPhones and other apps keep the page they had. An iPhone has nothing like this link, and in an app that doesn't know it, a tap ends on "Webpage not available".
 
 | Check | Result |
 |---|---|
 | Android 14, in an emulator on this computer | Messenger itself wasn't on it, because that needs an account. The page was opened in a small test app that says it's Messenger and passes such links on to Android. A tap opened the same page in Chrome, from the login page and from My confessions. Back led to the app again, and "Copy link" worked too. |
-| PHP tests | All 226 passed. New: the right link in each of the three apps, and no button on iPhones, in other apps and in real browsers. |
+| PHP tests | All 226 passed. New: the right link in each of the three apps, and no button on iPhones, in other apps and in real browsers. The test of the text checks that each kind of app gets its own sentence, and not the other one. |
 | Browser tests | All 185 passed in Chromium and WebKit. New: the link in Messenger on Android, with and without the script. `screens` also checks that the button is on the first screen, 560 px high at 320, 360, 390 and 768 px wide. |
 | Accessibility and design checker | No mistakes and no notes on the login page and My confessions, at 390 and 1366 px |
 

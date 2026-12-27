@@ -343,22 +343,28 @@ class GoogleLoginTest extends TestCase
      * Google refuses its login in these.
      */
     #[DataProvider('browsersInsideOtherApps')]
-    public function test_inside_another_app_the_site_says_how_to_go_on(string $browser): void
+    public function test_inside_another_app_the_site_says_how_to_go_on(string $browser, bool $hasButton = false): void
     {
+        $withButton = "If the button doesn't work, use the app's menu, or copy the link.";
+        $without = "Use the app's menu to open the page there, or copy the link.";
+
         foreach (['/', '/mine'] as $page) {
             $this->visitor->get($page, ['User-Agent' => $browser])
-                ->assertSeeText([
+                ->assertSeeTextInOrder([
                     'To log in, open this page in Chrome or Safari.',
-                    "Google doesn't let people log in inside this app. Use the app's menu to open the page there, or copy the link.",
+                    "Google doesn't let people log in inside this app. ".($hasButton ? $withButton : $without),
                     'Copy link',
                 ])
+                ->assertDontSeeText($hasButton ? $without : $withButton)
                 ->assertSee('data-copy="http://localhost:8000"', false)
                 ->assertDontSee('/login/google', false);
         }
     }
 
     /**
-     * @return array<string, array{string}>
+     * What the browser says about itself, and whether "Open in Chrome" works there.
+     *
+     * @return array<string, array{0: string, 1?: bool}>
      */
     public static function browsersInsideOtherApps(): array
     {
@@ -367,10 +373,10 @@ class GoogleLoginTest extends TestCase
 
         return [
             'Messenger on an iPhone' => ["{$iphone} [FBAN/MessengerForiOS;FBAV/485.0.0.36.108;FBDV/iPhone15,2]"],
-            'Messenger on Android' => ["{$android} [FB_IAB/Orca-Android;FBAV/487.0.0.42.109;]"],
-            'Facebook on Android' => ["{$android} [FB_IAB/FB4A;FBAV/492.0.0.64.71;]"],
+            'Messenger on Android' => ["{$android} [FB_IAB/Orca-Android;FBAV/487.0.0.42.109;]", true],
+            'Facebook on Android' => ["{$android} [FB_IAB/FB4A;FBAV/492.0.0.64.71;]", true],
             'Instagram on an iPhone' => ["{$iphone} Instagram 345.0.0.24.91 (iPhone14,5; iOS 18_1; en_US)"],
-            'Instagram on Android' => ["{$android} Instagram 361.0.0.46.88 Android (34/14; 450dpi; samsung; SM-A546E)"],
+            'Instagram on Android' => ["{$android} Instagram 361.0.0.46.88 Android (34/14; 450dpi; samsung; SM-A546E)", true],
             'any other app on an iPhone' => [$iphone],
             'any other app on Android' => [$android],
         ];

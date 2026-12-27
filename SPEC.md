@@ -179,7 +179,7 @@ Use this copy as written. Every public screen has a header with the logo (it lin
 **The Google button**, wherever it is
 
 - Google doesn't allow its login in a browser inside another app, such as Messenger, Facebook or Instagram. There, this takes the place of the button: "To log in, open this page in Chrome or Safari. Google doesn't let people log in inside this app. Use the app's menu to open the page there, or copy the link." with a "Copy link" button, which copies the link to the site.
-- In Messenger, Facebook and Instagram on Android, an "Open in Chrome" button comes right after the first of those sentences. It opens the same page in Chrome. An iPhone has nothing like it, and in other apps a tap on it can end on an error page, so there it isn't shown.
+- In Messenger, Facebook and Instagram on Android, an "Open in Chrome" button comes right after the first of those sentences. It opens the same page in Chrome. The last sentence is then "If the button doesn't work, use the app's menu, or copy the link.", so nobody thinks they need the menu too. An iPhone has nothing like this button, and in other apps a tap on it can end on an error page, so there it isn't shown.
 - If Google sends someone back without a login: "Google didn't log you in. Try again, or use another Google account."
 - If the site is open at another address than `APP_URL`, such as on a phone over Wi-Fi: "Google login works only at http://localhost:8000."
 
@@ -364,7 +364,7 @@ on Android                                  on an iPhone
 │ [ Open in Chrome                  -> ] │  │ inside this app. Use the app's...      │
 │                                        │  │                                        │
 │ Google doesn't let people log in       │  │ [             Copy link              ] │
-│ inside this app. Use the app's...      │  └────────────────────────────────────────┘
+│ inside this app. If the button...      │  └────────────────────────────────────────┘
 │                                        │
 │ [ Copy link                          ] │
 └────────────────────────────────────────┘
