@@ -52,7 +52,7 @@ class WelcomePageTest extends TestCase
             ->assertSee('<a href="/name" class="button button-main', false)
             ->assertSeeTextInOrder([
                 'Before 2026 ends, say what you never said.',
-                'A thank-you, a question, a secret, even something that hurt. You pick the name Onin calls you. Onin also sees your Google name and email, and may contact you about your message.',
+                'An acknowledgment, a question, a secret, even something that hurt. You pick the name Onin calls you. Onin also sees your Google name and email, and may contact you about your message.',
                 'Message to Onin',
                 'My confessions',
                 // The how-to animation, section 9: the slip at each of its three steps.

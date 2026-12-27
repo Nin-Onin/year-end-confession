@@ -6,7 +6,7 @@
         <div>
             <h1 class="first-heading">{{ Manila::welcomeHeading() }}</h1>
 
-            <p class="mt-5 max-w-[34rem]">A thank-you, a question, a secret, even something that hurt. You pick the name Onin calls you. Onin also sees your Google name and email, and may contact you about your message.</p>
+            <p class="mt-5 max-w-[34rem]">An acknowledgment, a question, a secret, even something that hurt. You pick the name Onin calls you. Onin also sees your Google name and email, and may contact you about your message.</p>
 
             <div class="start">
                 @if ($isOpen)
@@ -15,7 +15,7 @@
                     <p class="w-full font-bold">{{ Confessions::CLOSED }}</p>
                 @endif
 
-                <a href="/mine" class="tap font-semibold tablet:hidden">My confessions</a>
+                <a href="/mine" class="font-semibold tap tablet:hidden">My confessions</a>
             </div>
         </div>
 
