@@ -8,7 +8,7 @@
                 <h2>What Onin sees</h2>
                 <ul role="list">
                     <li>Preferred Name</li>
-                    <li>Google account</li>
+                    <li>Secret Weapon</li>
                     <li>Confession</li>
                     <li>Date Confessed</li>
                 </ul>
@@ -19,7 +19,6 @@
                 <ul class="never" role="list">
                     <li><span>Phone number</span></li>
                     <li><span>Location</span></li>
-                    <li><span>Contacts</span></li>
                     <li><span>Files</span></li>
                 </ul>
             </section>
