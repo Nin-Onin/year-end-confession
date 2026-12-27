@@ -8,6 +8,7 @@ use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCase;
 use Tests\Visitor;
 
@@ -40,11 +41,34 @@ class FailedLoginsTest extends TestCase
     }
 
     /**
-     * SPEC.md, section 17. On Laravel Cloud, every request comes from the host's proxy, which
-     * adds the visitor's own address at the end of a list. If all of them shared one count, a
-     * stranger could keep Onin out.
+     * SPEC.md, section 17. On the live site, every request comes from Railway's proxy. If all
+     * visitors shared one count, a stranger could keep Onin out.
      */
-    public function test_behind_the_hosts_proxy_each_visitor_has_a_count_of_their_own(): void
+    public function test_on_railway_each_visitor_has_a_count_of_their_own(): void
+    {
+        config(['app.on_railway' => true]);
+        $proxy = new Visitor($this, '100.64.0.3');
+        $guess = fn (string $visitor, int $try) => $proxy->post('/admin/login', self::WRONG, [
+            'X-Real-IP' => $visitor,
+            // The proxy puts an address of its own at the end, and not always the same one.
+            'X-Forwarded-For' => "{$visitor}, 198.51.100.{$try}",
+            'X-Forwarded-Proto' => 'https',
+            // It passes this one on as it is, so a visitor can write anything here.
+            'Forwarded' => "for=192.0.2.{$try}",
+        ]);
+
+        for ($i = 1; $i <= 5; $i++) {
+            $guess('203.0.113.77', $i)->assertUnprocessable();
+        }
+
+        $guess('203.0.113.77', 6)->assertTooManyRequests();
+        $guess('203.0.113.78', 6)->assertUnprocessable();
+    }
+
+    /**
+     * Laravel Cloud's proxy adds the visitor's own address at the end of the list instead.
+     */
+    public function test_behind_the_proxy_of_laravel_cloud_each_visitor_has_a_count_of_their_own(): void
     {
         $_SERVER['LARAVEL_CLOUD'] = '1';
         $this->beforeApplicationDestroyed(function (): void {
@@ -65,15 +89,17 @@ class FailedLoginsTest extends TestCase
     /**
      * Without a proxy, those addresses are only something that the visitor made up.
      */
-    public function test_without_a_proxy_made_up_addresses_dont_count(): void
+    #[TestWith(['X-Forwarded-For'])]
+    #[TestWith(['X-Real-IP'])]
+    public function test_without_a_proxy_made_up_addresses_dont_count(string $header): void
     {
         $visitor = new Visitor($this, '203.0.113.77');
 
         for ($i = 1; $i <= 5; $i++) {
-            $visitor->post('/admin/login', self::WRONG, ['X-Forwarded-For' => "198.51.100.{$i}"])->assertUnprocessable();
+            $visitor->post('/admin/login', self::WRONG, [$header => "198.51.100.{$i}"])->assertUnprocessable();
         }
 
-        $visitor->post('/admin/login', self::WRONG, ['X-Forwarded-For' => '198.51.100.6'])->assertTooManyRequests();
+        $visitor->post('/admin/login', self::WRONG, [$header => '198.51.100.6'])->assertTooManyRequests();
     }
 
     /**

@@ -7,6 +7,7 @@ use Illuminate\Console\Scheduling\Event;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Cloud\Events;
 use Illuminate\Foundation\Cloud\ExceptionReporter;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Testing\TestResponse;
@@ -19,8 +20,9 @@ use Tests\TestCase;
 use Tests\Visitor;
 
 /**
- * SPEC.md, section 17: what is different on Laravel Cloud. Visitors reach its proxy, and the
- * proxy asks the site over plain http and says who the visitor is.
+ * SPEC.md, section 17: what is different on the live site. Visitors reach the host's proxy, and
+ * the proxy asks the site over plain http and says who the visitor is. The site runs on
+ * Railway, and it's ready for Laravel Cloud too.
  *
  * FailedLoginsTest covers how failed logins are counted there.
  */
@@ -30,36 +32,58 @@ class LiveSiteTest extends TestCase
 
     private const PROXY = '10.0.0.5';
 
-    /** What the proxy adds for a visitor on https. */
-    private const VISITOR = [
+    /** What Laravel Cloud's proxy adds for a visitor on https. */
+    private const LARAVEL_CLOUD = [
         'X-Forwarded-For' => '203.0.113.77',
         'X-Forwarded-Proto' => 'https',
         'X-Forwarded-Port' => '443',
+    ];
+
+    /** What Railway's proxy adds. The second address is its own. */
+    private const RAILWAY = [
+        'X-Real-IP' => '203.0.113.77',
+        'X-Forwarded-For' => '203.0.113.77, 198.51.100.9',
+        'X-Forwarded-Proto' => 'https',
+        'X-Forwarded-Host' => 'say-it.example',
     ];
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $_SERVER['LARAVEL_CLOUD'] = '1';
-        config(['app.url' => self::HOME, 'app.debug' => false]);
-        $this->instance(Confessions::class, new FakeConfessions);
+        $this->startOn('LARAVEL_CLOUD');
     }
 
     protected function tearDown(): void
     {
-        unset($_SERVER['APP_ENV'], $_SERVER['LARAVEL_CLOUD'], $_SERVER['LARAVEL_CLOUD_EXCEPTIONS'], $_SERVER['APP_RUNNING_IN_CONSOLE']);
+        unset($_SERVER['APP_ENV'], $_SERVER['LARAVEL_CLOUD'], $_SERVER['RAILWAY_ENVIRONMENT_ID'], $_SERVER['LARAVEL_CLOUD_EXCEPTIONS'], $_SERVER['APP_RUNNING_IN_CONSOLE']);
         Events::$socketFactory = null;
 
         parent::tearDown();
     }
 
-    public function test_every_page_and_cookie_is_https_from_the_login_to_the_log_out(): void
+    /**
+     * Starts the site as it starts on the host that sets this variable.
+     */
+    private function startOn(string $variable): void
     {
+        unset($_SERVER['LARAVEL_CLOUD'], $_SERVER['RAILWAY_ENVIRONMENT_ID']);
+        $_SERVER[$variable] = '1';
+        $this->refreshApplication();
+        $this->withoutVite();
+        config(['app.url' => self::HOME, 'app.debug' => false]);
+        $this->instance(Confessions::class, new FakeConfessions);
+    }
+
+    #[TestWith(['RAILWAY_ENVIRONMENT_ID', self::RAILWAY])]
+    #[TestWith(['LARAVEL_CLOUD', self::LARAVEL_CLOUD])]
+    public function test_every_page_and_cookie_is_https_from_the_login_to_the_log_out(string $host, array $proxySays): void
+    {
+        $this->startOn($host);
         FakeGoogle::takeOver();
         $visitor = new Visitor($this, self::PROXY);
-        $get = fn (string $path): TestResponse => $visitor->get("http://say-it.example{$path}", self::VISITOR);
-        $post = fn (string $path, array $fields = []): TestResponse => $visitor->post("http://say-it.example{$path}", $fields, self::VISITOR);
+        $get = fn (string $path): TestResponse => $visitor->get("http://say-it.example{$path}", $proxySays);
+        $post = fn (string $path, array $fields = []): TestResponse => $visitor->post("http://say-it.example{$path}", $fields, $proxySays);
         $visitor->cookies['theme'] = 'dark';
 
         // The link preview in a chat, and the address that Google sends people back to.
@@ -90,6 +114,36 @@ class LiveSiteTest extends TestCase
 
         $this->assertContains('sender', $cookies);
         $this->assertContains('theme', $cookies);
+    }
+
+    /**
+     * Railway's proxy passes on what a visitor writes here, and Laravel would put it into
+     * every address on the page.
+     */
+    public function test_on_railway_a_visitor_cant_change_the_addresses_on_a_page(): void
+    {
+        $this->startOn('RAILWAY_ENVIRONMENT_ID');
+        $madeUp = ['X-Forwarded-Port' => '81', 'X-Forwarded-Prefix' => '/evil', 'Forwarded' => 'host=evil.example;proto=http'];
+        $get = fn (string $path): TestResponse => (new Visitor($this, self::PROXY))->get("http://say-it.example{$path}", self::RAILWAY + $madeUp);
+
+        $get('/')->assertSee('content="'.self::HOME.'/logo/link-preview.png"', false);
+        $get('/admin')->assertRedirect(self::HOME.'/admin/login');
+    }
+
+    /**
+     * On this computer, over Wi-Fi or on another host, anyone could write what Railway's proxy
+     * says.
+     */
+    public function test_anywhere_else_what_railways_proxy_says_counts_for_nothing(): void
+    {
+        $this->startOn('NO_HOST_AT_ALL');
+        $this->beforeApplicationDestroyed(function (): void {
+            unset($_SERVER['NO_HOST_AT_ALL']);
+        });
+        Route::get('/_test/who', fn (Request $request) => [$request->ip(), $request->isSecure()]);
+
+        (new Visitor($this, '203.0.113.5'))->get('http://say-it.example/_test/who', self::RAILWAY)
+            ->assertExactJson(['203.0.113.5', false]);
     }
 
     #[TestWith(['/', self::HOME.'/'])]
@@ -139,7 +193,7 @@ class LiveSiteTest extends TestCase
         Route::get('/_test/break', fn () => throw new RuntimeException('Something went wrong.'));
 
         $this->withServerVariables(['REMOTE_ADDR' => self::PROXY])
-            ->get('/_test/break?code=a-code-from-google', self::VISITOR + ['User-Agent' => 'SomePhone 15'])
+            ->get('/_test/break?code=a-code-from-google', self::LARAVEL_CLOUD + ['User-Agent' => 'SomePhone 15'])
             ->assertServerError();
 
         $logged = file_get_contents($log);

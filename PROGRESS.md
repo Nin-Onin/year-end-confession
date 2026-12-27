@@ -507,3 +507,37 @@ On 27 December 2026, Onin asked for two changes. SPEC.md, DESIGN.md and GO-LIVE.
 No test was deleted or made easier. The tests of the animation now look for the new words.
 
 Still open: whether the "Happy New Year!" pop-up should stop on some date.
+
+## Phase 10: Railway
+
+On 27 December 2026, Onin chose Railway as the host, because it's free, with the address `sayitonin.up.railway.app`. No text and no design changed. GO-LIVE.md has the new steps, and only Onin can do them.
+
+What the site needed for Railway:
+
+- [x] **Each visitor's own address.** On Railway, the usual setting would have taken the address of Railway's own proxy. Then everyone shares one count of wrong passwords, and a stranger could keep Onin out. The site now takes the one header that a visitor can't fake, and only on Railway. This also makes every page and cookie https there.
+- [x] **No visitors in the log.** Railway's own settings for the web server write every visitor's IP address and browser, and Google's code, to the log. SPEC.md forbids that, so the site brings settings of its own (`Caddyfile`).
+- [x] **A quick start.** On the Free plan the site sleeps when nobody visits. `start-container.sh` does only what has to happen each time it wakes up.
+- [x] **The database stays awake.** Railway's Free plan has no timer. So Supabase's own timer opens the site every six hours. It's a part of the text that Onin pastes in step 1.
+- [x] GO-LIVE.md and SPEC.md say Railway instead of Laravel Cloud. The site still works on Laravel Cloud too.
+
+Then a rehearsal: exactly the files of this commit, built with the same steps as Railway's builder, with the settings copied out of GO-LIVE.md, on the web server that Railway uses (FrankenPHP 1.14.3), with a new and empty Postgres database that allows 15 connections. A stand-in played Railway's proxy, in the way that Railway's own test page showed on the same day. Another one played Google.
+
+| Check | Result |
+|---|---|
+| The whole way, from the link to "Log out", and Onin's page | Passed in Chromium and WebKit on a phone, and in Chromium on a computer |
+| 23. 100 people at the same moment, all from one network, and everyone sends the same thing twice | 100 saved, each one once |
+| 25. Wrong passwords | A stranger who pretends to be someone else each time has to wait after five. Onin gets in from another network. |
+| Forms on other sites, and old browsers without the page's token | Refused: send, change the name, log out, delete, switch off |
+| 21. No traces | Nothing private in the log, also after errors. With Railway's own settings, the same visit left the address, the browser and Google's code there. |
+| The database goes away and comes back | "Something went wrong", and then the site works again by itself |
+| Memory | 154 MB at most with 100 people, and 257 MB in the browser tests. The Free plan gives 512 MB. |
+| Waking up | About 2 seconds on Onin's computer. Railway adds its own time to that. |
+| Far from the database | On the Free plan, Railway chooses the region. With the site in America or Europe and the database in Singapore, a page takes 2.6 to 3.9 seconds instead of 0.1. Everything still works. |
+| PHP tests | All 257 passed. New: https and the count of wrong passwords on Railway, made-up headers, and the two files for Railway. Without the changes, the tests for them fail. |
+| Browser tests | 216 of 217 passed in Chromium and WebKit. In the last one, WebKit stood still for a minute before a tap. Repeated ten times, together with its twin, it passed every time. The 109 tests in Chromium also passed on Railway's web server. |
+
+No test was deleted or made easier.
+
+Not checked, because it needs the live site: Railway itself, the timer in Supabase, the link in Messenger, and a real iPhone and Android phone with Google's real login. GO-LIVE.md, step 5, has these checks.
+
+Still open: whether the "Happy New Year!" pop-up should stop on some date.

@@ -1,0 +1,40 @@
+# The settings of the web server on Railway (SPEC.md, section 17). Nothing on this computer
+# uses this file. Without it, Railway takes settings of its own, which write the address and
+# the browser of every visitor to the log.
+{
+	admin off
+	persist_config off
+	auto_https off
+
+	log {
+		output stderr
+		level ERROR
+		format filter {
+			wrap console
+			# Who asked for the page, with which browser, and the address with Google's code in it.
+			request delete
+		}
+	}
+
+	frankenphp {
+		# So many pages can be made at the same time. Each one needs a connection to the
+		# database, and Supabase allows 15.
+		num_threads 10
+
+		php_ini {
+			expose_php Off
+			memory_limit 128M
+			post_max_size 8M
+		}
+	}
+}
+
+:{$PORT:8080} {
+	root * /app/public
+	encode zstd br gzip
+
+	# Vite gives these files a new name whenever they change.
+	header /build/assets/* Cache-Control "public, max-age=31536000, immutable"
+
+	php_server
+}

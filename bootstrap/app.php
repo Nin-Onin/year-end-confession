@@ -6,10 +6,12 @@ use App\Http\Middleware\OnlyHttps;
 use App\Http\Middleware\PreventForgery;
 use App\Http\Middleware\RememberTheme;
 use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\TrustRailway;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Log;
@@ -29,6 +31,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // right colors too.
         $middleware->prepend([SecurityHeaders::class, RememberTheme::class]);
         $middleware->append(OnlyHttps::class);
+        $middleware->replace(TrustProxies::class, TrustRailway::class);
 
         $middleware->web(replace: [
             StartSession::class => KeepSessionSmall::class,
@@ -47,8 +50,9 @@ return Application::configure(basePath: dirname(__DIR__))
         );
 
         // Every error goes to the site's own log, and "false" keeps it from anything else that
-        // collects errors. Laravel Cloud does that by itself, together with the visitor's IP
-        // address and browser and the address with Google's code in it (SPEC.md, section 5).
+        // collects errors. Some hosts do that by themselves, such as Laravel Cloud, together with
+        // the visitor's IP address and browser and the address with Google's code in it
+        // (SPEC.md, section 5).
         $exceptions->report(function (Throwable $e): bool {
             $cause = $e;
 

@@ -59,6 +59,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Railway
+    |--------------------------------------------------------------------------
+    |
+    | Railway, where the live site runs, sets this variable by itself. The site
+    | then believes what the host's proxy says about each visitor. See
+    | app/Http/Middleware/TrustRailway.php.
+    |
+    */
+
+    'on_railway' => env('RAILWAY_ENVIRONMENT_ID') !== null,
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Timezone
     |--------------------------------------------------------------------------
     |
