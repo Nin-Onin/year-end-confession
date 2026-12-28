@@ -7,8 +7,7 @@
             <section>
                 <h2>What Onin sees</h2>
                 <ul role="list">
-                    <li>Preferred Name</li>
-                    <li>Secret Weapon</li>
+                    <li>Anonymous Name</li>
                     <li>Confession</li>
                     <li>Date Confessed</li>
                 </ul>
@@ -17,7 +16,7 @@
             <section>
                 <h2>Never asked for</h2>
                 <ul class="never" role="list">
-                    <li><span>Phone number</span></li>
+                    <li><span>Identity</span></li>
                     <li><span>Location</span></li>
                     <li><span>Files</span></li>
                 </ul>
