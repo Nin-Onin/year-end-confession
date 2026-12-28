@@ -3,8 +3,8 @@
 <x-layout title="What should Onin call you?" has-footer>
     <div class="sides" data-name>
         <div>
-            <h1><label for="preferred_name">What should Onin call you?</label></h1>
-            <p id="name-help" class="mt-5 max-w-[34rem]">Your preferred name. Anything works. Onin also sees your Google name and email.</p>
+            <h1><label for="preferred_name">What should I call you?</label></h1>
+            <p id="name-help" class="mt-5 max-w-[34rem]">Make up any anonymous name. If we have a callsign, use it to leave me a clue. Or pick something strange and keep me wondering all the way into 2027.</p>
         </div>
 
         <form method="post" action="/name">

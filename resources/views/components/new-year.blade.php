@@ -28,6 +28,6 @@
 
     <div class="wish">
         <h2 id="new-year">Happy New Year!</h2>
-        <p id="thank-you">Thank you for being part of my 2026.</p>
+        <p id="thank-you">Thank you for being part of my 2026. It wouldn't have been the same without you.</p>
     </div>
 </div>

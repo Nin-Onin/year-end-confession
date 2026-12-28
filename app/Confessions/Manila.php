@@ -30,8 +30,8 @@ final class Manila
     public static function writeHeading(): string
     {
         return self::isAfterNewYear()
-            ? 'What do you want to say to ONIN?'
-            : 'What do you want to say to ONIN before 2026 ends?';
+            ? 'Before 2026 ends, what do you need me to know?'
+            : 'Before 2026 ends, what do you need me to know?';
     }
 
     public static function today(): CarbonImmutable

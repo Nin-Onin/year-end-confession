@@ -21,10 +21,10 @@
 
         <div>
             <h1 id="question" class="long-heading"><label for="confession">{{ Manila::writeHeading() }}</label></h1>
-            <p id="confession-help" class="mt-3 max-w-[34rem] desktop:mt-5">Make it an honest confession. Onin can't reply here.</p>
+            <p id="confession-help" class="mt-3 max-w-[34rem] desktop:mt-5">Be honest, even if it's hard for me to hear. I can't reply here, so nobody will cut you off. Take your time and let it all out.</p>
 
             {{-- These only change the hint in the empty box, so the script shows them. --}}
-            <div class="starters cells mt-4 desktop:mt-8" role="group" aria-labelledby="question" data-starters hidden>
+            <div class="mt-4 starters cells desktop:mt-8" role="group" aria-labelledby="question" data-starters hidden>
                 <button type="button" class="button" aria-pressed="false" data-hint="I've been thinking about…">Thought</button>
                 <button type="button" class="button" aria-pressed="false" data-hint="I've always wanted to ask you…">Question</button>
                 <button type="button" class="button" aria-pressed="false" data-hint="If you ask me, I think…">Opinion</button>
@@ -69,7 +69,7 @@
                     {{-- The login opens in a new tab, so this one keeps the text. The script
                          keeps it as a draft and lets the login use this tab. --}}
                     <div data-step="login" @if ($step !== 'login') hidden @endif>
-                        <div class="slip-note flex flex-wrap gap-3">
+                        <div class="flex flex-wrap gap-3 slip-note">
                             <x-google-button to="write" new-tab class="phone:w-full" />
                             <button type="submit" name="step" value="review" class="button button-second phone:w-full">Send to ONIN</button>
                         </div>
