@@ -28,7 +28,7 @@
 
             <p>Onin don't know your real identity. Just you and what's in your heart. Onin can't reply here, so say it all without bracing for a reaction. Once sent, it can't be edited or deleted, so take a breath and mean every word.</p>
 
-            <p>2026 is almost over. What do you wish Onin knew? Onin may still guess who you are from what you write, so share only what you're comfortable with. Nobody watches this page around the clock.</p>
+            <p>2026 is almost over. What do you wish I knew? I might still guess who you are from what you write, so share only what you're comfortable with. Nobody watches this page around the clock.</p>
         </div>
     </div>
 </x-layout>
