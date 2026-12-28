@@ -26,7 +26,7 @@
      more rows under the boxes. --}}
 <div {{ $attributes->class(['slip', 'is-copy' => $isCopy]) }}>
     @if ($messages !== null)
-        <x-slip-box label="Your preferred name" class="slip-name" :content="$from" />
+        <x-slip-box label="Your anonymous name" class="slip-name" :content="$from" />
 
         <ul class="slip-list" role="list">
             @foreach ($messages as $sent)
@@ -40,7 +40,7 @@
         </ul>
     @else
         <div class="slip-row">
-            <x-slip-box label="Your preferred name" class="slip-from" :content="$from" :is-open="$open === 'from'" :is-field="$isForm && $open === 'from'">
+            <x-slip-box label="Your anonymous name" class="slip-from" :content="$from" :is-open="$open === 'from'" :is-field="$isForm && $open === 'from'">
                 {{ $withFrom ?? '' }}
             </x-slip-box>
 

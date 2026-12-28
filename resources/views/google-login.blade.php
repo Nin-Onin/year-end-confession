@@ -6,9 +6,9 @@
     <div class="sides">
         <div>
             @if ($isOpen)
-                <h1 class="first-heading">Log in to message Onin</h1>
-                <p class="mt-5 max-w-[34rem]">Here you can tell Onin something honest: a thank-you, a question, a secret, even something that hurt.</p>
-                <p class="mt-3 max-w-[34rem]">When you send a message, Onin sees your Google name and email, and may contact you about it.</p>
+                <h1 class="first-heading">Log In & SayIt to Onin</h1>
+                <p class="mt-5 max-w-[34rem]">Here, you can let them out anonymously. No awkward moment, no argument, no reply. Be gentle or be brutally honest. Just be real.</p>
+                <p class="mt-3 max-w-[34rem]">Logging in only opens the door. Your confession isn't linked to your Google account. All I see is the name you choose, the words you write, and the date you sent them. I can't reply or change a single letter. All I can do is read it and take it to heart.</p>
             @else
                 <h1 class="first-heading">Log in to read what you sent</h1>
                 <p class="mt-5 font-bold">{{ Confessions::CLOSED }}</p>

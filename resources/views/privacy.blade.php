@@ -16,7 +16,7 @@
             <section>
                 <h2>Never asked for</h2>
                 <ul class="never" role="list">
-                    <li><span>Phone Number</span></li>
+                    <li><span>Identity</span></li>
                     <li><span>Location</span></li>
                     <li><span>Files</span></li>
                 </ul>
@@ -24,20 +24,11 @@
         </div>
 
         <div class="grid max-w-[34rem] gap-4">
-            <p>Onin can see your Google name and email address, the name you picked, your message and when you sent it. The site shows them to nobody else. If you log in but don't send anything, Onin sees nothing.</p>
+            <p>Only three things: the anonymous or secret name you made up, the words you've been keeping inside, and when you finally sent them.</p>
 
-            <p>The site never gets your Google password, and it can't read your emails, contacts or files. It saves the ID number of your Google account, so it can show you your own confessions later.</p>
+            <p>Onin don't know your real identity. Just you and what's in your heart. Onin can't reply here, so say it all without bracing for a reaction. Once sent, it can't be edited or deleted, so take a breath and mean every word.</p>
 
-            <p>After you send a confession, you can't edit or delete it. Onin can't reply here, but may contact you about it. Nobody watches this page around the clock.</p>
-
-            {{-- Each number has a line of its own, so it's easy to tap and to read out loud. --}}
-            <p class="hotline">
-                If you're in crisis or thinking about hurting yourself, please call the NCMH Crisis Hotline, open 24 hours a day:
-                <span><a href="tel:1553">1553</a> (toll-free from landlines),</span>
-                <span><a href="tel:+639190571553">0919-057-1553</a> (Smart/TNT) or</span>
-                <span><a href="tel:+639178998727">0917-899-8727</a> (Globe/TM).</span>
-                <span>In an emergency, call <a href="tel:911">911</a>.</span>
-            </p>
+            <p>2026 is almost over. What do you wish Onin knew? Onin may still guess who you are from what you write, so share only what you're comfortable with. Nobody watches this page around the clock.</p>
         </div>
     </div>
 </x-layout>
