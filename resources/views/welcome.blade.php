@@ -6,11 +6,11 @@
         <div>
             <h1 class="first-heading">{{ Manila::welcomeHeading() }}</h1>
 
-            <p class="mt-5 max-w-[34rem]">An acknowledgment, a question, a secret, even something that hurt. You pick the name Onin calls you. Onin also sees your Google name and email, and may contact you about your message.</p>
+            <p class="mt-5 max-w-[34rem]">Maybe it's a thank-you that's long overdue. A question you were too shy to ask. A secret you've carried alone. Or a hurt you hid behind a smile. All Onin sees is the name you make up, your words and when you sent them.</p>
 
             <div class="start">
                 @if ($isOpen)
-                    <x-go to="/name" class="button-main phone:w-full">Message to Onin</x-go>
+                    <x-go to="/name" class="button-main phone:w-full">Say it Anonymously</x-go>
                 @else
                     <p class="w-full font-bold">{{ Confessions::CLOSED }}</p>
                 @endif

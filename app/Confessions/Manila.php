@@ -23,8 +23,8 @@ final class Manila
     public static function welcomeHeading(): string
     {
         return self::isAfterNewYear()
-            ? 'What do you want to say to ONIN?'
-            : 'Before 2026 ends, say what you never said.';
+            ? 'Before 2026 ends, say what you never could.'
+            : 'Before 2026 ends, say what you never could.';
     }
 
     public static function writeHeading(): string
