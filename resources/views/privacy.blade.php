@@ -16,7 +16,7 @@
             <section>
                 <h2>Never asked for</h2>
                 <ul class="never" role="list">
-                    <li><span>Identity</span></li>
+                    <li><span>Phone Number</span></li>
                     <li><span>Location</span></li>
                     <li><span>Files</span></li>
                 </ul>
