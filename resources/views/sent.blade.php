@@ -7,7 +7,7 @@
 
             <p class="mt-5">As <bdi>{{ $name }}</bdi>, <time datetime="{{ $sentAt->toIso8601String() }}" class="inline-block">{{ $sentAt->format('j M Y, g:i A') }}.</time></p>
 
-            <p class="mt-5 max-w-[34rem]">That might not have been easy to write. Whether your words make me smile or make me think, I'm grateful you chose to share them. To read it later, log in and open My confessions.</p>
+            <p class="mt-5 max-w-[34rem]">That might not have been easy to write. Whether your words make me smile or make me think, I'm grateful you chose to share them. To read it later, just open My confessions.</p>
         </div>
 
         {{-- The white copy goes to Onin, and the pink one stays. Right after sending, the white
