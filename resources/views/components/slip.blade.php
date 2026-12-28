@@ -51,7 +51,7 @@
         </div>
 
         @if ($confession !== false)
-            <x-slip-box :label="$isForm || $isExample ? 'Write your confession here' : 'Write your confession here'" class="slip-confession" :content="$confession" :is-open="$open === 'Write your confession here'" :is-field="$isForm && $open === 'Write your confession here'" />
+            <x-slip-box :label="$isForm || $isExample ? 'Write your confession here' : 'Write your confession here'" class="slip-confession" :content="$confession" :is-open="$open === 'confession'" :is-field="$isForm && $open === 'confession'" />
         @endif
     @endif
 
