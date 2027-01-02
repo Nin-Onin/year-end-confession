@@ -1,171 +1,102 @@
-import { check } from './layout.js';
+import { check, WIDTHS } from './layout.js';
 import {
     alert,
+    answer,
+    BLANK,
     box,
     button,
     CLOSED,
     expect,
-    LOGGED_OUT,
     logIn,
-    logInWithGoogle,
-    LOGIN_FAILED,
     nameBox,
-    newYear,
     NOT_SENT,
     sendAndWait,
-    someEmail,
     test,
+    TOO_LONG,
     typeLogin,
     unique,
     writeAs,
 } from './site.js';
 
 /*
- * Check 17: opens every screen at every width, in light and in dark, and saves pictures of
+ * Check 17: opens every screen at every width, with the lights on and off, and saves pictures of
  * each one in test-results/screens. Look at the pictures too: a test can't see everything.
- * how-to.spec.js does the same for Welcome at three moments of its animation.
+ * answer.spec.js and welcome.spec.js cover what moves.
  */
 
 const LONGEST_NAME = 'W'.repeat(40);
-const longEmail = () => someEmail('maria.clara.santos.de.la.cruz.of.a.very.long.family.');
 const LONG_TEXT = `Salamat, Onin.\n\nhttps://example.com/${'a-very-long-address/'.repeat(8)}\n\n${'You helped me more than you know. '.repeat(6)}`;
 
-test('the login page', async ({ browser, page }) => {
-    await page.goto('/');
-    await check(page, 'google-login');
-
-    // On this phone screen, nobody has to scroll to find the button.
-    for (const width of [320, 390, 768, 1024, 1440]) {
-        await page.setViewportSize({ width, height: 640 });
-        const { y, height } = await button(page, 'Continue with Google').boundingBox();
-        expect(y + height, `at ${width} px`).toBeLessThan(640);
-    }
-
-    await button(page, 'Continue with Google').tap();
-    await page.getByRole('link', { name: 'Cancel' }).tap();
-    await expect(alert(page)).toHaveText(LOGIN_FAILED);
-    await check(page, 'google-login-failed');
-
-    await logInWithGoogle(page, someEmail());
-    await page.goto('/');
-    await button(page, 'Log out').tap();
-    // The same page again, with nothing more on it.
-    await expect(button(page, 'Continue with Google')).toBeVisible();
-    await expect(page.getByText("You're logged out")).toHaveCount(0);
-
-    const instagram = await browser.newContext({
-        userAgent:
-            'Mozilla/5.0 (Linux; Android 14; SM-A546E Build/UP1A.231005.007; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0.6778.135 Mobile Safari/537.36 Instagram 361.0.0.46.88 Android',
-    });
-    const inside = await instagram.newPage();
-    await inside.goto('/');
-
-    // The app's own bars take a part of the screen, so this one is less high.
-    for (const width of [320, 360, 390, 768]) {
-        await inside.setViewportSize({ width, height: 560 });
-        const { y, height } = await button(inside, 'Continue with Google').boundingBox();
-        expect(y + height, `inside Instagram at ${width} px`).toBeLessThan(560);
-    }
-
-    // Nothing opens here after a tap, so the page says how to go on.
-    await button(inside, 'Continue with Google').click();
-    await expect(button(inside, 'Copy link')).toBeVisible();
-    await check(inside, 'google-login-in-instagram');
-});
-
-test('the login page inside any other app', async ({ browser }) => {
-    const other = await browser.newContext({
-        userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/22B83',
-    });
-    const page = await other.newPage();
-    await page.goto('/');
-    await expect(button(page, 'Copy link')).toBeVisible();
-    await check(page, 'google-login-in-another-app');
-});
+// So nothing is halfway through a move while it's checked.
+test.beforeEach(({ page }) => page.emulateMedia({ reducedMotion: 'reduce' }));
 
 test('Welcome', async ({ page }) => {
-    // So the animation can't be halfway through a move while it's checked.
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await logInWithGoogle(page, longEmail());
     await page.goto('/');
-    await expect(button(page, 'Message to Onin')).toBeVisible();
     await check(page, 'welcome');
+
+    await button(page, "That's me. Sort of.").tap();
+    await expect(alert(page)).toHaveText('Even a mystery needs a name. Type anything.');
+    await expect(nameBox(page)).toBeFocused();
+    await check(page, 'welcome-blank');
+
+    await nameBox(page).fill(`${LONGEST_NAME}W`);
+    await button(page, "That's me. Sort of.").tap();
+    await expect(alert(page)).toHaveText("That's over 40 characters. Try a shorter one.");
+    await check(page, 'welcome-too-long');
 });
 
-test('Name and What Onin can see', async ({ page }) => {
+test('What can Onin see?', async ({ page }) => {
     await page.goto('/privacy');
     await check(page, 'privacy');
-
-    await logInWithGoogle(page, someEmail());
-    await page.goto('/name');
-    await check(page, 'name');
-    await button(page, 'Continue to write your confession').tap();
-    await expect(alert(page)).toHaveText('Type a name first. Anything works.');
-    await check(page, 'name-blank');
-    await nameBox(page).fill(`${LONGEST_NAME}W`);
-    await button(page, 'Continue to write your confession').tap();
-    await expect(alert(page)).toHaveText("That's over 40 characters. Shorten it a little and try again.");
-    await check(page, 'name-too-long');
 });
 
-test('Write', async ({ context, page }) => {
-    await logInWithGoogle(page, longEmail());
+test('Write', async ({ page }) => {
     await writeAs(page, LONGEST_NAME);
-    await button(page, 'Criticism').tap();
+    await button(page, 'That hurt').tap();
     await check(page, 'write');
 
-    await button(page, 'Send to ONIN').tap();
-    await expect(alert(page)).toHaveText('Write something first.');
+    await button(page, 'Slip it under the door').tap();
+    await expect(alert(page)).toHaveText(BLANK);
     await check(page, 'write-blank');
 
     await box(page).fill('Salamat, Onin. '.repeat(310));
     await check(page, 'write-counter');
     await box(page).fill('Salamat, Onin. '.repeat(334));
-    await button(page, 'Send to ONIN').tap();
-    await expect(alert(page)).toContainText("That's over 5,000 characters.");
+    await button(page, 'Slip it under the door').tap();
+    await expect(alert(page)).toHaveText(TOO_LONG);
     await check(page, 'write-too-long');
 
     await page.setExtraHTTPHeaders({ 'X-Test-Database-Down': '1' });
     await box(page).fill(LONG_TEXT);
-    await button(page, 'Send to ONIN').tap();
+    await button(page, 'Slip it under the door').tap();
     await check(page, 'write-confirm');
-    await button(page, 'Yes, send it').tap();
+    await button(page, 'Let it go').tap();
     await expect(alert(page)).toHaveText(NOT_SENT);
     await check(page, 'write-not-sent');
 
     await page.setExtraHTTPHeaders({ 'X-Test-Switched-Off': '1' });
-    await button(page, 'Yes, send it').tap();
+    await button(page, 'Let it go').tap();
     await expect(alert(page)).toHaveText(CLOSED);
-    await check(page, 'write-switched-off');
-
-    await page.setExtraHTTPHeaders({});
-    await page.reload();
-    await context.clearCookies({ name: 'sender' });
-    await button(page, 'Send to ONIN').tap();
-    await button(page, 'Yes, send it').tap();
-    await expect(alert(page)).toHaveText(LOGGED_OUT);
-    await check(page, 'write-logged-out');
+    await check(page, 'write-shut');
 });
 
-test('the pop-up after sending', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await writeAs(page, 'Secret Admirer');
-    // Without the script it stays open, so there's time to look at it. new-year.spec.js covers
-    // the real one.
-    await page.locator('[data-new-year]').evaluate((popUp) => (popUp.hidden = false));
-    await expect(newYear(page)).toBeVisible();
-    await check(page, 'new-year');
+test('after sending', async ({ page }) => {
+    await writeAs(page, 'Mango Float');
+    // Without the script it stays, so there's time to look at it. answer.spec.js covers the real one.
+    await page.locator('[data-answer]').evaluate((scene) => {
+        scene.querySelector('[data-quote]').textContent =
+            "2027 didn't come with instructions. Neither did you, and look how far you got.";
+        scene.hidden = false;
+    });
+    await expect(answer(page)).toBeVisible();
+    await check(page, 'answer');
 });
 
 test('Sent and My confessions', async ({ page }) => {
     await page.goto('/mine');
-    await check(page, 'mine-before-the-login');
-
-    await logInWithGoogle(page, longEmail());
-    await page.goto('/mine');
     await check(page, 'mine-empty');
 
-    await writeAs(page, 'Seatmate');
+    await writeAs(page, 'Extra Rice');
     await sendAndWait(page, unique());
     await writeAs(page, LONGEST_NAME);
     await sendAndWait(page, unique(LONG_TEXT));
@@ -174,29 +105,23 @@ test('Sent and My confessions', async ({ page }) => {
     await button(page, 'My confessions').tap();
     await expect(page.getByRole('listitem')).toHaveCount(2);
     await check(page, 'mine');
+    await page.getByText('Sharing this phone? Hide these.').tap();
+    await expect(button(page, 'Yes, hide them')).toBeVisible();
+    await check(page, 'mine-hide');
 });
 
-test('switched off', async ({ page }) => {
-    // So the animation on Welcome can't be halfway through a move while it's checked.
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.setExtraHTTPHeaders({ 'X-Test-Switched-Off': '1' });
-    await page.goto('/');
-    await expect(page.getByText(CLOSED)).toBeVisible();
-    await check(page, 'switched-off-google-login');
-
-    await page.setExtraHTTPHeaders({});
-    await writeAs(page, 'Secret Admirer');
+test('while the door is shut', async ({ page }) => {
+    await writeAs(page, 'Mango Float');
     await page.setExtraHTTPHeaders({ 'X-Test-Switched-Off': '1' });
 
     for (const [path, name] of [
         ['/', 'welcome'],
-        ['/name', 'name'],
         ['/write', 'write'],
         ['/mine', 'mine'],
     ]) {
         await page.goto(path);
         await expect(page.getByText(CLOSED)).toBeVisible();
-        await check(page, `switched-off-${name}`);
+        await check(page, `shut-${name}`);
     }
 
     // Someone who had just sent one.
@@ -206,7 +131,7 @@ test('switched off', async ({ page }) => {
     await page.setExtraHTTPHeaders({ 'X-Test-Switched-Off': '1' });
     await page.goto('/sent');
     await expect(page.getByText(CLOSED)).toBeVisible();
-    await check(page, 'switched-off-sent');
+    await check(page, 'shut-sent');
 });
 
 test("Onin's login", async ({ page }) => {
@@ -214,35 +139,30 @@ test("Onin's login", async ({ page }) => {
     await check(page, 'login');
     for (let i = 0; i < 5; i++) {
         await typeLogin(page, `${'someone.with.a.long.name'.repeat(2)}@example.com`, 'another password');
-        await expect(alert(page)).toHaveText("That email or password isn't right. Try again.");
+        await expect(alert(page)).toHaveText('Wrong key. Check the email and the password, then try again.');
     }
     await check(page, 'login-wrong');
     await typeLogin(page, 'someone@example.com', 'another password');
-    await expect(alert(page)).toHaveText('Too many failed logins. Wait 15 minutes and try again.');
+    await expect(alert(page)).toHaveText('Too many wrong keys. Wait 15 minutes and try again.');
     await check(page, 'login-too-many');
 });
 
-test("Onin's page", async ({ page, request, save }) => {
+test("Onin's page", async ({ page, save }) => {
     const id = unique('').trim();
     await logIn(page, id);
     await check(page, 'admin-empty');
 
     await save([
         [LONGEST_NAME, LONG_TEXT],
-        ['Seatmate', 'It bothered me when you stopped replying. I thought I did something wrong. '.repeat(3)],
-        ['Secret Admirer', 'Salamat, Onin. You helped me more than you know.'],
+        ['Extra Rice', 'It bothered me when you stopped replying. I thought I did something wrong. '.repeat(3)],
+        ['Mango Float', 'Salamat, Onin. You helped me more than you know.'],
         ['Ñ 😀', `=1+1\n\n\n${'w'.repeat(300)}`],
-        ...Array.from({ length: 22 }, (_, i) => [`Sender ${i + 1}`, 'Salamat, Onin.']),
+        ...Array.from({ length: 22 }, (_, i) => [`Definitely Not Me ${i + 1}`, 'Salamat, Onin.']),
     ].map(([preferred_name, confession], i) => ({
         preferred_name,
         confession: `${confession}\n${id}`,
-        confessed_at: new Date(Date.UTC(2026, 11, 28, 13, 14) - i * 3_600_000).toISOString(),
-        google_name: i === 0 ? null : 'Maria Clara Santos',
-        google_email: i === 0 ? longEmail() : 'maria.santos@gmail.com',
+        confessed_at: new Date(Date.UTC(2027, 0, 2, 13, 14) - i * 3_600_000).toISOString(),
     })));
-    expect(await request.post('/_test/save-old', {
-        data: { preferred_name: 'From before', confession: `Without an account.\n${id}`, confessed_at: '2026-12-28 12:30:00+00' },
-    })).toBeOK();
     await page.goto('/admin');
     await expect(page.getByText('Page 1 of 2')).toBeVisible();
     await check(page, 'admin');
@@ -252,15 +172,9 @@ test("Onin's page", async ({ page, request, save }) => {
     }
     await check(page, 'admin-read-all');
 
-    const row = (name) => page.getByRole('row').filter({ has: page.locator('bdi', { hasText: name }) });
-    for (const name of [LONGEST_NAME, 'Secret Admirer']) {
-        await row(name).locator('.sender summary').tap();
-        await expect(row(name).getByRole('link', { name: /@gmail\.com/ })).toBeVisible();
-    }
-    await check(page, 'admin-accounts');
-
-    await row('Seatmate').locator('.delete summary').tap();
-    await expect(row('Seatmate').getByText("Delete this? You can't get it back.")).toBeVisible();
+    const row = page.getByRole('row').filter({ has: page.locator('bdi', { hasText: 'Extra Rice' }) });
+    await row.locator('.delete summary').tap();
+    await expect(row.getByText("Delete this for good? You can't get it back.")).toBeVisible();
     await check(page, 'admin-delete');
 
     await page.getByRole('link', { name: 'Older' }).tap();
@@ -268,191 +182,212 @@ test("Onin's page", async ({ page, request, save }) => {
     await check(page, 'admin-last-page');
 });
 
-test("pictures from before, and Onin's page while switched off", async ({ addPictures, browser, page }) => {
+test("pictures from before, and Onin's page while the door is shut", async ({ addPictures, browser, page }) => {
     const text = unique();
     const sender = await (await browser.newContext()).newPage();
-    await writeAs(sender, 'Secret Admirer');
+    await writeAs(sender, 'Mango Float');
     await sendAndWait(sender, text);
     // Upright, wide, very tall and tiny.
     await addPictures(text, [[300, 400], [1200, 400], [100, 1500], [2, 2]]);
 
     await logIn(page, text, { 'X-Test-Switched-Off': '1' });
-    await expect(page.getByText('Accept new confessions: OFF')).toBeVisible();
+    await expect(button(page, 'Open the door')).toBeVisible();
     await allLoaded(page.locator('td img'));
     await check(page, 'admin-pictures');
 });
 
 test('the error pages', async ({ page }) => {
     await page.goto('/no-such-page');
-    await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Wrong door.' })).toBeVisible();
     await check(page, 'error-not-found');
 
     await page.goto('/_test/expired');
-    await expect(page.getByRole('heading', { name: 'This page has expired' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'You stood here too long.' })).toBeVisible();
     await check(page, 'error-expired');
 
     await page.setExtraHTTPHeaders({ 'X-Test-Database-Down': '1' });
     await page.goto('/');
-    await expect(page.getByRole('heading', { name: 'Something went wrong' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'The door is stuck.' })).toBeVisible();
     await check(page, 'error-server');
 
     await page.setExtraHTTPHeaders({});
-    await button(page, 'Go to the first page').tap();
-    await expect(button(page, 'Continue with Google')).toBeVisible();
+    await button(page, 'Try the door again').tap();
+    await expect(nameBox(page)).toBeVisible();
 });
 
 test('every public screen starts with the logo and the way to My confessions', async ({ page }) => {
-    await writeAs(page, 'Secret Admirer');
+    await writeAs(page, 'Mango Float');
     await sendAndWait(page, unique());
     const top = page.getByRole('banner');
     const link = (name) => top.getByRole('link', { name, exact: true });
-    const checkTop = async (screen) => {
-        await page.setViewportSize({ width: 1024, height: 640 });
-        await expect(link('Say It to Onin'), screen).toHaveAttribute('href', '/');
-        await expect(link('My confessions'), screen).toHaveAttribute('href', '/mine');
-
-        await page.setViewportSize({ width: 360, height: 640 });
-        await expect(link('Say It to Onin'), screen).toHaveAttribute('href', '/');
-        await expect(link('My confessions'), screen).toHaveCount(0);
-    };
 
     for (const path of ['/', '/name', '/write', '/sent', '/mine', '/privacy', '/no-such-page']) {
         await page.goto(path);
-        await checkTop(path);
+        await page.setViewportSize({ width: 1024, height: 640 });
+        await expect(link('Say It to Onin'), path).toHaveAttribute('href', '/');
+        await expect(link('My confessions'), path).toHaveAttribute('href', '/mine');
+
+        await page.setViewportSize({ width: 360, height: 640 });
+        await expect(link('Say It to Onin'), path).toHaveAttribute('href', '/');
+        await expect(link('My confessions'), path).toHaveCount(0);
     }
 
-    // On a phone it sits under the main button on Welcome, above the animation.
+    // On a phone it sits under the main button on Welcome.
     await page.goto('/');
-    const [start, mine, animation] = await Promise.all(
+    const [start, mine, next] = await Promise.all(
         [
-            button(page, 'Message to Onin'),
+            button(page, "That's me. Sort of."),
             page.getByRole('main').getByRole('link', { name: 'My confessions' }),
-            page.getByRole('region', { name: 'How it works' }),
+            page.getByRole('heading', { name: 'One fake name. One true thing.' }),
         ].map((part) => part.boundingBox()),
     );
     expect(mine.y).toBeGreaterThan(start.y + start.height);
-    expect(mine.y + mine.height).toBeLessThan(animation.y);
-
-    await button(page, 'Log out').tap();
-    await expect(button(page, 'Continue with Google')).toBeVisible();
-    await checkTop('the login page');
+    expect(mine.y + mine.height).toBeLessThan(next.y);
 });
 
 test('the keyboard gets to every control, and a line shows where it is', async ({ page, browserName }) => {
     // Safari skips links, unless someone turns that off in its settings. A test can't.
     const reachable = (browserName === 'webkit' ? '' : 'a, ') + 'button, summary, input, textarea';
-    // The color of the text, and white on the red bar. check() measures how well those stand out.
-    const LINE = { light: 'solid 3px rgb(20, 20, 20)', dark: 'solid 3px rgb(244, 244, 242)' };
-    const LINE_ON_RED = 'solid 3px rgb(255, 255, 255)';
-    // The last row of a slip fills it up to its own line, so its line is inside the red.
-    const RED = '.bar *, .slip .button-main';
-    const tabThrough = async (paths) => {
-        for (const [path, colorScheme] of paths.flatMap((path) => [[path, 'light'], [path, 'dark']])) {
-            await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+    const tabThrough = async (path, prepare = async () => {}) => {
+        for (const colorScheme of ['light', 'dark']) {
+            await page.emulateMedia({ colorScheme });
             await page.goto(path);
-            const controls = page.locator(reachable).filter({ visible: true });
-            const lines = [];
+            await prepare();
+            const controls = await page.locator(reachable).filter({ visible: true }).count();
+            const reached = new Set();
 
-            for (let i = await controls.count(); i > 0; i--) {
+            // After the last one, the keyboard leaves the page once and starts at its top again.
+            for (let i = 0; i < controls + 5 && reached.size < controls; i++) {
                 await page.keyboard.press('Tab');
-                lines.push(await page.evaluate(() => {
+                const found = await page.evaluate(() => {
                     const one = document.activeElement;
-                    // For an input on the slip, the line goes around its whole box.
-                    const { outlineStyle, outlineWidth, outlineColor } = getComputedStyle(one.closest('.slip-field') ?? one);
-                    const name = (one.getAttribute('aria-label') ?? (one.textContent.trim() || one.name)).slice(0, 30);
 
-                    return [name, `${outlineStyle} ${outlineWidth} ${outlineColor}`];
-                }));
+                    if (one === document.body) {
+                        return null;
+                    }
+
+                    // In a box to write in, the line goes around the whole note.
+                    const lined = one.matches('input, textarea') ? one.closest('.note') : one;
+                    const { outlineStyle, outlineWidth, outlineColor } = getComputedStyle(lined);
+                    const behind = (part) => {
+                        const { backgroundColor } = getComputedStyle(part);
+
+                        return backgroundColor === 'rgba(0, 0, 0, 0)' ? behind(part.parentElement) : backgroundColor;
+                    };
+
+                    return {
+                        place: [...document.querySelectorAll('*')].indexOf(one),
+                        words: one.getAttribute('aria-label') ?? (one.textContent.trim() || one.name),
+                        line: `${outlineStyle} ${outlineWidth}`,
+                        colors: [outlineColor, behind(lined.parentElement)],
+                    };
+                });
+
+                if (found) {
+                    const where = `"${found.words}" on ${path} in ${colorScheme}`;
+                    expect(found.line, where).toBe('solid 3px');
+                    expect(contrastBetween(...found.colors), where).toBeGreaterThanOrEqual(3);
+                    reached.add(found.place);
+                }
             }
 
-            const names = await controls.evaluateAll(
-                (all, red) =>
-                    all.map((one) => [
-                        (one.getAttribute('aria-label') ?? (one.textContent.trim() || one.name)).slice(0, 30),
-                        one.matches(red),
-                    ]),
-                RED,
-            );
-            expect(lines, `${path} in ${colorScheme}`).toEqual(
-                names.map(([name, isOnRed]) => [name, isOnRed ? LINE_ON_RED : LINE[colorScheme]]),
-            );
+            expect(reached.size, `${path} in ${colorScheme}`).toBe(controls);
         }
     };
 
-    // The login page, and then everything behind it.
-    await tabThrough(['/']);
-    await writeAs(page, 'Secret Admirer');
+    const text = unique();
+    await writeAs(page, 'Mango Float');
+    await sendAndWait(page, text);
+    for (const path of ['/', '/name', '/sent', '/privacy', '/admin/login']) {
+        await tabThrough(path);
+    }
+    await tabThrough('/mine', () => page.getByText('Sharing this phone? Hide these.').tap());
+    // With a starter that was tapped, and with the last question.
+    await tabThrough('/write', async () => {
+        await button(page, 'Crush').tap();
+        await box(page).fill('Okay. I like…');
+        await button(page, 'Slip it under the door').tap();
+    });
+    await logIn(page, text);
+    await tabThrough('/admin', () => page.locator('.delete summary').tap());
+});
+
+test('check 17: from 900 px the door has two leaves, and below that the first thing to do comes first', async ({ page }) => {
+    await writeAs(page, 'Mango Float');
     await sendAndWait(page, unique());
-    await tabThrough(['/', '/name', '/write', '/sent', '/mine', '/privacy', '/admin/login']);
+
+    for (const path of ['/', '/write', '/sent', '/privacy', '/admin/login']) {
+        await page.goto(path);
+        const leaves = page.locator('.leaf');
+        await expect(leaves).toHaveCount(2);
+
+        for (const width of WIDTHS) {
+            await page.setViewportSize({ width, height: 640 });
+            const [first, second] = await Promise.all([0, 1].map((one) => leaves.nth(one).boundingBox()));
+            const where = `${path} at ${width} px`;
+
+            if (width < 900) {
+                expect(first.y + first.height, where).toBeLessThanOrEqual(second.y);
+                expect(first.x, where).toBe(second.x);
+            } else {
+                expect(first.x + first.width, where).toBeLessThanOrEqual(second.x);
+                expect(first.y, where).toBe(second.y);
+                // The gap is in the middle of the door.
+                expect(Math.abs(first.width - second.width), where).toBeLessThanOrEqual(1);
+            }
+        }
+    }
 });
 
-test('check 17: from 900 px the button is left of the animation, and below that it comes first', async ({ page }) => {
-    await logInWithGoogle(page, someEmail());
+test('check 32: people find what to do on the first screen', async ({ page }) => {
     await page.goto('/');
-    const howTo = page.getByRole('region', { name: 'How it works' });
-    const areas = () => Promise.all([button(page, 'Message to Onin'), howTo].map((part) => part.boundingBox()));
 
-    for (const width of [320, 390, 768, 899]) {
-        await page.setViewportSize({ width, height: 640 });
-        const [start, animation] = await areas();
-        expect(start.y + start.height, `at ${width} px`).toBeLessThan(animation.y);
-        // Nobody has to scroll to find it.
-        expect(start.y + start.height, `at ${width} px`).toBeLessThan(640);
+    for (const [width, height] of [[360, 640], [390, 664], [430, 740], [768, 1024], [1024, 640], [1366, 650], [1440, 800]]) {
+        await page.setViewportSize({ width, height });
+        const { y, height: high } = await nameBox(page).boundingBox();
+        expect(y + high, `the box for the name at ${width} by ${height} px`).toBeLessThan(height);
     }
 
-    for (const width of [900, 1024, 1440]) {
-        await page.setViewportSize({ width, height: 640 });
-        const [start, animation] = await areas();
-        expect(start.x + start.width, `at ${width} px`).toBeLessThan(animation.x);
-        expect(start.y, `at ${width} px`).toBeGreaterThan(animation.y);
-        expect(start.y + start.height, `at ${width} px`).toBeLessThan(640);
-    }
-});
+    await page.setViewportSize({ width: 360, height: 640 });
+    await writeAs(page, 'Mango Float');
 
-test('on a phone, the box for the name and the button under it are on the first screen', async ({ page }) => {
-    await logInWithGoogle(page, someEmail());
-    await page.goto('/name');
-
-    for (const width of [320, 360, 390]) {
-        await page.setViewportSize({ width, height: 640 });
-        const [name, next] = await Promise.all(
-            [nameBox(page), button(page, 'Continue to write your confession')].map((part) => part.boundingBox()),
-        );
-        expect(next.y, `at ${width} px`).toBeGreaterThan(name.y + name.height);
-        expect(next.y + next.height, `at ${width} px`).toBeLessThan(640);
-    }
-});
-
-test('on a phone, the box to write in starts on the first screen', async ({ page }) => {
-    await writeAs(page, 'Secret Admirer');
-
-    for (const width of [360, 390]) {
-        await page.setViewportSize({ width, height: 640 });
+    for (const [width, height] of [[360, 640], [390, 664], [1366, 650]]) {
+        await page.setViewportSize({ width, height });
         const { y } = await box(page).boundingBox();
         // With room for the first line.
-        expect(y + 32, `at ${width} px`).toBeLessThan(640);
+        expect(y + 32, `the box to write in at ${width} by ${height} px`).toBeLessThan(height);
     }
 });
 
-test('on a phone, "Send to ONIN" stays in sight above the keyboard and never hides the text', async ({ page }) => {
+test('on a phone, the button to send stays in sight above the keyboard and never hides the text', async ({ page }) => {
     const LINE = 32;
-    const SPACE_ABOVE = 3;
     // What an open keyboard leaves of the screen.
     const height = 300;
-    await writeAs(page, 'Secret Admirer');
+    await writeAs(page, 'Mango Float');
     await box(page).tap();
     await page.setViewportSize({ width: 360, height });
 
     for (let line = 1; line <= 10; line++) {
         await page.keyboard.type(`${line > 1 ? '\n' : ''}Line ${line}`);
-        const [text, send] = await Promise.all([box(page), button(page, 'Send to ONIN')].map((part) => part.boundingBox()));
-        const endOfText = text.y + SPACE_ABOVE + line * LINE;
+        const [text, send] = await Promise.all([box(page), button(page, 'Slip it under the door')].map((part) => part.boundingBox()));
+        const endOfText = text.y + line * LINE;
 
         expect(send.y + send.height, `line ${line}`).toBeLessThanOrEqual(height);
         expect(endOfText, `line ${line}`).toBeLessThanOrEqual(send.y);
         expect(endOfText - LINE, `line ${line}`).toBeGreaterThanOrEqual(0);
     }
 });
+
+/** From 1 to 21, as WCAG counts it. */
+function contrastBetween(...colors) {
+    const [darker, lighter] = colors
+        .map((color) => color.match(/[\d.]+/g).map((part) => part / 255))
+        .map((color) => color.map((part) => (part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4)))
+        .map(([red, green, blue]) => 0.2126 * red + 0.7152 * green + 0.0722 * blue)
+        .sort((one, other) => one - other);
+
+    return (lighter + 0.05) / (darker + 0.05);
+}
 
 async function allLoaded(images) {
     await expect(images).toHaveCount(4);

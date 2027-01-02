@@ -1,1 +1,1 @@
-<x-error-page title="Something went wrong">It isn't your fault. Wait a few minutes and try again.</x-error-page>
+<x-error-page title="The door is stuck." button="Try the door again">It's not you, it's the hinges. Give it a few minutes, then try again.</x-error-page>

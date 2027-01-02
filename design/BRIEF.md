@@ -1,5 +1,7 @@
 # Say It to Onin: new look
 
+**This is the brief of an older look.** It was for the message slip, from 26 December 2026. Onin replaced that look on 2 January 2027 with the red door. SPEC.md, sections 7 to 9, and DESIGN.md have the one that counts.
+
 This file is the design brief. SPEC.md still decides how the site works. Its sections 7 (wireframes), 8 (visual design) and 9 (animation) describe the old look, and this file replaces them.
 
 ## 1. The job

@@ -1,34 +1,52 @@
-<x-layout title="What Onin can see">
-    <div class="sides has-end">
-        <h1>What Onin can see</h1>
+<x-layout title="What can Onin see?">
+    <div class="leaves">
+        <div class="leaf">
+            <div class="panel">
+                <h1>I can't see you.</h1>
 
-        {{-- The words of Onin's own table, and what the site never asks for. --}}
-        <div class="seen">
-            <section>
-                <h2>What I see</h2>
-                <ul role="list">
-                    <li>Anonymous Name</li>
-                    <li>Confession</li>
-                    <li>Date Confessed</li>
-                </ul>
-            </section>
+                <p class="lead">You're being honest with me, so here's me being honest with you.</p>
 
-            <section>
-                <h2>Never asked for</h2>
-                <ul class="never" role="list">
-                    <li><span>Identity</span></li>
-                    <li><span>Location</span></li>
-                    <li><span>Files</span></li>
-                </ul>
+                <div class="seen">
+                    <x-note is-taped>
+                        <h2>What I get</h2>
+                        <ul role="list">
+                            <li>The name you made up</li>
+                            <li>The words you wrote</li>
+                            <li>The day and time</li>
+                        </ul>
+                    </x-note>
+
+                    <x-note is-taped>
+                        <h2>What I never get</h2>
+                        <ul class="never" role="list">
+                            <li><span>Your real name</span></li>
+                            <li><span>Your email or number</span></li>
+                            <li><span>Your location</span></li>
+                        </ul>
+                    </x-note>
+                </div>
+            </div>
+
+            <section class="panel facts">
+                <h2>What can still give you away</h2>
+                <p>Your stories. If only the two of us were there, I'll know. Share what you're okay with me guessing.</p>
             </section>
         </div>
 
-        <div class="grid max-w-[34rem] gap-4">
-            <p>Only three things: the anonymous or secret name you made up, the words you've been keeping inside, and when you finally sent them.</p>
+        <div class="leaf">
+            <div class="panel facts">
+                <h2>Once it's under the door</h2>
+                <p>You can't edit it or take it back, and I can't change a word of it. I can only read it, or delete it.</p>
 
-            <p>Your real name stays with you. Here, it's just you and what's in your heart. I can't reply here, so say it all without bracing for my reaction. Once it's sent, there's no editing or deleting it. So take a breath and mean every word.</p>
+                <h2>Your own copies</h2>
+                <p>They open only in the browser you sent them from, for 180 days. If you clear it, they're gone for you. I'll still have mine.</p>
 
-            <p>2026 is almost over. What do you wish I knew? I might still guess who you are from what you write, so share only what you're comfortable with. Nobody watches this page around the clock.</p>
+                <h2>The boring but true part</h2>
+                <p>This site doesn't save your IP address, your phone or your browser with your confession. Like most websites, it runs on a company's servers, and that company keeps a list of visits for a while. The list can have an IP address in it, but never your words.</p>
+
+                <h2>One last thing</h2>
+                <p>I don't sit by the door all day. If you need help right now, please knock on someone closer.</p>
+            </div>
         </div>
     </div>
 </x-layout>

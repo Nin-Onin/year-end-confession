@@ -14,14 +14,14 @@ use stdClass;
 /**
  * Everything the site does with confessions in the database.
  *
- * For senders, confessions are looked up by the ID number of their Google account, never by
- * a name or an email (SPEC.md, section 5). page(), all(), picture() and delete() work on
- * everyone's, so they are only for Onin.
+ * For senders, confessions are looked up by the keys in their own browser and never by a name,
+ * because two people can make up the same one (SPEC.md, section 5). page(), all(), picture() and
+ * delete() work on everyone's, so they are only for Onin.
  */
 class Confessions
 {
     /** Shown in place of the main button while Onin has the site switched off. */
-    public const CLOSED = "Onin isn't taking new confessions right now.";
+    public const CLOSED = "The door is shut for now. I'm not taking new confessions.";
 
     private const PER_PAGE = 25;
 
@@ -43,34 +43,32 @@ class Confessions
 
     /**
      * Saves a confession and returns its id, preferred_name and confessed_at. Sending the
-     * same text with the same key again saves nothing new and returns the row from the first
-     * time. That row can have another name, if the sender changed it before trying again.
+     * same text with the same submit key again saves nothing new and returns the row from the
+     * first time. That row can have another name, if the sender changed it before trying again.
      */
-    public function save(Sender $from, string $confession, string $submitKey): stdClass
+    public function save(MyName $from, string $confession, string $submitKey): stdClass
     {
         $saved = DB::table('confessions')->insertOrIgnoreReturning(
             [
                 'preferred_name' => $from->name,
                 'confession' => $confession,
-                'google_id' => $from->id,
-                'google_name' => $from->googleName,
-                'google_email' => $from->email,
-                'submit_key' => $this->mixedKey($from, $confession, $submitKey),
+                'code_hash' => $from->keyHash(),
+                'submit_key' => $this->mixedKey($confession, $submitKey),
             ],
             ['id', 'preferred_name', 'confessed_at'],
             'submit_key',
         );
 
-        return $saved->first() ?? $this->findSent($from, $confession, $submitKey);
+        return $saved->first() ?? $this->findSent($confession, $submitKey);
     }
 
     /**
      * The row from an earlier try at sending this text, if that try got through.
      */
-    public function findSent(Sender $from, string $confession, string $submitKey): ?stdClass
+    public function findSent(string $confession, string $submitKey): ?stdClass
     {
         return DB::table('confessions')
-            ->where('submit_key', $this->mixedKey($from, $confession, $submitKey))
+            ->where('submit_key', $this->mixedKey($confession, $submitKey))
             ->first(['id', 'preferred_name', 'confessed_at']);
     }
 
@@ -88,29 +86,21 @@ class Confessions
     }
 
     /**
-     * What this Google account has sent, newest first.
+     * What this browser has sent, under any of its names, newest first.
      *
      * @return Collection<int, stdClass>
      */
-    public function sentBy(Sender $sender): Collection
+    public function sentAs(MyNames $names): Collection
     {
-        return $this->newestFirst()->where('google_id', $sender->id)->get();
+        return $this->newestFirst()->whereIn('code_hash', $names->keyHashes())->get();
     }
 
     /**
-     * The text of one of this account's own confessions, or null if it has none like that.
+     * The text of one of this browser's own confessions, or null if it has none like that.
      */
-    public function textOf(Sender $sender, int $id): ?string
+    public function textOf(MyNames $names, int $id): ?string
     {
-        return DB::table('confessions')->where('google_id', $sender->id)->where('id', $id)->value('confession');
-    }
-
-    /**
-     * The preferred name this Google account used last, or null if it never sent anything.
-     */
-    public function lastNameOf(Sender $sender): ?string
-    {
-        return $this->newestFirst()->where('google_id', $sender->id)->first()?->preferred_name;
+        return DB::table('confessions')->whereIn('code_hash', $names->keyHashes())->where('id', $id)->value('confession');
     }
 
     /**
@@ -161,18 +151,18 @@ class Confessions
     protected function newestFirst(): Builder
     {
         return DB::table('confessions')
-            ->select(['preferred_name', 'google_name', 'google_email', 'confession', 'confessed_at'])
+            ->select(['preferred_name', 'confession', 'confessed_at'])
             ->orderByDesc('confessed_at')
             ->orderByDesc('id');
     }
 
     /**
-     * Mixes the browser's key with the account and the text. The same three always give the
-     * same result, and any other text or account gives another one. So a retry is saved once
-     * and new text is always saved, even when an old page sends its key again.
+     * Mixes the browser's key with the text. The same two always give the same result, and any
+     * other text gives another one. So a retry is saved once and new text is always saved, even
+     * when an old page sends its key again.
      */
-    private function mixedKey(Sender $from, string $confession, string $submitKey): string
+    private function mixedKey(string $confession, string $submitKey): string
     {
-        return Uuid::uuid5($submitKey, "{$from->id} {$confession}")->toString();
+        return Uuid::uuid5($submitKey, $confession)->toString();
     }
 }

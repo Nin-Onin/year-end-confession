@@ -6,7 +6,6 @@ use App\Models\User;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
-use Laravel\Socialite\Facades\Socialite;
 
 /**
  * One visitor's browser. It keeps its own cookies from page to page, so a test can
@@ -18,9 +17,6 @@ final class Visitor
 
     /** @var array<string, string> */
     public array $cookies = [];
-
-    /** The Google account that is logged in. */
-    public string $email = '';
 
     public string $name = '';
 
@@ -59,7 +55,6 @@ final class Visitor
         app('session')->driver()->flush();
         app('cookie')->flushQueuedCookies();
         app('auth')->forgetGuards();
-        Socialite::forgetDrivers();
         foreach (Route::getRoutes()->getRoutes() as $route) {
             $route->flushController();
         }
@@ -96,30 +91,10 @@ final class Visitor
     }
 
     /**
-     * Logs in with Google, the whole way. FakeGoogle plays Google's part.
-     */
-    public function logInWithGoogle(string $email): self
-    {
-        FakeGoogle::takeOver();
-        $this->email = $email;
-
-        $loginPage = $this->get('/login/google')->assertRedirectContains(FakeGoogle::LOGIN_PAGE)->headers->get('Location');
-        parse_str(parse_url($loginPage, PHP_URL_QUERY), $asked);
-        $back = http_build_query(['code' => $email, 'state' => $asked['state']]);
-        $this->get("/login/google/callback?{$back}")->assertRedirect('/');
-
-        return $this;
-    }
-
-    /**
-     * Someone who isn't logged in yet does that first, with a Google account of their own.
+     * Makes up a name on the first page.
      */
     public function writeAs(string $name): self
     {
-        if ($this->email === '') {
-            $this->logInWithGoogle(Str::lower(Str::random(16)).'@gmail.com');
-        }
-
         $this->name = $name;
         $this->post('/name', ['preferred_name' => $name])->assertRedirect('/write');
 
@@ -143,7 +118,6 @@ final class Visitor
     public function writeForm(string $confession, array $fields = []): array
     {
         return $fields + [
-            'account' => $this->email,
             'preferred_name' => $this->name,
             'confession' => $confession,
             'submit_key' => (string) Str::uuid(),

@@ -8,8 +8,9 @@ use Illuminate\Support\Str;
 
 /**
  * Laravel's session, which lives in a cookie here. Laravel also keeps the last address in it, with
- * everything after the "?", such as Google's code or the number that Facebook adds to a link. Many
- * servers refuse headers over 4 KB, and a long address would take up what's left of that.
+ * everything after the "?", such as the number that Facebook adds to a link to recognize who tapped
+ * it. The site doesn't want that. A long address would also take up too much of the 4 KB that many
+ * servers allow for headers.
  */
 class KeepSessionSmall extends StartSession
 {

@@ -103,7 +103,7 @@ class SecurityHeadersTest extends TestCase
             'resources/css/app.css',
             'resources/js/app.js',
             'node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2',
-            'node_modules/@fontsource/courier-prime/files/courier-prime-latin-400-normal.woff2',
+            'node_modules/@fontsource/shantell-sans/files/shantell-sans-latin-500-normal.woff2',
         ])->mapWithKeys(fn (string $file): array => [$file => ['file' => 'built-'.basename($file), 'src' => $file]]);
         File::makeDirectory(storage_path($build), recursive: true);
         File::put(storage_path("{$build}/manifest.json"), $manifest->toJson());

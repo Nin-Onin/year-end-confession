@@ -1,5 +1,5 @@
 /*
- * The "Copy link" buttons: on Onin's page, and in the browsers inside other apps.
+ * "Copy link" on Onin's page, while nobody has sent anything yet.
  */
 
 for (const button of document.querySelectorAll('[data-copy]')) {

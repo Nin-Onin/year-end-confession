@@ -2,18 +2,18 @@
 
 namespace Tests\Feature;
 
+use App\Confessions\Quotes;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Tests\FakeGoogle;
+use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 use Tests\Visitor;
 
 /**
- * SPEC.md, sections 4, 5 and 10: saving a confession. NothingIsLostTest covers
- * what happens when it can't be saved.
+ * SPEC.md, sections 4 and 10: saving a confession. NothingIsLostTest covers what happens when it
+ * can't be saved, and AnonymousTest what is saved with it.
  */
 class SendingTest extends TestCase
 {
@@ -27,22 +27,7 @@ class SendingTest extends TestCase
     {
         parent::setUp();
 
-        $this->visitor = (new Visitor($this))->logInWithGoogle('maria.santos@gmail.com')->writeAs('Secret Admirer');
-    }
-
-    public function test_it_saves_the_name_the_text_and_the_google_account(): void
-    {
-        $this->visitor->send('Salamat, Onin.')->assertExactJson(['saved' => true]);
-
-        $this->assertSame([
-            'preferred_name' => 'Secret Admirer',
-            'confession' => 'Salamat, Onin.',
-            // Only confessions from before the Google login have a code.
-            'code_hash' => null,
-            'google_id' => FakeGoogle::account('maria.santos@gmail.com')['sub'],
-            'google_name' => 'Maria Santos',
-            'google_email' => 'maria.santos@gmail.com',
-        ], Arr::except((array) DB::table('confessions')->sole(), ['id', 'confessed_at', 'submit_key']));
+        $this->visitor = (new Visitor($this))->writeAs('Secret Admirer');
     }
 
     /**
@@ -58,39 +43,44 @@ class SendingTest extends TestCase
         foreach (['/sent', '/mine'] as $page) {
             $this->visitor->get($page)
                 ->assertDontSee('<script>alert(1)</script>', false)
-                ->assertSee('<p class="slip-text" dir="auto">'.e(self::HOSTILE).'</p>', false);
+                ->assertSee('<p class="writing" dir="auto">'.e(self::HOSTILE).'</p>', false);
         }
     }
 
     /**
-     * SPEC.md, section 9. After that, the envelope is closed from the start.
+     * SPEC.md, section 9. The script shows it first, and then it's on Sent.
      */
-    public function test_the_white_copy_slides_into_the_envelope_only_right_after_sending(): void
+    public function test_a_note_slides_back_and_the_next_confession_gets_the_next_one(): void
     {
         foreach (['First', 'Second'] as $text) {
-            $this->visitor->send($text);
+            $quote = $this->assertSent($this->visitor->send($text));
 
-            $this->visitor->get('/sent')->assertSee('class="white-copy"', false);
-            $this->visitor->get('/sent')->assertSeeText($text)->assertDontSee('class="white-copy"', false);
+            $this->assertSame(Quotes::for(DB::table('confessions')->max('id')), $quote);
+            // Also when someone opens the page again.
+            foreach ([1, 2] as $time) {
+                $this->visitor->get('/sent')->assertSeeTextInOrder(['This slid back for you:', $quote]);
+            }
         }
+
+        $this->assertEqualsCanonicalizing(Quotes::ALL, array_map(Quotes::for(...), range(101, 100 + count(Quotes::ALL))));
     }
 
     public function test_a_retry_is_saved_once_and_other_text_is_always_saved(): void
     {
         $key = ['submit_key' => (string) Str::uuid()];
 
-        // The first answer got lost, so the same text is sent again.
-        $this->visitor->send('First', $key)->assertExactJson(['saved' => true]);
-        $this->visitor->send('First', $key)->assertExactJson(['saved' => true]);
+        // The first answer got lost, so the same text is sent again. It gets the same note too.
+        $quote = $this->assertSent($this->visitor->send('First', $key));
+        $this->assertSame($quote, $this->assertSent($this->visitor->send('First', $key)));
         $this->assertSaved(['First']);
 
         // An old page sends its key again with new text, and that answer gets lost too.
-        $this->visitor->send('Second', $key)->assertExactJson(['saved' => true]);
-        $this->visitor->send('Second', $key)->assertExactJson(['saved' => true]);
+        $this->assertSent($this->visitor->send('Second', $key));
+        $this->assertSent($this->visitor->send('Second', $key));
         $this->assertSaved(['First', 'Second']);
 
         // The same words again, on purpose, come with a key of their own.
-        $this->visitor->send('First')->assertExactJson(['saved' => true]);
+        $this->assertSent($this->visitor->send('First'));
         $this->assertSaved(['First', 'Second', 'First']);
     }
 
@@ -99,28 +89,10 @@ class SendingTest extends TestCase
         $key = ['submit_key' => (string) Str::uuid()];
         $this->visitor->send('Hello', $key);
 
-        $this->visitor->writeAs('Seatmate')->send('Hello', $key)->assertExactJson(['saved' => true]);
+        $this->assertSent($this->visitor->writeAs('Seatmate')->send('Hello', $key));
 
         $this->assertSaved(['Hello']);
-        $this->visitor->get('/sent')->assertSeeText('As Secret Admirer,');
-    }
-
-    /**
-     * An old page is still open when the next person on this phone logs in. Both of them get
-     * their own confession, even with the same words.
-     */
-    public function test_a_retry_from_another_account_is_a_confession_of_its_own(): void
-    {
-        $key = ['submit_key' => (string) Str::uuid()];
-        $this->visitor->send('Hello', $key)->assertExactJson(['saved' => true]);
-
-        $this->visitor->logInWithGoogle('ana@gmail.com')->writeAs('Seatmate')->send('Hello', $key)->assertExactJson(['saved' => true]);
-
-        $this->assertSame(
-            ['maria.santos@gmail.com', 'ana@gmail.com'],
-            DB::table('confessions')->orderBy('id')->pluck('google_email')->all(),
-        );
-        $this->visitor->get('/sent')->assertSeeText('As Seatmate,');
+        $this->visitor->get('/sent')->assertSeeTextInOrder(['Hello', 'Secret Admirer'])->assertDontSeeText('Seatmate');
     }
 
     /**
@@ -132,13 +104,12 @@ class SendingTest extends TestCase
         $longest = str_repeat("ñ😀ab\r\n", 1000);
 
         $this->visitor->send($longest.'x')->assertUnprocessable()->assertExactJson([
-            'refused' => "That's over 5,000 characters. Shorten it a little and send again.",
+            'refused' => "That's over 5,000 characters, too thick to fit under a door. Split it into two.",
             'isOpen' => true,
-            'isLoggedIn' => true,
         ]);
         $this->assertSaved([]);
 
-        $this->visitor->send($longest)->assertExactJson(['saved' => true]);
+        $this->assertSent($this->visitor->send($longest));
         $this->assertSaved([str_replace("\r\n", "\n", $longest)]);
     }
 
@@ -155,19 +126,18 @@ class SendingTest extends TestCase
 
         foreach (['', " \r\n\t ", $spaces, "\u{200B}\u{2800}", ['not text']] as $blank) {
             $this->visitor->send('', ['confession' => $blank])->assertUnprocessable()->assertExactJson([
-                'refused' => 'Write something first.',
+                'refused' => "The page is still blank. Even 'hi' counts.",
                 'isOpen' => true,
-                'isLoggedIn' => true,
             ]);
         }
 
-        $this->visitor->send('0')->assertExactJson(['saved' => true]);
+        $this->assertSent($this->visitor->send('0'));
         $this->assertSaved(['0']);
     }
 
     public function test_text_that_postgres_cannot_hold_is_cleaned_instead_of_failing(): void
     {
-        $this->visitor->send("broken \xFF and null \0 here")->assertExactJson(['saved' => true]);
+        $this->assertSent($this->visitor->send("broken \xFF and null \0 here"));
 
         $this->assertSaved(['broken ? and null  here']);
     }
@@ -182,31 +152,57 @@ class SendingTest extends TestCase
 
         $this->visitor->post('/write', $firstTab)->assertRedirect('/sent');
 
-        $this->visitor->get('/sent')->assertSeeText('As Secret Admirer,');
+        $this->visitor->get('/sent')->assertSeeTextInOrder(['From the first tab', 'Secret Admirer']);
+        $this->visitor->get('/mine')->assertSeeTextInOrder(['From the first tab', 'Secret Admirer', 'From the second tab', 'Seatmate']);
         $this->assertSame(
             ['From the second tab' => 'Seatmate', 'From the first tab' => 'Secret Admirer'],
             DB::table('confessions')->orderBy('id')->pluck('preferred_name', 'confession')->all(),
         );
     }
 
-    public function test_the_sent_page_shows_the_name_the_manila_time_and_how_to_read_it_later(): void
+    /**
+     * Some phones and apps throw cookies away while a page is still open. The name in the page
+     * makes up for that, so sending works, and so does reading it afterwards.
+     */
+    public function test_a_page_still_sends_after_the_browser_has_lost_its_cookies(): void
+    {
+        $page = $this->visitor->writeForm('From an old page');
+        $this->visitor->cookies = [];
+
+        $this->visitor->post('/write', $page)->assertRedirect('/sent');
+
+        $this->visitor->get('/sent')->assertSeeTextInOrder(['From an old page', 'Secret Admirer']);
+        $this->visitor->get('/mine')->assertSeeText('From an old page');
+    }
+
+    public function test_the_sent_page_shows_the_text_from_the_spec_in_order(): void
     {
         // Postgres sets the time, so check against its clock.
-        $this->visitor->send('Hello');
+        $quote = $this->assertSent($this->visitor->send('Hello'));
         $time = Carbon::parse(DB::table('confessions')->value('confessed_at'))->setTimezone('Asia/Manila');
 
         $this->visitor->get('/sent')
+            ->assertSee('<title>You said it | Say It to Onin</title>', false)
             ->assertSeeTextInOrder([
-                'Sent to ONIN.',
-                'As Secret Admirer, '.$time->format('j M Y, g:i A').'.',
-                'To read it later, log in with the same Google account and open My confessions.',
-                'Your preferred name', 'Secret Admirer', 'To', 'Onin', 'Date', $time->format('j M Y'),
-                'Confession', 'Hello',
-                'Your copy', 'My confessions',
-                'Write another',
+                'You said it.',
+                "That might not have been easy. It's under my door now, and a little less heavy on your side.",
+                'This slid back for you:',
+                $quote,
+                'Screenshot it for the days you doubt it.',
+                'Knock again',
                 'My confessions',
+                'What happens next',
+                'I find it on my floor.',
+                'I read it. Probably twice.',
+                'I wonder who you are. Forever.',
+                "I can't write back, because I won't know where to send it.",
+                'What you said',
+                'Hello',
+                'Secret Admirer',
+                $time->format('j M Y, g:i A'),
             ])
-            ->assertDontSeeText(['contact you', 'maria.santos@gmail.com']);
+            // Someone stands behind the door.
+            ->assertSee('<div class="light has-feet"', false);
     }
 
     /**
@@ -217,7 +213,7 @@ class SendingTest extends TestCase
         $this->visitor->send('Hello');
         $this->visitor->writeAs('Seatmate');
 
-        $this->visitor->get('/sent')->assertSeeText('As Secret Admirer,')->assertDontSeeText('Seatmate');
+        $this->visitor->get('/sent')->assertSeeText(['Hello', 'Secret Admirer'])->assertDontSeeText('Seatmate');
     }
 
     public function test_there_is_no_sent_page_before_anything_is_sent(): void
@@ -228,64 +224,44 @@ class SendingTest extends TestCase
     /**
      * Check 12.
      */
-    public function test_while_switched_off_nothing_new_is_saved_and_my_confessions_still_works(): void
+    public function test_while_the_door_is_shut_nothing_new_is_saved_and_my_confessions_still_works(): void
     {
+        $shut = "The door is shut for now. I'm not taking new confessions.";
         $sent = ['submit_key' => (string) Str::uuid()];
-        $this->visitor->send('Before the switch', $sent);
+        $quote = $this->assertSent($this->visitor->send('Before it was shut', $sent));
 
         DB::table('site_settings')->update(['is_open' => false]);
 
-        $this->visitor->send('After the switch')->assertForbidden()->assertExactJson([
-            'refused' => "Onin isn't taking new confessions right now.",
-            'isOpen' => false,
-            'isLoggedIn' => true,
-        ]);
+        $this->visitor->send('After it was shut')->assertForbidden()->assertExactJson(['refused' => $shut, 'isOpen' => false]);
 
         // As an ordinary form post, the text comes back, so the sender can copy it.
-        $this->visitor->post('/write', $this->visitor->writeForm('After the switch'))
+        $this->visitor->post('/write', $this->visitor->writeForm('After it was shut'))
             ->assertForbidden()
-            ->assertSeeText("Onin isn't taking new confessions right now.")
-            ->assertDontSeeText('Yes, send it')
-            ->assertSee("\nAfter the switch</textarea>", false);
+            ->assertSeeText($shut)
+            ->assertDontSeeText('Let it go')
+            ->assertSee("\nAfter it was shut</textarea>", false);
 
-        // This one did get through before the switch, so don't say it didn't.
-        $this->visitor->send('Before the switch', $sent)->assertExactJson(['saved' => true]);
+        // This one did get through before that, so don't say it didn't.
+        $this->assertSame($quote, $this->assertSent($this->visitor->send('Before it was shut', $sent)));
 
-        $this->assertSaved(['Before the switch']);
-        $this->visitor->get('/mine')->assertOk()->assertSeeText('Before the switch');
+        $this->assertSaved(['Before it was shut']);
+        $this->visitor->get('/mine')->assertOk()->assertSeeText('Before it was shut');
 
         DB::table('site_settings')->update(['is_open' => true]);
-        $this->visitor->send('Switched on again')->assertExactJson(['saved' => true]);
+        $this->assertSent($this->visitor->send('Open again'));
     }
 
     /**
-     * Check 29. The page is still open, but the login is over, or it's another person's now.
+     * Returns the note that slides back.
      */
-    public function test_a_page_sends_only_for_the_account_it_shows(): void
+    private function assertSent(TestResponse $answer): string
     {
-        $loggedOut = [
-            'refused' => "You're logged out. Your message is still here. Log in again, then send it.",
-            'isOpen' => true,
-            'isLoggedIn' => false,
-        ];
-        $page = $this->visitor->writeForm('From Maria');
+        $quote = $answer->assertOk()->json('quote');
 
-        $this->visitor->post('/logout');
-        $this->visitor->send('', $page)->assertUnauthorized()->assertExactJson($loggedOut);
-        // Someone without a login who leaves the account out, or makes one up.
-        $this->visitor->send('', ['account' => null] + $page)->assertUnauthorized();
-        $this->visitor->send('', ['account' => ''] + $page)->assertUnauthorized();
+        $answer->assertExactJson(['saved' => true, 'quote' => $quote]);
+        $this->assertContains($quote, Quotes::ALL);
 
-        $this->visitor->logInWithGoogle('ana@gmail.com')->writeAs('Seatmate');
-        $this->visitor->send('', $page)->assertUnauthorized()->assertExactJson($loggedOut);
-        $this->visitor->send('', ['account' => ['ana@gmail.com']] + $page)->assertUnauthorized();
-        $this->assertSaved([]);
-
-        // Maria logs in again in another tab. The first page works again, name and all.
-        $this->visitor->logInWithGoogle('maria.santos@gmail.com');
-        $this->visitor->send('', $page)->assertExactJson(['saved' => true]);
-        $this->assertSaved(['From Maria']);
-        $this->visitor->get('/sent')->assertSeeText('As Secret Admirer,');
+        return $quote;
     }
 
     /**

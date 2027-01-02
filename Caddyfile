@@ -11,7 +11,7 @@
 		level ERROR
 		format filter {
 			wrap console
-			# Who asked for the page, with which browser, and the address with Google's code in it.
+			# Who asked for the page, and with which browser.
 			request delete
 		}
 	}

@@ -3,7 +3,7 @@
     "short_name": "Say It to Onin",
     "start_url": "/",
     "display": "browser",
-    "background_color": "#FFFFFF",
+    "background_color": "#CF1020",
     "theme_color": "#CF1020",
     "icons": [
         { "src": "/logo/icon-192.png", "sizes": "192x192", "type": "image/png" },

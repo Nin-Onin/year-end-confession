@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\WriteController;
+use App\Http\Middleware\ForgetGoogle;
 use App\Http\Middleware\KeepSessionSmall;
 use App\Http\Middleware\OnlyHttps;
 use App\Http\Middleware\PreventForgery;
@@ -18,7 +19,7 @@ use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 // Error traces are written to the log, so leave out the values that were passed
-// to each function. One of them could be a name, an email address or a confession.
+// to each function. One of them could be a name, a key or a confession.
 ini_set('zend.exception_ignore_args', '1');
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -33,7 +34,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append(OnlyHttps::class);
         $middleware->replace(TrustProxies::class, TrustRailway::class);
 
-        $middleware->web(replace: [
+        $middleware->web(append: ForgetGoogle::class, replace: [
             StartSession::class => KeepSessionSmall::class,
             PreventRequestForgery::class => PreventForgery::class,
         ]);
@@ -51,8 +52,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Every error goes to the site's own log, and "false" keeps it from anything else that
         // collects errors. Some hosts do that by themselves, such as Laravel Cloud, together with
-        // the visitor's IP address and browser and the address with Google's code in it
-        // (SPEC.md, section 5).
+        // the visitor's IP address and browser (SPEC.md, section 5).
         $exceptions->report(function (Throwable $e): bool {
             $cause = $e;
 

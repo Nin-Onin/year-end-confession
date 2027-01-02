@@ -15,7 +15,7 @@ use Symfony\Component\HttpFoundation\IpUtils;
  */
 final class FailedLogins
 {
-    public const TOO_MANY = 'Too many failed logins. Wait '.self::MINUTES.' minutes and try again.';
+    public const TOO_MANY = 'Too many wrong keys. Wait '.self::MINUTES.' minutes and try again.';
 
     private const ALLOWED = 5;
 

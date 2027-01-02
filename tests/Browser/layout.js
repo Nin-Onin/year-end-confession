@@ -6,8 +6,8 @@ import { expect, test } from './site.js';
  * hard to tap, and pages that scroll sideways.
  */
 
-/** The background of the page in each theme (SPEC.md, section 8). */
-export const WALL = { light: 'rgb(255, 255, 255)', dark: 'rgb(19, 19, 19)' };
+/** The color of the door with the lights on and off (SPEC.md, section 8). */
+export const DOOR = { light: 'rgb(207, 16, 32)', dark: 'rgb(74, 10, 17)' };
 
 // Check 17, and both sides of each width where the layout changes.
 export const WIDTHS = [320, 360, 390, 430, 699, 700, 768, 899, 900, 1024, 1440];
@@ -22,12 +22,15 @@ const WIDTHS_WITH_LARGE_TEXT = [320, 360, 700, 900];
 export async function check(page, name) {
     const browser = test.info().project.name;
 
-    for (const [theme, wall] of Object.entries(WALL)) {
+    // A button is a little smaller while a finger is on it.
+    await page.waitForFunction(() => !document.querySelector('.button:active'));
+
+    for (const [theme, door] of Object.entries(DOOR)) {
         await page.emulateMedia({ colorScheme: theme });
 
         for (const width of WIDTHS) {
             await page.setViewportSize({ width, height: 640 });
-            expect(await page.evaluate(problems, wall), `${name} at ${width} px in ${theme}`).toEqual([]);
+            expect(await page.evaluate(problems, door), `${name} at ${width} px in ${theme}`).toEqual([]);
 
             if (PICTURES.includes(width)) {
                 const path = `test-results/screens/${name}-${width}-${theme}-${browser}.png`;
@@ -41,7 +44,7 @@ export async function check(page, name) {
 
     for (const width of WIDTHS_WITH_LARGE_TEXT) {
         await page.setViewportSize({ width, height: 640 });
-        expect(await page.evaluate(problems, WALL.light), `${name} at ${width} px with large text`).toEqual([]);
+        expect(await page.evaluate(problems, DOOR.light), `${name} at ${width} px with large text`).toEqual([]);
     }
 
     // The phone from playwright.config.js again.
@@ -52,7 +55,7 @@ export async function check(page, name) {
 const setTextSize = (page, size) => page.evaluate((size) => (document.documentElement.style.fontSize = size), size);
 
 /** Runs in the page. Returns everything that is wrong with it. */
-function problems(wall) {
+function problems(door) {
     const found = [];
     const width = document.documentElement.clientWidth;
     const describe = (element) => {
@@ -62,8 +65,8 @@ function problems(wall) {
     };
     // On a wide screen, the class "phone:sr-only" is switched off.
     const isForScreenReaders = (element) => element && getComputedStyle(element).position === 'absolute';
-    // The pop-up after sending lies over the whole page, and "Delete this?" on Onin's page
-    // over the row under it.
+    // The door after sending lies over the whole page, and the question before deleting over the
+    // row under it.
     const popUp = document.querySelector('[role="dialog"]:not([hidden])');
     const question = document.querySelector('details[open].delete form');
     const isCovered = (element) => {
@@ -88,10 +91,10 @@ function problems(wall) {
     const pictures = all.filter((element) => element.matches('img'));
     const withWords = all.filter((element) => [...element.childNodes].some((node) => node.nodeType === 3 && /\S/.test(node.data)));
 
-    // While someone writes, "Send to ONIN" floats above the page. At the end it's in its place.
+    // While someone writes, the button to send floats above the page. At the end it's in its place.
     window.scrollTo(0, document.documentElement.scrollHeight);
 
-    if (getComputedStyle(document.documentElement).backgroundColor !== wall) {
+    if (getComputedStyle(document.documentElement).backgroundColor !== door) {
         found.push('the page is in the wrong theme');
     }
     if (document.documentElement.scrollWidth > width) {
@@ -113,7 +116,9 @@ function problems(wall) {
     }
 
     for (const picture of pictures) {
-        const { width, height } = picture.getBoundingClientRect();
+        // Without the red edge around the logo.
+        const edges = picture.offsetWidth - picture.clientWidth;
+        const [width, height] = ['width', 'height'].map((side) => picture.getBoundingClientRect()[side] - edges);
 
         // More than a pixel away from its own shape.
         if (Math.abs(width - (height * picture.naturalWidth) / picture.naturalHeight) > 1) {
@@ -145,8 +150,7 @@ function problems(wall) {
 
     for (const control of controls) {
         const { left, right, top, bottom, height } = control.getBoundingClientRect();
-        // Buttons that share their lines, like the boxes of a slip, touch each other. So they
-        // have to be bigger.
+        // Buttons that share their lines of 2 px touch each other. So they have to be bigger.
         const group = control.closest('.cells');
 
         if (height < (group ? 48 : 44)) {
@@ -162,7 +166,7 @@ function problems(wall) {
             const area = other.getBoundingClientRect();
             // Two other controls need 8 px between them, or a thumb hits the wrong one.
             const isInTheGroup = group !== null && group === other.closest('.cells');
-            const gap = controls.includes(other) && !isInTheGroup ? 7 : -1;
+            const gap = !controls.includes(other) ? -1 : isInTheGroup ? -3 : 7;
             const isTooClose =
                 left < area.right + gap && right > area.left - gap && top < area.bottom + gap && bottom > area.top - gap;
 
@@ -175,12 +179,11 @@ function problems(wall) {
     return found;
 
     /**
-     * The words and numbers in this element, up to the longest word of the site itself.
-     * Longer ones, links and the ids in the tests' own texts may break.
+     * The words and numbers in this element, up to the longest words of the site itself.
+     * Longer ones and links may break.
      */
     function wordsIn(element) {
-        const mustStayWhole = (word) =>
-            word.replace(/[.,:?!]+$/, '').length <= 'confessions'.length && !word.includes('/');
+        const mustStayWhole = (word) => /^(instructions|[^/]{1,11})[.,:?!]*$/.test(word);
 
         return [...element.childNodes]
             .filter((node) => node.nodeType === 3)
@@ -202,11 +205,6 @@ function problems(wall) {
     }
 
     function colorBehind(element) {
-        // The word on the envelope lies on a drawing.
-        if (element.matches('.envelope-front p')) {
-            return getComputedStyle(element.parentElement.querySelector('.pocket')).fill;
-        }
-
         const { backgroundColor } = getComputedStyle(element);
 
         return backgroundColor === 'rgba(0, 0, 0, 0)' ? colorBehind(element.parentElement) : backgroundColor;

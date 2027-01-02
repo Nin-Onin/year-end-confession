@@ -26,11 +26,12 @@ class ErrorPagesTest extends TestCase
     public function test_page_not_found(): void
     {
         // The last one takes only forms, so opening it by hand is refused.
-        foreach (['/no-such-page' => 404, '/pictures/1' => 404, '/logout' => 405] as $path => $status) {
+        foreach (['/no-such-page' => 404, '/pictures/1' => 404, '/mine/hide' => 405] as $path => $status) {
             $this->assertShows(
                 $this->get($path)->assertStatus($status),
-                'Page not found',
-                'There is nothing at this address. Check the link and try again.',
+                'Wrong door.',
+                'Nobody lives at this address. Check the link, or come and knock on mine.',
+                "Take me to Onin's door",
             );
         }
     }
@@ -41,17 +42,13 @@ class ErrorPagesTest extends TestCase
 
         $response = $this->get('/_test/error')->assertStatus(500);
 
-        $this->assertShows($response, 'Something went wrong', "It isn't your fault. Wait a few minutes and try again.");
+        $this->assertShowsThatTheDoorIsStuck($response);
         $response->assertDontSee(['Salamat, Onin.', 'RuntimeException']);
     }
 
     public function test_the_same_page_shows_when_the_database_is_down(): void
     {
-        $this->assertShows(
-            $this->get('/')->assertStatus(500),
-            'Something went wrong',
-            "It isn't your fault. Wait a few minutes and try again.",
-        );
+        $this->assertShowsThatTheDoorIsStuck($this->get('/')->assertStatus(500));
     }
 
     /**
@@ -63,17 +60,28 @@ class ErrorPagesTest extends TestCase
 
         $this->assertShows(
             $this->get('/_test/expired')->assertStatus(419),
-            'This page has expired',
-            'It was open for too long. Go to the first page and start again.',
+            'You stood here too long.',
+            'This page fell asleep while you were thinking. Go back to my door and start again.',
+            'Knock again',
         );
     }
 
-    private function assertShows(TestResponse $response, string $title, string $text): void
+    private function assertShowsThatTheDoorIsStuck(TestResponse $response): void
+    {
+        $this->assertShows(
+            $response,
+            'The door is stuck.',
+            "It's not you, it's the hinges. Give it a few minutes, then try again.",
+            'Try the door again',
+        );
+    }
+
+    private function assertShows(TestResponse $response, string $title, string $text, string $button): void
     {
         $response
             ->assertSee("<title>{$title} | Say It to Onin</title>", false)
             ->assertSee("<h1>{$title}</h1>", false)
-            ->assertSeeTextInOrder([$title, $text, 'Go to the first page'])
-            ->assertSee('<a href="/" class="button button-main phone:w-full">Go to the first page</a>', false);
+            ->assertSeeTextInOrder([$title, $text, $button])
+            ->assertSee('<a href="/" class="button button-main mt-7">'.e($button).'</a>', false);
     }
 }

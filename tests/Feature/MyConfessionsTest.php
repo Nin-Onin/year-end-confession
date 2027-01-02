@@ -2,159 +2,196 @@
 
 namespace Tests\Feature;
 
-use App\Confessions\Confessions;
-use App\Confessions\Sender;
+use App\Confessions\MyNames;
+use Illuminate\Cookie\CookieValuePrefix;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Tests\FakeGoogle;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 use Tests\Visitor;
 
 /**
- * SPEC.md, sections 4 and 5: only the sender can read a confession, besides Onin.
+ * SPEC.md, sections 4 and 5: a confession opens only in the browser that sent it, besides for
+ * Onin.
  */
 class MyConfessionsTest extends TestCase
 {
     use RefreshDatabase;
+
+    private const NOTHING = 'Nothing here yet. Your secrets are still yours.';
 
     /**
      * Checks 2 and 4.
      */
     public function test_two_people_with_the_same_name_never_see_each_other(): void
     {
-        $ana = (new Visitor($this))->logInWithGoogle('ana@gmail.com')->writeAs('Secret Admirer');
-        $ben = (new Visitor($this))->logInWithGoogle('ben@gmail.com')->writeAs('Secret Admirer');
-        $ana->send('From Ana')->assertExactJson(['saved' => true]);
-        $ben->send('From Ben')->assertExactJson(['saved' => true]);
+        $ana = (new Visitor($this))->writeAs('Secret Admirer');
+        $ben = (new Visitor($this))->writeAs('Secret Admirer');
+        $ana->send('From Ana')->assertOk();
+        $ben->send('From Ben')->assertOk();
 
-        $ana->get('/mine')->assertSeeText('From Ana')->assertDontSee(['From Ben', 'ben@gmail.com']);
-        $ben->get('/mine')->assertSeeText('From Ben')->assertDontSee(['From Ana', 'ana@gmail.com']);
+        $ana->get('/mine')->assertSeeText('From Ana')->assertDontSee('From Ben');
+        $ben->get('/mine')->assertSeeText('From Ben')->assertDontSee('From Ana');
 
-        // Someone new types the same name and sends nothing.
+        // Someone new makes up the same name and sends nothing.
         (new Visitor($this))->writeAs('Secret Admirer')->get('/mine')
-            ->assertSeeTextInOrder(['Nothing sent with this account yet.', 'Message to Onin'])
+            ->assertSeeTextInOrder(['My confessions', self::NOTHING, 'Sent one before? It only opens in the browser you used.', 'Knock on my door'])
             ->assertDontSee(['From Ana', 'From Ben']);
+        $this->assertSame(2, DB::table('confessions')->count());
     }
 
     /**
      * Check 3.
      */
-    public function test_the_same_account_opens_the_same_confessions_in_another_browser(): void
+    public function test_everything_from_one_browser_is_together_whatever_the_name(): void
     {
-        (new Visitor($this))->logInWithGoogle('maria@gmail.com')->writeAs('Secret Admirer')->send('Salamat, Onin.');
+        $visitor = new Visitor($this);
 
-        $fresh = new Visitor($this);
-        $fresh->get('/mine')
-            ->assertSeeTextInOrder(['Log in to read what you sent.', 'Continue with Google'])
-            ->assertDontSee(['Salamat', 'Secret Admirer']);
-        $fresh->logInWithGoogle('maria@gmail.com')->get('/mine')->assertSeeText(['Secret Admirer', 'Salamat, Onin.']);
+        foreach (['Secret Admirer' => 'First', 'Seatmate' => 'Second', 'Ghost of Room 204' => 'Third'] as $name => $confession) {
+            $visitor->writeAs($name)->send($confession);
+        }
+        // Back to a name from before.
+        $visitor->writeAs('Secret Admirer')->send('Fourth');
 
-        // The name from last time is filled in, so nobody has to remember it.
-        $fresh->get('/name')->assertSee('value="Secret Admirer"', false);
-        (new Visitor($this))->logInWithGoogle('ana@gmail.com')->get('/name')->assertSee('value=""', false);
-    }
+        $visitor->get('/mine')
+            ->assertSeeTextInOrder([
+                'My confessions',
+                "Everything you slipped under my door from this browser. There's no account, so nobody can open them anywhere else.",
+                'Fourth', 'Secret Admirer',
+                'Third', 'Ghost of Room 204',
+                'Second', 'Seatmate',
+                'First', 'Secret Admirer',
+                'Sharing this phone? Hide these.',
+            ])
+            ->assertDontSeeText(self::NOTHING);
 
-    /**
-     * SPEC.md, section 5: an email address can change or move to another person. The ID
-     * number of the account can't.
-     */
-    public function test_the_id_number_of_the_account_counts_and_not_the_email(): void
-    {
-        $maria = FakeGoogle::account('maria@gmail.com')['sub'];
-        $this->save('From Maria, before a new email', $maria, 'maria.santos@gmail.com');
-        $this->save('From the one who had this email before', '7', 'maria@gmail.com');
-
-        (new Visitor($this))->logInWithGoogle('maria@gmail.com')->get('/mine')
-            ->assertSeeText('From Maria, before a new email')
-            ->assertDontSeeText('From the one who had this email before');
+        // In any other browser there's nothing.
+        (new Visitor($this))->get('/mine')->assertSeeText(self::NOTHING)->assertDontSee(['First', 'Secret Admirer']);
     }
 
     public function test_confessions_show_newest_first_with_their_names_in_manila_time(): void
     {
-        $visitor = (new Visitor($this))->logInWithGoogle('maria@gmail.com');
-        $id = FakeGoogle::account('maria@gmail.com')['sub'];
+        $visitor = new Visitor($this);
+
+        foreach (['Seatmate', 'Secret Admirer'] as $name) {
+            $visitor->writeAs($name)->send('Today');
+        }
+        $keys = DB::table('confessions')->pluck('code_hash', 'preferred_name');
 
         foreach ([
             ['Seatmate', 'First', '2026-12-26 16:30:00+00'],
             ['Secret Admirer', 'Second', '2026-12-27 01:00:00+00'],
-            ['Secret Admirer', 'Third', '2026-12-27 13:14:00+00'],
-            ['Seatmate', 'Fourth', '2027-06-01 04:05:00+00'],
+            ['Seatmate', 'Third', '2099-06-01 04:05:00+00'],
         ] as [$name, $confession, $time]) {
-            $this->save($confession, $id, 'maria@gmail.com', $name, $time);
+            DB::table('confessions')->insert([
+                'preferred_name' => $name,
+                'confession' => $confession,
+                'confessed_at' => $time,
+                'code_hash' => $keys[$name],
+                'submit_key' => (string) Str::uuid(),
+            ]);
         }
 
-        $page = $visitor->get('/mine')->assertSeeTextInOrder([
-            'My confessions',
-            'Your preferred name', 'Seatmate',
-            '1 Jun 2027, 12:05 PM', 'Fourth',
-            // Two in a row under one name are on one copy.
-            'Your preferred name', 'Secret Admirer',
-            '27 Dec 2026, 9:14 PM', 'Third',
-            '27 Dec 2026, 9:00 AM', 'Second',
-            // The newest comes first, so an earlier name can come back.
-            'Your preferred name', 'Seatmate',
+        $visitor->get('/mine')->assertSeeTextInOrder([
+            'Third', 'Seatmate', '1 Jun 2099, 12:05 PM',
+            'Today', 'Secret Admirer',
+            'Today', 'Seatmate',
+            'Second', 'Secret Admirer', '27 Dec 2026, 9:00 AM',
             // Still the 26th in UTC.
-            '27 Dec 2026, 12:30 AM', 'First',
-        ])->getContent();
-
-        $this->assertSame(3, substr_count($page, '<p class="slip-label">Your preferred name</p>'));
+            'First', 'Seatmate', '27 Dec 2026, 12:30 AM',
+        ]);
     }
 
-    /**
-     * Before the login too, and before the first message.
-     */
-    public function test_the_back_arrow_leads_to_the_first_page_and_log_out_is_only_there(): void
+    public function test_the_back_arrow_leads_to_the_first_page(): void
     {
-        $visitor = new Visitor($this);
+        $visitor = (new Visitor($this))->writeAs('Seatmate');
         $pages = [$visitor->get('/mine')];
-        $visitor->logInWithGoogle('maria@gmail.com')->writeAs('Seatmate');
-        $pages[] = $visitor->get('/mine');
         $visitor->send('Hello');
         $pages[] = $visitor->get('/mine');
 
         foreach ($pages as $page) {
-            $page->assertOk()
-                ->assertSee('<a href="/" class="button back" aria-label="Back">', false)
-                ->assertDontSeeText(['Logged in as', 'maria@gmail.com', 'Log out']);
+            $page->assertOk()->assertSee('<a href="/" class="button back" aria-label="Back">', false);
         }
     }
 
     /**
-     * The Sent page looks up the text it shows.
+     * Check 13, for a shared phone. Onin still has everything.
      */
-    public function test_the_text_of_a_confession_opens_only_for_its_sender(): void
+    public function test_hiding_takes_the_keys_out_of_the_browser_and_deletes_nothing(): void
     {
-        (new Visitor($this))->logInWithGoogle('maria@gmail.com')->writeAs('Seatmate')->send('Salamat, Onin.');
-        $id = DB::table('confessions')->value('id');
-
-        foreach (['maria@gmail.com' => 'Salamat, Onin.', 'ana@gmail.com' => null] as $email => $text) {
-            $account = FakeGoogle::account($email);
-            $sender = Sender::loggedIn($account['sub'], $account['name'], $account['email']);
-
-            $this->assertSame($text, app(Confessions::class)->textOf($sender, $id));
-        }
-    }
-
-    /**
-     * Check 13. GoogleLoginTest covers the other pages.
-     */
-    public function test_logging_out_hides_everything_and_the_same_account_brings_it_back(): void
-    {
-        $visitor = (new Visitor($this))->logInWithGoogle('maria@gmail.com')->writeAs('Secret Admirer');
+        $visitor = (new Visitor($this))->writeAs('Secret Admirer');
         $visitor->send('Salamat, Onin.');
 
-        $visitor->post('/logout')->assertRedirect('/');
-        $visitor->get('/mine')
-            ->assertSeeText('Log in to read what you sent.')
-            ->assertDontSee(['Salamat', 'maria@gmail.com', 'Secret Admirer', 'Log out']);
-        $this->assertSame(1, DB::table('confessions')->count());
+        $visitor->get('/mine')->assertSeeTextInOrder([
+            'Sharing this phone? Hide these.',
+            "They'll be gone from this browser for good. I'll still have them.",
+            'Yes, hide them',
+        ]);
+        $visitor->post('/mine/hide')->assertRedirect('/mine');
 
-        $visitor->logInWithGoogle('maria@gmail.com')->get('/mine')->assertSeeText(['Secret Admirer', 'Salamat, Onin.']);
+        $this->assertArrayNotHasKey(MyNames::COOKIE, $visitor->cookies);
+        $visitor->get('/mine')->assertSeeText(self::NOTHING)->assertDontSee(['Salamat', 'Secret Admirer']);
+        $visitor->get('/sent')->assertRedirect('/');
+        $visitor->get('/write')->assertRedirect('/');
+        $visitor->get('/name')->assertDontSee('Secret Admirer');
+
+        // The same name again is a new one, with a new key.
+        $visitor->writeAs('Secret Admirer')->get('/mine')->assertSeeText(self::NOTHING);
+        $this->assertSame('Salamat, Onin.', DB::table('confessions')->value('confession'));
     }
 
     /**
-     * Otherwise the Back button could show them again after logging out.
+     * Browsers drop a cookie over 4 KB without a word, and every key would go with it.
+     */
+    public function test_someone_with_many_long_names_keeps_the_newest_ones(): void
+    {
+        $visitor = new Visitor($this);
+
+        for ($i = 10; $i < 40; $i++) {
+            $visitor->writeAs(str_repeat('😀', 38).$i)->send("Number {$i}")->assertOk();
+        }
+
+        $this->assertLessThan(4000, strlen(MyNames::COOKIE.'='.$visitor->cookies[MyNames::COOKIE]));
+        $visitor->get('/mine')->assertSeeTextInOrder(['Number 39', 'Number 38', 'Number 37', 'Number 36'])->assertDontSeeText('Number 10');
+        $this->assertSame(30, DB::table('confessions')->count());
+    }
+
+    /**
+     * Nobody can get at someone else's confessions with a cookie they wrote themselves, and a
+     * broken one breaks nothing.
+     */
+    #[DataProvider('madeUpCookies')]
+    public function test_a_made_up_cookie_opens_nothing(string $value, bool $isEncrypted = true): void
+    {
+        (new Visitor($this))->writeAs('Secret Admirer')->send('Salamat, Onin.');
+        $encrypter = $this->app->make('encrypter');
+        $visitor = new Visitor($this);
+        $visitor->cookies[MyNames::COOKIE] = $isEncrypted
+            ? $encrypter->encrypt(CookieValuePrefix::create(MyNames::COOKIE, $encrypter->getKey()).$value, false)
+            : $value;
+
+        $visitor->get('/mine')->assertOk()->assertSeeText(self::NOTHING)->assertDontSee('Salamat');
+        $visitor->get('/write')->assertRedirect('/');
+        $visitor->writeAs('Seatmate')->get('/write')->assertSeeText('Seatmate who?');
+    }
+
+    /**
+     * @return array<string, array{0: string, 1?: bool}>
+     */
+    public static function madeUpCookies(): array
+    {
+        return [
+            'not encrypted' => ['[["Secret Admirer","aaaaaaaaaaaaaaaaaaaaaa"]]', false],
+            'no list' => ['"Secret Admirer"'],
+            'broken' => ['[["Secret Admirer"'],
+            'without a key' => ['[["Secret Admirer"]]'],
+            'with a key of the wrong kind' => ['[["Secret Admirer","%"],["Secret Admirer",["a"]],[["a"],"aaaaaaaaaaaaaaaaaaaaaa"],5,null]'],
+        ];
+    }
+
+    /**
+     * Otherwise the Back button could show them again after hiding them.
      */
     public function test_browsers_are_told_not_to_keep_personal_pages(): void
     {
@@ -164,17 +201,5 @@ class MyConfessionsTest extends TestCase
         foreach (['/', '/name', '/write', '/sent', '/mine'] as $page) {
             $this->assertStringContainsString('no-store', $visitor->get($page)->assertOk()->headers->get('Cache-Control'));
         }
-    }
-
-    private function save(string $confession, string $id, string $email, string $name = 'Seatmate', string $time = 'now()'): void
-    {
-        DB::table('confessions')->insert([
-            'preferred_name' => $name,
-            'confession' => $confession,
-            'confessed_at' => $time,
-            'google_id' => $id,
-            'google_email' => $email,
-            'submit_key' => (string) Str::uuid(),
-        ]);
     }
 }

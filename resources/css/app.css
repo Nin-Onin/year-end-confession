@@ -1,6 +1,6 @@
 /*
- * The look of the site: a printed message slip with a white copy and a pink one (SPEC.md,
- * section 8). The colors of both themes are in tailwind.config.js.
+ * The look of the site: Onin's closed door (SPEC.md, section 8). The colors, with the lights on
+ * and off, are in tailwind.config.js.
  */
 
 /* Pages load the file with the Latin letters. The other two load only when someone
@@ -11,13 +11,13 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Everything people type or receive. The package has this rule too, but without the quotes
+/* The one handwriting for everybody. The package has this rule too, but without the quotes
    around "woff2", and older browsers skip a font that is written like that. */
 @font-face {
-    font-family: 'Courier Prime';
-    font-weight: 400;
+    font-family: 'Shantell Sans';
+    font-weight: 500;
     font-display: swap;
-    src: url('@fontsource/courier-prime/files/courier-prime-latin-400-normal.woff2') format('woff2');
+    src: url('@fontsource/shantell-sans/files/shantell-sans-latin-500-normal.woff2') format('woff2');
 }
 
 @layer base {
@@ -27,39 +27,56 @@
     }
 
     html {
-        @apply bg-page;
-        /* The space at both sides of the page. Someone who sets very large text needs that
-           room for words, so spaces like this one never take more than a small part of the
-           screen. At the usual size, that makes no difference. */
-        --edge: min(1rem, 5vw);
+        @apply bg-door;
+        /* Someone who sets very large text needs the room at the sides for words. So spaces like
+           these never take more than a small part of the screen. At the usual size, that makes no
+           difference. */
+        --edge: min(0.625rem, 3vw);
+        --molding: min(0.5rem, 2.5vw);
+        --inside: min(1.125rem, 4.5vw);
+        /* The line around what the keyboard is on. It lies on the door and not on the button, so it
+           has the color of the text there. */
+        --focus: var(--on-door);
     }
 
     /* 17 px text, inputs included. iPhones zoom in on an input with less than 16. */
     body {
-        @apply flex flex-col text-ink;
-        /* So the end of a short page is at the end of the screen. */
+        @apply flex flex-col text-on-door;
+        /* So the floor of a short page is at the end of the screen. */
         min-height: 100vh;
         min-height: 100svh;
         font-size: 1.0625rem;
-        line-height: 1.55;
+        line-height: 1.5;
         /* Breaks a long word or link, so it can't push the page sideways. Not "anywhere",
            which also lets a box beside another one shrink to the width of one letter. */
         overflow-wrap: break-word;
     }
 
     main {
+        display: grid;
         flex: 1 0 auto;
-        padding-block: 2rem 3rem;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* Painted on the door, in the widest and heaviest letters of the logo's own family. */
+    h1,
+    h2 {
+        font-stretch: 125%;
+        font-weight: 900;
+        line-height: 0.98;
+        letter-spacing: -0.03em;
+        /* So the last line isn't a single word. Older browsers skip this. */
+        text-wrap: balance;
     }
 
     h1 {
-        font-size: clamp(min(2.1rem, 13vw), 4.4vw, 3.7rem);
-        font-stretch: 94%;
-        font-weight: 800;
-        line-height: 1;
-        letter-spacing: -0.022em;
-        /* So the last line isn't a single word. Older browsers skip this. */
-        text-wrap: balance;
+        font-size: min(2.5rem, 10vw);
+    }
+
+    h2 {
+        font-size: min(1.5rem, 7.4vw);
+        line-height: 1.08;
+        letter-spacing: -0.02em;
     }
 
     p {
@@ -81,133 +98,116 @@
         }
     }
 
+    summary {
+        cursor: pointer;
+    }
+
+    b {
+        font-weight: 700;
+    }
+
     input,
     textarea {
-        caret-color: var(--ink);
+        caret-color: var(--door);
     }
 
     input::placeholder,
     textarea::placeholder {
-        color: var(--soft);
+        color: var(--hint);
         opacity: 1;
     }
 
     ::selection {
-        background: var(--ink);
-        color: var(--page);
+        background: var(--light);
+        color: var(--ink);
     }
 
     /* A rule of its own, because early iOS 15 doesn't know it and drops the whole rule.
        Its own ring shows there. */
     :focus-visible {
-        outline: 3px solid var(--ink);
+        outline: 3px solid var(--focus);
         outline-offset: 3px;
     }
 
     @screen tablet {
+        html {
+            --edge: min(1.25rem, 3vw);
+            --molding: min(0.75rem, 2vw);
+            --inside: min(2rem, 4.5vw);
+        }
+
         body {
             font-size: 1.125rem;
         }
-    }
 
-    /* The longest question, on Write. On a phone, the box to write in has to start on the
-       first screen, so from 360 px the question has only two lines. */
-    @screen phone {
-        h1.long-heading {
-            font-size: clamp(min(1.7rem, 12vw), 7.6vw, 1.85rem);
+        h1 {
+            font-size: min(4rem, 7vw);
+        }
+
+        h2 {
+            font-size: min(1.75rem, 4vw);
         }
     }
 
     @screen desktop {
         html {
-            --edge: min(2rem, 5vw);
+            --molding: min(0.75rem, 1.4vw);
+            --inside: min(2rem, 3vw);
         }
 
-        main {
-            padding-block: 4.5rem 5rem;
-        }
-
-        /* Very large words have less room here, beside the slip. */
         h1 {
-            font-size: clamp(min(2.1rem, 6vw), 4.4vw, 3.7rem);
+            font-size: min(4rem, 5vw);
+        }
+
+        h2 {
+            font-size: min(1.75rem, 2.9vw);
         }
     }
 }
 
-/* What every page uses. */
+/* The door. */
 @layer components {
     .frame {
         width: 100%;
-        max-width: calc(72.5rem + 2 * var(--edge));
+        max-width: calc(80rem + 2 * var(--edge));
         margin-inline: auto;
         /* Next to a notch when the phone is on its side. */
         padding-inline: max(var(--edge), env(safe-area-inset-left)) max(var(--edge), env(safe-area-inset-right));
     }
 
-    /* The question on the left and the slip on the right, or under it on a phone. Without
-       the zeros, a long email address would make its column wider than the screen. */
-    .sides {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr);
-        gap: 2.25rem min(4.5rem, 8vw);
-        align-items: start;
-    }
-
-    @screen desktop {
-        .sides {
-            grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-        }
-
-        /* With a third part, which comes after the slip on a phone. Here it's on the left,
-           under the first part. */
-        .has-end {
-            grid-template-rows: auto 1fr;
-        }
-
-        .has-end > :nth-child(2) {
-            grid-area: 1 / 2 / 3;
-        }
-    }
-
-    /* On the two pages that people see first. */
-    .first-heading {
-        font-size: clamp(min(2.6rem, 13vw), 5.5vw, 4.6rem);
-    }
-
-    @screen desktop {
-        .first-heading {
-            font-size: clamp(min(2.6rem, 8vw), 5.5vw, 4.6rem);
-        }
-    }
-
-    /* The red bar at the top. */
-    .bar {
+    /* The rail at the top. A groove of two reds parts it from the rest. */
+    .rail {
         padding-top: env(safe-area-inset-top);
-        background: var(--red);
-        color: var(--on-red);
+        border-bottom: 2px solid var(--door-1);
+        color: var(--on-door);
     }
 
-    .bar .frame {
+    .rail::after {
+        content: '';
+        display: block;
+        margin-bottom: -4px;
+        border-bottom: 2px solid var(--door-4);
+        transform: translateY(2px);
+    }
+
+    .rail .frame {
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
-        gap: min(1.75rem, 5vw);
-        min-height: 3.75rem;
+        gap: 0.5rem min(1.5rem, 3vw);
+        min-height: 3.5rem;
+        font-size: 1rem;
     }
 
-    .bar .tap {
-        font-size: 1.0625rem;
+    .rail .tap {
         font-weight: 600;
         text-decoration-line: none;
     }
 
     @media (hover: hover) {
-        .bar .tap:hover {
+        .rail .tap:hover {
             text-decoration-line: underline;
         }
-    }
-
-    .bar :focus-visible {
-        outline-color: var(--on-red);
     }
 
     .logo {
@@ -215,35 +215,180 @@
         margin-right: auto;
     }
 
+    /* The logo has a dark arrow, so it's always on its own red. With the lights off, that's a name
+       plate on the door. */
+    .logo img {
+        box-sizing: content-box;
+        border: 0.25rem solid var(--logo);
+        background: var(--logo);
+    }
+
     /* 30 px high, and 36 px on a wider screen. By its width, so it keeps its shape. */
     .logo img {
-        width: min(7.5rem, 36vw);
+        width: min(7.5rem, 34vw);
     }
 
     @screen tablet {
-        .bar .frame {
-            min-height: 4.25rem;
+        .rail .frame {
+            min-height: 4rem;
+            font-size: inherit;
         }
 
         .logo img {
             width: min(9rem, 20vw);
+            border-width: 0.375rem;
         }
     }
 
-    /* The end of a page. */
-    .end {
-        border-top: 2px solid var(--rule);
-        font-size: 1rem;
+    /* One leaf on a phone. From 900 px on the door has two, with the gap between them. */
+    .leaves {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
     }
 
-    .end .frame {
+    .leaf {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.625rem;
+        padding-block: 0.625rem;
+    }
+
+    .leaf + .leaf {
+        padding-top: 0;
+    }
+
+    .leaf.is-plain {
+        display: none;
+    }
+
+    @screen tablet {
+        .leaf {
+            gap: 1rem;
+            padding-block: 1rem;
+        }
+    }
+
+    @screen desktop {
+        .leaves {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .leaf:not(:last-child) {
+            padding-right: min(1.25rem, 2vw);
+            border-right: 2px solid var(--door-1);
+        }
+
+        .leaf + .leaf {
+            padding-top: 1rem;
+            padding-left: min(1.25rem, 2vw);
+            border-left: 2px solid var(--door-4);
+        }
+
+        .leaf.is-plain {
+            display: grid;
+            grid-template-rows: 2fr 3fr;
+        }
+    }
+
+    /* A panel lies deeper than the door around it. The light comes from above, so its upper edges
+       are in the shade and its lower ones catch the light. A border cuts its corners at an angle,
+       the way a carpenter would. */
+    .panel {
+        position: relative;
+        padding: calc(var(--inside) * 1.1) var(--inside) calc(var(--inside) * 1.25);
+        border: var(--molding) solid;
+        border-color: var(--door-1) var(--door-3) var(--door-4) var(--door-2);
+    }
+
+    /* The gap under the door. */
+    .light {
+        position: relative;
+        overflow: hidden;
+        height: 0.875rem;
+        border-top: 2px solid var(--door-1);
+        background: var(--light);
+    }
+
+    .light.is-off {
+        background: var(--floor);
+    }
+
+    /* Two feet on the other side. */
+    .light span {
+        display: none;
+    }
+
+    .light.has-feet span {
+        position: absolute;
+        inset-block: 0;
+        left: calc(50% - 3.25rem);
+        display: block;
+        width: 2.75rem;
+        background: var(--floor);
+    }
+
+    .light.has-feet span + span {
+        left: calc(50% + 0.5rem);
+    }
+
+    .floor {
+        padding-bottom: env(safe-area-inset-bottom);
+        background: var(--floor);
+        color: var(--on-floor);
+        font-size: 1rem;
+        --focus: var(--on-floor);
+    }
+
+    .floor .frame {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
         column-gap: 1.5rem;
         min-height: 4.5rem;
-        padding-block: 0.5rem max(0.5rem, env(safe-area-inset-bottom));
+        padding-block: 0.5rem;
+    }
+
+    .lead {
+        max-width: 36rem;
+        margin-top: 1rem;
+    }
+
+    /* Easy to tap inside a sentence too. */
+    .lead a {
+        padding-block: 0.8rem;
+    }
+
+    .shut {
+        margin-top: 1.25rem;
+        font-weight: 700;
+    }
+
+    /* With very large text, the arrow goes under the words. */
+    .heading {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .heading h1 {
+        flex: 1 1 0;
+        min-width: min-content;
+        font-size: min(1.875rem, 7.8vw);
+    }
+
+    @screen tablet {
+        .heading h1 {
+            font-size: min(4rem, 5vw);
+        }
+    }
+
+    /* Half of the door has to hold the longest word and the arrow. */
+    @screen desktop {
+        .leaves .heading h1 {
+            font-size: min(4rem, 3.7vw);
+        }
     }
 
     /* Easy to tap: at least 44 px high. */
@@ -253,1288 +398,809 @@
 
     /* A small button. */
     .button {
-        @apply inline-flex min-h-11 items-center justify-center border-2 border-rule py-1.5 text-center font-semibold no-underline;
-        padding-inline: min(1rem, 5vw);
+        @apply inline-flex min-h-11 items-center justify-center border-2 py-1.5 text-center font-semibold no-underline;
+        padding-inline: min(1rem, 4vw);
+        border-color: currentColor;
     }
 
-    .button[aria-pressed='true'],
-    .button-ink {
-        @apply border-ink bg-ink text-page;
+    .button[aria-pressed='true'] {
+        border-color: var(--light);
+        background: var(--light);
+        color: var(--ink);
     }
 
-    .button-main,
-    .button-second,
-    .button-google {
-        @apply min-h-[3.75rem] font-bold;
-        padding-inline: min(1.375rem, 6vw);
-        font-size: 1.1875rem;
-        line-height: 1.3;
-    }
-
-    /* One on each page: the way to send, or to the next step. The second button of a page has
-       only an outline. */
-    .button-main {
-        @apply justify-between border-red bg-red text-left text-on-red;
-        gap: min(1.125rem, 4vw);
-    }
-
-    /* The arrow. With very large text it's narrower, so the longest word still fits beside it. */
-    .button-main::after {
-        content: '';
-        flex: none;
-        width: min(1.6875rem, 14vw);
-        aspect-ratio: 233 / 160;
-        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 23.3 16' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 8h21.3m-7-7 7 7-7 7'/%3E%3C/svg%3E") center / contain no-repeat;
-    }
-
-    /* The main action where someone still has to log in, the way Google wants it to look. */
-    .button-google {
-        @apply gap-3 border border-google-line bg-google font-semibold text-google-ink;
-        padding-inline: min(1.5rem, 6vw);
-    }
-
-    .button-google img {
-        flex: none;
+    .button:active {
+        transform: scale(0.98);
     }
 
     @media (hover: hover) {
         .button:hover {
-            border-color: var(--ink);
-        }
-
-        .button-main:hover {
-            @apply border-red-touched bg-red-touched;
+            text-decoration: underline;
+            text-decoration-thickness: 2px;
+            text-underline-offset: 0.25em;
         }
     }
 
-    /* Under a finger, and while it's sending. Then it says so, and the arrow is gone. */
-    .button-main:active,
-    .button-main[aria-disabled='true'] {
-        @apply border-red-touched bg-red-touched;
+    /* The one thing to do next. */
+    .button-main {
+        width: 100%;
+        min-height: 3.75rem;
+        border-color: var(--button);
+        background: var(--button);
+        color: var(--on-button);
+        font-size: 1.25rem;
+        font-stretch: 115%;
+        font-weight: 800;
+        letter-spacing: -0.01em;
     }
 
-    .button-main[aria-disabled='true']::after {
-        visibility: hidden;
-    }
-
-    /* Buttons that share their lines, like the boxes of a slip. The lines are the dark ground
-       that shows between them. */
-    .cells {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 1px;
-        background: var(--rule);
-    }
-
-    .cells .button {
-        flex: 1 1 auto;
-        min-height: 3rem;
-        border: 0;
-    }
-
-    .cells .button:not(.button-main, [aria-pressed='true']) {
-        background: var(--page);
-    }
-
-    @media (hover: hover) {
-        .cells .button:not(.button-main, [aria-pressed='true']):hover {
-            background: var(--fill);
+    @screen tablet {
+        .button-main {
+            width: auto;
+            padding-inline: 1.75rem;
         }
     }
 
-    /* Inside the button, because its neighbors touch it. */
-    .cells .button:focus-visible {
-        outline-offset: -7px;
-    }
-
-    .cells .button[aria-pressed='true']:focus-visible {
-        outline-color: var(--page);
-    }
-
-    /* Back to the first page. As big as the button for light and dark. */
-    .back {
-        flex: none;
-        width: 2.75rem;
-        padding-inline: 0;
-    }
-
-    .back svg {
-        width: 1.625rem;
-        fill: none;
-        stroke: currentColor;
-        stroke-width: 2;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-    }
-
-    /* A button that does something small on the page, such as "Read all". */
-    .link {
-        @apply tap underline underline-offset-4;
-        text-decoration-thickness: 1px;
-    }
-
-    /* Stays on the page when empty, so screen readers announce a new error. The icon says
-       "error" to someone who can't see the color. */
-    .error {
-        @apply font-semibold text-error;
-    }
-
-    .error:not(:empty) {
-        display: flex;
-        gap: 0.5em;
-        margin-block: 0.75rem;
-    }
-
-    .error:not(:empty)::before {
-        content: '';
-        flex: none;
-        width: 1.25em;
-        height: 1.25em;
-        margin-top: 0.15em;
-        background: currentColor;
-        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4'%3E%3Cpath d='M2.2 2.2h19.6v19.6H2.2zM12 6.4v7.2M12 15.8v2.4'/%3E%3C/svg%3E") center / contain no-repeat;
-    }
-
-    /* All in one style, and in the color of their button. */
     .icon {
         width: 1.5rem;
         height: 1.5rem;
         fill: none;
         stroke: currentColor;
-        stroke-width: 2.4;
+        stroke-width: 2;
     }
 
-    /* The moon or the sun: dark or light. */
-    .theme-switch {
-        @apply inline-flex h-11 w-11 flex-none items-center justify-center;
-        border: 2px solid currentColor;
+    .back {
+        width: 2.75rem;
+        flex: none;
+        padding-inline: 0;
+    }
+
+    /* Up with the lights on, and down with them off. */
+    .switch {
+        @apply tap;
+        gap: 0.375rem;
+        font-weight: 600;
+    }
+
+    .switch .lever {
+        fill: currentColor;
+    }
+
+    .switch.is-off .lever {
+        transform: translateY(5.5px);
+    }
+
+    /* Buttons that share their lines. */
+    .cells {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+        padding: 0 2px 2px 0;
+    }
+
+    .cells .button {
+        min-height: 3rem;
+        margin: 0 -2px -2px 0;
     }
 }
 
-/*
- * The slip. Its boxes lie on a dark ground with a gap of one pixel between them, so every
- * line between two boxes is there by itself, however the boxes wrap.
- */
+/* What's on the door. */
 @layer components {
-    .slip {
-        display: flex;
-        flex-direction: column;
-        gap: 1px;
-        border: 2px solid var(--rule);
-        background: var(--rule);
+    /* Paper: white from the sender, pale yellow from Onin. */
+    .note {
+        position: relative;
+        padding: 1.25rem min(1.125rem, 4.5vw) 1rem;
+        background: var(--paper);
+        color: var(--ink);
+        --focus: var(--ink);
     }
 
-    .slip-row {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 1px;
+    .note.is-yellow {
+        background: var(--light);
     }
 
-    .slip-box {
-        --side: min(1rem, 4vw);
-        min-width: 0;
-        padding: 0.75rem var(--side) 1rem;
-        background: var(--page);
+    .note.is-taped {
+        margin-top: 1.5rem;
     }
 
-    /* The name lies beside "To" and "Date" when there's room for a whole one, or else above
-       them. */
-    .slip-from {
-        flex: 5 1 13rem;
+    .note.is-taped::before {
+        content: '';
+        position: absolute;
+        top: -0.75rem;
+        left: calc(50% - 2.75rem);
+        width: 5.5rem;
+        height: 1.375rem;
+        background: var(--tape);
+        transform: rotate(-2deg);
     }
 
-    .slip-pair {
-        flex: 7 1 17.5rem;
-        /* In a row of their own, "To" and "Date" each get half, unless the date needs more. */
-        --to: min(50% - 1px, 100% - 10.75rem - 1px);
-        --date: max(50% - 1px, 10.75rem);
+    .note.is-crooked {
+        transform: rotate(-1.5deg);
     }
 
-    .slip-to {
-        flex: 3 1 5.5rem;
-    }
-
-    .slip-date {
-        flex: 1 1 10.75rem;
-    }
-
-    @screen phone {
-        .slip-to {
-            flex: 1 1 var(--to);
-        }
-
-        .slip-date {
-            flex: 1 1 var(--date);
-        }
-    }
-
-    .slip-confession {
-        flex: 1 0 auto;
-    }
-
-    .slip-confession .slip-text {
-        white-space: pre-wrap;
-    }
-
-    .is-copy .slip-box {
-        background: var(--copy);
-    }
-
-    .slip-box.is-waiting {
-        background: var(--fill);
-    }
-
-    .slip-confession.is-waiting {
-        min-height: 7.25rem;
-    }
-
-    /* The line is inside the box, so nothing moves when the next one opens. */
-    .slip-box.is-open {
-        padding: calc(0.75rem - 4px) calc(var(--side) - 4px) calc(1rem - 4px);
-        border: 4px solid var(--ink);
-    }
-
-    .slip-label {
-        display: block;
-        margin-bottom: 0.1875rem;
-        color: var(--soft);
-        font-size: 0.9375rem;
-        font-weight: 600;
-        line-height: 1.375rem;
-    }
-
-    .slip-text {
-        @apply font-typed;
-        min-height: 1.8125rem;
+    /* Handwriting on ruled paper. One line of text is as high as the space between two lines. */
+    .writing {
+        @apply whitespace-pre-wrap font-hand;
+        background-image: repeating-linear-gradient(
+            transparent 0,
+            transparent calc(2rem - 1px),
+            var(--line) calc(2rem - 1px),
+            var(--line) 2rem
+        );
         font-size: 1.3125rem;
-        line-height: 1.8125rem;
-        /* Lines end where a typewriter would end them, on both copies. */
+        font-weight: 500;
+        line-height: 2rem;
         text-wrap: wrap;
     }
 
-    .your-copy {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: space-between;
-        gap: 0 1rem;
-        /* With the gap above it, a line of two pixels. */
-        margin-top: 1px;
-        padding: 0.8125rem min(1rem, 4vw);
-        background: var(--copy);
-        font-weight: 600;
-    }
-
-    .your-copy :is(b, a) {
-        font-weight: 700;
-    }
-
-    /* As high as the strip, and no higher. */
-    .your-copy a {
-        @apply tap;
-        margin-block: -0.5625rem;
-    }
-
-    /* More than one copy, or a copy under its envelope. */
-    .copies {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr);
-        gap: 1.75rem;
-    }
-
-    /* The white copy slides in between the two parts, and nothing sticks out. */
-    .envelope {
-        position: relative;
-        overflow: hidden;
-        aspect-ratio: 593 / 211;
-    }
-
-    .envelope-back {
-        background: var(--red);
-    }
-
-    .envelope-back,
-    .envelope-front {
-        position: absolute;
-        inset: 0;
-    }
-
-    .envelope svg {
+    textarea.writing {
         display: block;
         width: 100%;
-        height: 100%;
-    }
-
-    .pocket {
-        fill: var(--red);
-    }
-
-    .fold {
-        fill: none;
-        stroke: var(--page);
-        stroke-width: clamp(5px, 1.3vw, 8px);
-        stroke-linecap: square;
-        vector-effect: non-scaling-stroke;
-    }
-
-    .envelope-front p {
-        position: absolute;
-        inset: auto 0 11%;
-        color: var(--on-red);
-        font-size: clamp(2.5rem, 11.8vw, 4.75rem);
-        font-weight: 800;
-        line-height: 1;
-        text-align: center;
-    }
-
-    /* Beside the text, the envelope is only half as wide. */
-    @screen desktop {
-        .envelope-front p {
-            font-size: min(4.75rem, 5.6vw);
-        }
-    }
-}
-
-/* The slip as a form: a box with a real input, and the rows at the end. */
-@layer components {
-    /* The label fills the box, its line included, so a tap anywhere is a tap on the input. */
-    .slip-box.slip-field {
-        padding: 0;
-    }
-
-    .slip-field label {
-        display: block;
-        padding: 1rem var(--side) 0.75rem;
-        cursor: text;
-    }
-
-    .slip-field.is-open label {
-        margin: -4px;
-    }
-
-    .slip-field .slip-label {
-        margin-bottom: 0;
-    }
-
-    .slip-field input,
-    .slip-field textarea {
-        @apply font-typed;
-        display: block;
-        width: 100%;
+        min-height: 12rem;
         padding: 0;
         border: 0;
         border-radius: 0;
-        appearance: none;
-        background: transparent;
-        font-size: 1.3125rem;
-        /* The box around it shows it instead. */
+        background-color: transparent;
+        background-attachment: local;
         outline: none;
-    }
-
-    .slip-field input {
-        min-height: 2.75rem;
-        line-height: 1.8125rem;
-    }
-
-    /* It grows with the text, so it needs no handle. */
-    .slip-field textarea {
-        padding-top: 0.1875rem;
-        line-height: 2rem;
         resize: none;
     }
 
-    /* Someone is typing here. In the open box, this makes the line thicker. */
-    .slip-field:focus-within {
-        outline: 3px solid var(--ink);
-        outline-offset: -3px;
-    }
-
-    .slip-field.is-open:focus-within {
-        outline-offset: -6px;
-    }
-
-    /* The name, on the page that asks for it. It gets a row of its own. */
-    .slip-from.slip-field {
-        display: block;
-        flex-basis: 100%;
-    }
-
-    .slip-field + .slip-pair .slip-to {
-        flex: 1 1 var(--to);
-    }
-
-    .slip-field + .slip-pair .slip-date {
-        flex: 1 1 var(--date);
-    }
-
-    .slip-from.slip-field input {
-        font-size: 1.625rem;
-    }
-
-    /* A row with words in it. */
-    .slip-note:focus-visible {
-        outline-offset: -5px;
-    }
-
-    .slip-note,
-    .slip .error:not(:empty) {
-        margin: 0;
-        padding: 0.875rem min(1rem, 4vw);
-        background: var(--page);
-        font-weight: 600;
-    }
-
-    .slip-field .error:not(:empty) {
-        padding: 0 var(--side) 0.875rem;
-    }
-
-    .slip-field.is-open .error:not(:empty) {
-        padding: 0 calc(var(--side) - 4px) calc(0.875rem - 4px);
-    }
-
-    /* The gap beside an empty row would make the line thicker. */
-    .slip-end > .error:empty {
-        margin-top: -1px;
-    }
-
-    .slip-count {
-        padding: 0.5rem min(1rem, 4vw);
-        background: var(--page);
-        color: var(--soft);
-        text-align: right;
-    }
-
-    /* The last row: the way on, from edge to edge. */
-    .slip .button-main {
-        width: 100%;
-        /* With the gap above it, a line of two pixels. */
-        margin-top: 1px;
-        padding-inline: min(1.5rem, 6vw);
-        border: 0;
-    }
-
-    /* White, as on the red bar. */
-    .slip .button-main:focus-visible {
-        outline-color: var(--on-red);
-        outline-offset: -8px;
-    }
-
-    /* The question and the two answers. */
-    .slip-end .cells {
-        margin-top: 1px;
-    }
-
-    .slip-end .cells .button {
-        width: auto;
-        min-height: 3.75rem;
-        margin: 0;
-    }
-
-    /* As wide for "Sending…" as for "Yes, send it", so the line beside it stays in place.
-       Very large words may take two lines. */
-    .slip-end .cells span {
-        min-width: min(5.5em, 40vw);
-    }
-
-    /* Has a line of its own at the top, for when it lies over the text. */
-    .slip-end {
-        display: flex;
-        flex-direction: column;
-        gap: 1px;
-        margin-top: -1px;
-        border-top: 1px solid var(--rule);
-        background: var(--rule);
-    }
-}
-
-/* My confessions. */
-@layer components {
-    /* The back arrow is at the other end of the heading's line. With very large text, it goes
-       above the heading. */
-    .mine-top {
-        display: flex;
-        flex-wrap: wrap-reverse;
-        align-items: center;
-        justify-content: flex-end;
-        gap: 0.75rem;
-        margin-bottom: 1.75rem;
-    }
-
-    .mine-top h1 {
-        margin-right: auto;
-    }
-
-    /* So the two still fit on one line there. */
-    @media (max-width: 339.98px) {
-        .mine-top h1 {
-            font-size: min(2rem, 13vw);
-        }
-    }
-
-    /* Everything that was sent under one name. When there's room, the name and each date are
-       beside their text, like in a table. */
-    .slip-list {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr);
-        gap: 1px;
-    }
-
-    .slip-name,
-    .slip-list .slip-box {
+    .signature {
         display: flex;
         flex-wrap: wrap;
-        align-items: baseline;
-        column-gap: 1.5rem;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0 1rem;
+        margin-top: 0.75rem;
+        font-size: 1rem;
     }
 
-    :is(.slip-name, .slip-list) .slip-label {
-        flex: 0 1 11.5rem;
+    .signature bdi {
+        @apply font-hand;
         min-width: 0;
+        font-size: 1.25rem;
+        font-weight: 500;
     }
 
-    :is(.slip-name, .slip-list) .slip-text {
-        flex: 1 1 24rem;
-        min-width: 0;
+    .signature bdi::before {
+        content: '– ';
     }
 
-    .slip-name .slip-text {
-        font-size: 1.625rem;
-        line-height: 2.25rem;
+    .signature time {
+        color: var(--soft);
     }
-}
 
-/* Name. */
-@layer components {
-    @screen phone {
-        [data-name] {
-            row-gap: 1.5rem;
+    .note label {
+        display: block;
+        font-size: 1.25rem;
+        font-stretch: 115%;
+        font-weight: 800;
+        letter-spacing: -0.01em;
+    }
+
+    .note input {
+        width: 100%;
+        min-height: 3rem;
+        border: 0;
+        border-bottom: 2px solid var(--ink);
+        border-radius: 0;
+        background: transparent;
+        outline: none;
+    }
+
+    .note:focus-within {
+        outline: 3px solid var(--on-door);
+        outline-offset: 3px;
+    }
+
+    /* With two of them on one note, the thicker line shows which. */
+    .note input:focus {
+        background: linear-gradient(var(--ink), var(--ink)) bottom / 100% 2px no-repeat;
+    }
+
+    .error {
+        color: var(--error);
+        font-size: min(1em, 8vw);
+        font-weight: 700;
+    }
+
+    /* On the door there's no white behind it. */
+    .send .error:not(:empty) {
+        margin-bottom: 0.75rem;
+        padding: 0.625rem 0.875rem;
+        background: var(--paper);
+    }
+
+    .quote {
+        font-size: min(1.75rem, 7.4vw);
+        font-stretch: 112%;
+        font-weight: 800;
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+        text-wrap: balance;
+    }
+
+    p + .quote {
+        margin-top: 0.375rem;
+    }
+
+    /* Half of the door has less room for very large text. */
+    @screen desktop {
+        .quote {
+            font-size: min(1.75rem, 3.4vw);
         }
     }
-}
 
-/* Write. */
-@layer components {
-    /* Three in a row, or two when very large text needs the room. */
-    .starters {
+    .steps {
+        counter-reset: step;
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(max(6.5rem, 30%), 1fr));
-        border: 1px solid var(--rule);
+        gap: 0.75rem;
+        margin-top: 1.125rem;
+    }
+
+    .steps li {
+        counter-increment: step;
+        position: relative;
+        padding-left: 2.25rem;
+    }
+
+    .steps li::before {
+        content: counter(step);
+        position: absolute;
+        left: 0;
+        font-size: 1.5rem;
+        font-stretch: 125%;
+        font-weight: 900;
+        line-height: 1.1;
+    }
+
+    .steps b {
+        display: block;
+    }
+
+    .buttons {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.875rem 1.25rem;
+        margin-top: 1.75rem;
+    }
+
+    /* Welcome. */
+    .knock-knock {
+        font-size: min(7.25rem, 18.4vw);
+        line-height: 0.86;
+        letter-spacing: -0.045em;
+        white-space: nowrap;
+    }
+
+    /* The K begins a little to the right of its place. */
+    .knock-knock > span {
+        display: block;
+        margin-left: -0.045em;
+    }
+
+    .peephole {
+        position: relative;
+    }
+
+    .peephole::before,
+    .peephole::after {
+        content: '';
+        position: absolute;
+        top: 53%;
+        left: -4%;
+        width: 106%;
+        height: 0.125em;
+        background: var(--tape);
+        transform: rotate(36deg);
+    }
+
+    .peephole::after {
+        transform: rotate(-41deg);
+    }
+
+    /* On a low screen it's smaller, so the button under it is in sight. */
+    @screen desktop {
+        .knock-knock {
+            font-size: min(7.25rem, 8.3vw, 14.5vh);
+        }
+    }
+
+    /* Two knocks. */
+    @media (prefers-reduced-motion: no-preference) {
+        .knock-knock > span {
+            transform-origin: 0 100%;
+            animation: knock 0.45s 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .knock-knock > span + span {
+            animation-delay: 0.65s;
+        }
+    }
+
+    .ask .note {
+        padding-bottom: 1.25rem;
+    }
+
+    .ask input {
+        @apply font-hand;
+        font-size: 1.5rem;
+        font-weight: 500;
+    }
+
+    .ask .button-main {
+        margin-top: 0.875rem;
+    }
+
+    /* Write. */
+    .who {
+        font-size: min(2rem, 8.6vw);
+        overflow-wrap: anywhere;
+    }
+
+    .starters {
+        margin-top: 1.125rem;
+    }
+
+    .starters .cells {
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 6rem), 1fr));
+        margin-top: 0.5rem;
     }
 
     .starters .button {
         padding-inline: 0.25rem;
     }
 
-    /* With "Change name" in it, this box needs more room. */
-    [data-write] .slip-from {
-        flex-basis: 18rem;
-    }
-
-    /* The way to another name is on the line of the label. What can be tapped goes on above
-       it, out of the box, because the name is right under it. With very large text, the two
-       don't fit on one line. Then it's between the label and the name. */
-    .slip-from {
-        display: flex;
-        flex-wrap: wrap;
-        column-gap: 0.5rem;
-    }
-
-    .slip-from .slip-label {
-        flex: 1 1 9rem;
-    }
-
-    .slip-from .slip-text {
-        flex: 1 0 100%;
-        order: 2;
-        min-width: 0;
-    }
-
-    .slip-from .tap {
-        flex: none;
-        order: 1;
-        align-items: flex-end;
-        margin-top: clamp(-1.1875rem, (15.5rem - 100%) * 999, 0rem);
-        padding-bottom: 0.1875rem;
-        color: var(--soft);
-        font-size: min(0.9375rem, 8vw);
-        font-weight: 600;
-        line-height: 1.375rem;
-        white-space: nowrap;
-    }
-
-    /* On a phone, "To" makes room for the text (SPEC.md, section 8). */
-    @screen phone {
-        [data-write] {
-            row-gap: 1.25rem;
-        }
-
-        [data-write] .slip-to {
-            display: none;
-        }
-
-        [data-write] :is(.slip-from, .slip-pair) {
-            flex-basis: 100%;
-        }
-
-        [data-write] .slip-row .slip-text {
-            font-size: 1.0625rem;
-        }
-
-        /* All on one line. */
-        [data-write] .slip-date {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: baseline;
-            justify-content: space-between;
-            column-gap: 0.5rem;
-            padding-block: 0.5rem;
-        }
-
-        [data-write] .slip-date .slip-label {
-            margin-bottom: 0;
-        }
-    }
-
-    @screen desktop {
-        .slip-field textarea {
-            min-height: 15rem;
-        }
-    }
-}
-
-/* From the moment someone starts writing on a phone, "Send to ONIN" stays in sight.
-   With the keyboard open on a phone that's on its side, there's no room for that. */
-@media (max-width: 699.98px) and (min-height: 15rem) {
-    .is-writing {
-        /* The line that someone is typing stays above it, and above "Send this?" too. */
-        scroll-padding-bottom: 9rem;
-    }
-
-    .is-writing .slip-end {
-        position: sticky;
-        bottom: env(safe-area-inset-bottom);
-    }
-
-    /* The bit of screen under it, on a phone without a home button. */
-    .is-writing .slip-end::after {
-        content: '';
-        position: absolute;
-        inset: 100% -2px auto;
-        height: env(safe-area-inset-bottom);
-        background: var(--page);
-    }
-}
-
-/* Right after sending, the envelope comes up over the white copy, which slides into it. What
-   stays is the pink copy (SPEC.md, section 9). Without motion, the envelope is closed at once. */
-@layer components {
-    .white-copy {
-        display: none;
-    }
-
-    @media (prefers-reduced-motion: no-preference) {
-        /* It starts a moment after the page is there, so people see all of it. */
-        .white-copy,
-        .white-copy ~ .envelope-front {
-            animation: copy-slides-in 600ms cubic-bezier(0.5, 0, 0.2, 1) 250ms both;
-        }
-
-        .white-copy {
-            display: block;
-            position: absolute;
-            inset: 0;
-        }
-
-        .white-copy .slip {
-            min-height: 100%;
-        }
-
-        .white-copy ~ .envelope-front {
-            animation-name: envelope-closes;
-        }
-
-        /* Until it's closed, the ends of its white line show too. */
-        .white-copy ~ .envelope-front svg {
-            overflow: visible;
-        }
-    }
-}
-
-@keyframes envelope-closes {
-    0% {
-        transform: translateY(50%);
-    }
-}
-
-/* The pop-up right after sending: fireworks in the night, and Onin's wish in front of them
-   (SPEC.md, section 9). It looks the same in both themes. Without motion, all of it is there at
-   once. */
-@layer components {
-    .new-year {
-        position: fixed;
-        z-index: 1;
-        inset: 0;
-        display: flex;
-        overflow: auto;
-        padding: var(--edge);
-        background: var(--sky);
-        /* It has the keyboard, but there's nothing in it to choose. */
-        outline: none;
-    }
-
-    .sky {
-        position: fixed;
-        inset: 0;
-        overflow: hidden;
-    }
-
-    /* "--x" and "--y" are its middle, in parts of the screen. "--at" is when it opens. The first
-       three fade and open once more at "--again". */
-    .firework {
-        position: absolute;
-        left: calc(var(--x) * 1%);
-        top: calc(var(--y) * 1%);
-        width: var(--size);
-        height: var(--size);
-        margin: calc(var(--size) / -2);
-        color: var(--on-red);
-    }
-
-    .firework svg {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        stroke: currentColor;
-        stroke-width: 1.8;
-    }
-
-    .firework:nth-child(1) {
-        --x: 20;
-        --y: 20;
-        --size: 58vmin;
-        --at: 600ms;
-        --again: 2900ms;
-        color: var(--red);
-    }
-
-    .firework:nth-child(2) {
-        --x: 80;
-        --y: 15;
-        --size: 38vmin;
-        --at: 1000ms;
-        --again: 3150ms;
-    }
-
-    .firework:nth-child(3) {
-        --x: 24;
-        --y: 83;
-        --size: 40vmin;
-        --at: 1400ms;
-        --again: 3450ms;
-    }
-
-    .firework:nth-child(4) {
-        --x: 80;
-        --y: 80;
-        --size: 62vmin;
-        --at: 1950ms;
-        color: var(--red);
-    }
-
-    .firework:nth-child(5) {
-        --x: 50;
-        --y: 7;
-        --size: 26vmin;
-        --at: 2650ms;
-    }
-
-    .firework:nth-child(6) {
-        --x: 2;
-        --y: 57;
-        --size: 34vmin;
-        --at: 3000ms;
-    }
-
-    .firework:nth-child(7) {
-        --x: 50;
-        --y: 95;
-        --size: 28vmin;
-        --at: 3250ms;
-    }
-
-    .firework:nth-child(8) {
-        --x: 98;
-        --y: 47;
-        --size: 32vmin;
-        --at: 3350ms;
-    }
-
-    .firework:nth-child(9) {
-        --x: 60;
-        --y: 26;
-        --size: 22vmin;
-        --at: 3500ms;
-    }
-
-    .wish {
-        position: relative;
-        width: min(100%, 42rem);
-        margin: auto;
-        overflow: hidden;
-    }
-
-    .wish h2 {
-        position: relative;
-        z-index: 1;
-        padding: 1.25rem min(1.5rem, 5vw) 1.625rem;
-        background: var(--red);
-        color: var(--on-red);
-        font-size: min(4.875rem, 16.5vw);
-        font-stretch: 94%;
-        font-weight: 800;
-        line-height: 1;
-        letter-spacing: -0.022em;
-    }
-
-    /* Paper and ink, also on a dark page. */
-    .wish p {
-        @apply font-typed;
-        padding: 1.125rem min(1.5rem, 5vw) 1.25rem;
-        background: var(--on-red);
-        color: var(--sky);
-        font-size: 1.3125rem;
-        line-height: 1.8125rem;
-    }
-
-    @screen tablet {
-        .wish p {
-            font-size: 1.5rem;
-            line-height: 2.125rem;
-        }
-    }
-
-    @media (prefers-reduced-motion: no-preference) {
-        .new-year {
-            animation: night-falls 200ms ease-out both;
-        }
-
-        .wish {
-            animation: wish-pops-up 450ms cubic-bezier(0.16, 1, 0.3, 1) 120ms both;
-        }
-
-        /* Out from under the greeting. */
-        .wish p {
-            animation: thanks-come-out 500ms cubic-bezier(0.16, 1, 0.3, 1) 1500ms both;
-        }
-
-        /* Its rocket, as thick as its rays. */
-        .firework::before {
-            content: '';
-            position: absolute;
-            top: 50%;
-            left: 49.1%;
-            width: 1.8%;
-            height: 24vmin;
-            background: currentColor;
-            transform-origin: top;
-            animation: rocket-rises 550ms cubic-bezier(0.25, 0.46, 0.45, 0.94) calc(var(--at) - 550ms) both;
-        }
-
-        .firework svg {
-            --late: 0ms;
-            animation: firework-opens 1200ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--at) + var(--late)) both;
-        }
-
-        .firework svg + svg {
-            --late: 70ms;
-        }
-
-        .firework:nth-child(-n + 3) svg {
-            animation:
-                firework-fades 1800ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--at) + var(--late)) both,
-                firework-opens 1200ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--again) + var(--late)) forwards;
-        }
-    }
-}
-
-@keyframes night-falls {
-    0% {
-        opacity: 0;
-    }
-}
-
-@keyframes wish-pops-up {
-    0% {
-        opacity: 0;
-        transform: translateY(2rem) scale(0.92);
-    }
-}
-
-@keyframes thanks-come-out {
-    0% {
-        transform: translateY(-100%);
-    }
-}
-
-/* From just under the screen to the middle of the firework. It gets slower and shorter. */
-@keyframes rocket-rises {
-    0% {
-        transform: translateY(calc((101 - var(--y)) * 1vh)) scaleY(1);
-    }
-
-    100% {
-        transform: translateY(0) scaleY(0);
-    }
-}
-
-@keyframes firework-opens {
-    0% {
-        opacity: 1;
-        transform: scale(0);
-    }
-
-    100% {
-        opacity: 1;
-        transform: none;
-    }
-}
-
-@keyframes firework-fades {
-    0% {
-        transform: scale(0);
-    }
-
-    60% {
-        opacity: 1;
-        transform: none;
-        animation-timing-function: ease-in;
-    }
-
-    100% {
-        opacity: 0;
-        transform: translateY(3%);
-    }
-}
-
-/* Welcome. */
-@layer components {
-    /* The main button. On a phone, the way to My confessions is under it. */
-    .start {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.5rem 1.5rem;
-        margin-top: 1.75rem;
-    }
-
-    @screen desktop {
-        .start {
-            margin-top: 2.25rem;
-        }
-    }
-}
-
-/*
- * The how-to animation on Welcome (SPEC.md, section 9). Without motion, it's three still
- * pictures under each other, each with its caption.
- */
-@layer components {
-    .pictures {
-        display: grid;
-        gap: 1.75rem;
-        /* Nothing in a picture reacts to a finger or a mouse. */
-        pointer-events: none;
-    }
-
-    .caption {
+    .count {
         margin-bottom: 0.5rem;
-        font-weight: 700;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
     }
 
-    .pictures .envelope {
-        margin-bottom: 1rem;
+    .send {
+        margin-top: 0.875rem;
     }
 
-    /* The end of the last picture. */
-    .how-to .your-copy {
-        margin-top: 0;
-        border: 2px solid var(--rule);
-        border-top: 0;
+    .send [data-step='confirm'] .cells {
+        margin-top: 0.75rem;
+    }
+
+    /* Only its buttons can't be tapped yet. The bar itself still takes the tap, or it would go to
+       "Change name" behind it. */
+    .send.is-new > * {
         pointer-events: none;
     }
 
-    .steps button {
-        display: none;
-    }
-
-    /* Its title, and "Log out" at the other end of the row. */
-    .how-to-end {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        column-gap: 1rem;
-        margin-top: 0.25rem;
+    .psst {
+        margin-top: 1.125rem;
         font-size: 1rem;
     }
 
-    .how-to-end p {
-        color: var(--soft);
-    }
-}
-
-/* With motion, it's one slip that fills itself in, with the three captions in a row under
-   it. how-to.js says which step it is, what is typed and what moves. */
-@layer components {
-    @media (prefers-reduced-motion: no-preference) {
-        .how-to {
-            --state: paused;
+    @screen phone {
+        /* From the first letter on, the button stays in sight, over the end of the page. */
+        .is-writing {
+            scroll-padding-bottom: 9rem;
         }
 
-        .how-to.is-playing {
-            --state: running;
-        }
-
-        .how-to-slip {
-            display: grid;
-            gap: 1px;
-            border: 2px solid var(--rule);
-            background: var(--rule);
-        }
-
-        /* The pictures lie on top of each other, and each one is as tall as the tallest, so
-           nothing on the page moves. */
-        .pictures {
-            position: relative;
-            z-index: 0;
-            gap: 0;
-            overflow: hidden;
-        }
-
-        .picture {
-            display: grid;
-            grid-area: 1 / 1;
-            visibility: hidden;
-        }
-
-        [data-step='1'] .picture:nth-child(1),
-        [data-step='2'] .picture:nth-child(2),
-        [data-step='3'] .picture:nth-child(3),
-        [data-does='slide'] .picture:nth-child(3) {
-            visibility: visible;
-        }
-
-        .picture .caption {
-            display: none;
-        }
-
-        /* The pink copy lies under everything, the white one inside the envelope. */
-        .picture .slip {
-            position: relative;
-            z-index: 2;
-            border: 0;
-        }
-
-        .picture .slip.is-copy {
-            z-index: 0;
-        }
-
-        .picture .slip-confession {
-            min-height: 10.5rem;
-        }
-
-        .pictures .envelope {
-            position: static;
-            aspect-ratio: auto;
-            margin: 0;
-        }
-
-        .pictures .envelope-back,
-        .pictures .envelope-front {
-            /* One pixel lower, so no line shows between it and the row under it. */
-            inset: auto 0 -1px;
-            height: 62%;
-            visibility: hidden;
-        }
-
-        .pictures .envelope-back {
+        .is-writing .send {
+            position: sticky;
             z-index: 1;
-        }
-
-        .pictures .envelope-front {
-            z-index: 3;
-        }
-
-        .pictures .envelope p {
-            font-size: min(3.5rem, 11.8vw);
-        }
-
-        [data-does='come'] .envelope > *,
-        [data-does='slide'] .envelope > *,
-        [data-does='go'] .envelope > * {
-            visibility: visible;
-        }
-
-        /* The envelope comes, the white copy slides into it, and the envelope goes to Onin.
-           What stays is the pink copy that was under it. */
-        [data-does='come'] .envelope > * {
-            animation: envelope-comes 500ms cubic-bezier(0.16, 1, 0.3, 1) both var(--state);
-        }
-
-        [data-does='slide'] .picture:nth-child(2) .slip {
-            animation: copy-slides-in 600ms cubic-bezier(0.5, 0, 0.2, 1) both var(--state);
-        }
-
-        [data-does='go'] .envelope > * {
-            animation: envelope-goes 600ms cubic-bezier(0.6, 0, 0.8, 0.2) both var(--state);
-        }
-
-        .steps {
-            display: flex;
-            background: var(--page);
-        }
-
-        .steps ol {
-            display: flex;
-            flex: 1;
-            flex-wrap: wrap;
-            gap: 1px;
-            min-width: 0;
-            background: var(--rule);
-        }
-
-        .steps li {
-            display: flex;
-            align-items: center;
-            flex: 1 1 4.25rem;
-            min-width: 0;
-            padding: 0.5rem min(1rem, 2.4vw);
-            background: var(--page);
-            color: var(--soft);
-            font-size: 1rem;
-            font-weight: 600;
-            line-height: 1.3;
-        }
-
-        [data-step='1'] .steps li:nth-child(1),
-        [data-step='2'] .steps li:nth-child(2),
-        [data-step='3'] .steps li:nth-child(3) {
-            background: var(--ink);
-            color: var(--page);
-        }
-
-        .steps button {
-            display: flex;
-            flex: none;
-            align-items: center;
-            justify-content: center;
-            width: max(2.75rem, min(3.25rem, 13vw));
-            min-height: 2.875rem;
-            border-left: 1px solid var(--rule);
-        }
-
-        /* Inside the button, because its neighbors touch it. */
-        .steps button:focus-visible {
-            outline-offset: -5px;
-        }
-
-        .how-to .your-copy {
-            margin-top: 1px;
-            border: 0;
-        }
-
-        /* The open box of the last step. */
-        [data-step='3'] .your-copy {
-            outline: 4px solid var(--ink);
-            outline-offset: -4px;
-        }
-
-        /* The letters that are still to come keep their place. */
-        .rest {
-            opacity: 0;
+            bottom: 0;
+            margin-inline: calc(-1 * var(--inside));
+            padding: 0.625rem var(--inside) max(0.625rem, env(safe-area-inset-bottom));
+            background: var(--door);
         }
     }
-}
 
-@keyframes envelope-comes {
-    0% {
-        transform: translateY(100%);
+    @screen tablet {
+        .starters .cells {
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+        }
     }
-}
 
-/* All the way in, its top line included. */
-@keyframes copy-slides-in {
-    100% {
-        transform: translateY(calc(100% + 2px));
+    @screen desktop {
+        .who {
+            font-size: min(3.5rem, 4.6vw);
+        }
     }
-}
 
-@keyframes envelope-goes {
-    100% {
-        transform: translateX(100%);
+    /* My confessions. */
+    .notes {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+        align-items: start;
+        gap: 1rem min(1.5rem, 4vw);
+        margin-top: 1rem;
     }
-}
 
-/* What Onin can see. */
-@layer components {
-    /* Two lists beside each other, or under each other with very large text. */
+    .hide {
+        margin-top: 1.75rem;
+    }
+
+    .hide .button {
+        margin-top: 0.875rem;
+    }
+
+    /* What can Onin see? */
     .seen {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 1px;
-        border: 2px solid var(--rule);
-        background: var(--rule);
-    }
-
-    .seen section {
-        flex: 1 1 9rem;
-        min-width: 0;
-        background: var(--page);
-    }
-
-    .seen h2,
-    .seen li {
-        padding: 0.75rem min(1rem, 3.5vw);
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 13.5rem), 1fr));
+        gap: 0.5rem min(1.25rem, 4vw);
+        margin-top: 1rem;
     }
 
     .seen h2 {
-        border-bottom: 1px solid var(--rule);
-        background: var(--fill);
-        font-size: 1.0625rem;
-        font-weight: 700;
-        line-height: 1.375rem;
+        font-size: 1.25rem;
+        letter-spacing: -0.01em;
     }
 
-    .seen li + li {
-        border-top: 1px solid var(--thin);
+    .seen ul {
+        display: grid;
+        gap: 0.375rem;
+        margin-top: 0.75rem;
     }
 
     .never span {
-        color: var(--soft);
-        text-decoration-line: line-through;
-        text-decoration-color: var(--red);
+        text-decoration: line-through;
+        text-decoration-color: var(--error);
         text-decoration-thickness: 2px;
     }
 
-    .hotline {
-        font-weight: 700;
+    .facts h2 + p {
+        margin-top: 0.5rem;
     }
 
-    .hotline span {
-        display: block;
+    .facts p + h2 {
+        margin-top: 1.75rem;
     }
 
-    .hotline span:first-of-type {
-        margin-top: 0.375rem;
+    /* Log in. */
+    .note input + label {
+        margin-top: 1.25rem;
     }
 
-    .hotline a {
-        @apply tap;
-        margin-block: 0.25rem;
+    .panel > .note + .button-main {
+        margin-top: 0.875rem;
     }
 }
 
-/* Onin's page. */
+/* What lies on the floor at the end of Welcome, and what happens after sending (SPEC.md, section
+   9). Without motion, both show how they end. */
 @layer components {
+    /* It begins at the door, over the strip of light. So a note passes the light before it's gone. */
+    .scene {
+        position: relative;
+        margin-top: -0.75rem;
+    }
+
+    .scene-floor {
+        position: relative;
+        overflow: hidden;
+        height: 9.25rem;
+    }
+
+    /* Seen from above, lying on the floor. */
+    .scene .note {
+        position: absolute;
+        top: 1.75rem;
+        left: calc(50% - var(--wide) / 2);
+        width: var(--wide);
+        height: 6.5rem;
+        padding: 1.25rem;
+        --wide: min(10.5rem, 56vw);
+        transform: perspective(24rem) rotateX(48deg);
+        transform-origin: top;
+    }
+
+    .scene .scene-yours {
+        visibility: hidden;
+    }
+
+    /* Three lines that nobody can read. */
+    .scene-yours span {
+        display: block;
+        width: 100%;
+        height: 0.375rem;
+        background: var(--ink);
+    }
+
+    .scene-yours span + span {
+        margin-top: 0.75rem;
+    }
+
+    .scene-yours span:last-child {
+        width: 55%;
+    }
+
+    .scene .scene-note {
+        display: grid;
+        place-items: center;
+        padding-inline: 0;
+        font-size: min(1.5rem, 8vw);
+        font-stretch: 115%;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        text-align: center;
+        text-decoration-line: none;
+        --focus: var(--on-floor);
+    }
+
+    @media (hover: hover) {
+        .scene .scene-note:hover {
+            text-decoration-line: underline;
+        }
+    }
+
+    /* Someone behind the door. */
+    .scene-feet {
+        position: absolute;
+        top: 0;
+        right: 0;
+        left: 0;
+        overflow: hidden;
+        height: 0.75rem;
+    }
+
+    .scene-feet span {
+        position: absolute;
+        inset-block: 0;
+        left: calc(50% - 3.25rem);
+        width: 2.75rem;
+        background: var(--floor);
+    }
+
+    .scene-feet span + span {
+        left: calc(50% + 0.5rem);
+    }
+
+    .scene.is-waiting .scene-yours {
+        visibility: visible;
+    }
+
+    .scene.is-waiting :is(.scene-note, .scene-feet) {
+        visibility: hidden;
+    }
+
+    .scene.is-playing .scene-yours {
+        visibility: visible;
+        animation: scene-goes-under 0.6s 0.5s cubic-bezier(0.5, 0, 0.9, 0.5) both;
+    }
+
+    .scene.is-playing .scene-feet span {
+        animation: steps-up 1s 1.3s steps(5) both;
+    }
+
+    .scene.is-playing .scene-feet span + span {
+        animation-delay: 1.4s;
+    }
+
+    .scene.is-playing .scene-note {
+        animation: scene-comes-back 0.7s 2.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    /* After sending, the door fills the screen. */
+    .answer {
+        position: fixed;
+        z-index: 10;
+        inset: 0;
+        display: grid;
+        grid-template-rows: 62% auto 1fr;
+        overflow: hidden;
+        outline: none;
+        background: var(--floor);
+        --high: 100vh;
+    }
+
+    .answer-door {
+        position: relative;
+        z-index: 2;
+        display: grid;
+        grid-template-rows: 1fr 1fr;
+        gap: min(1.25rem, 3vw);
+        padding: 0 max(var(--edge), 50% - 22rem) min(1.25rem, 3vw);
+        background: var(--door);
+    }
+
+    .answer-door .panel {
+        padding: 0;
+    }
+
+    .answer-door .panel:first-child {
+        border-top: 0;
+    }
+
+    .answer .light {
+        height: 1rem;
+    }
+
+    .answer .light span {
+        animation: steps-up 1s 2.2s steps(5) both;
+    }
+
+    .answer .light span + span {
+        animation-delay: 2.3s;
+    }
+
+    .knocks {
+        position: absolute;
+        top: 12%;
+        right: 0;
+        left: 0;
+        display: flex;
+        justify-content: center;
+        gap: 0.35em;
+        font-size: min(4.5rem, 10.5vw, 11vh);
+        font-stretch: 125%;
+        font-weight: 900;
+        line-height: 1;
+        letter-spacing: -0.04em;
+        animation: fades 0.25s 3.7s both;
+    }
+
+    .knocks span {
+        animation: knocks 0.3s 1.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .knocks span:nth-child(2) {
+        animation-delay: 1.8s;
+    }
+
+    .knocks span:nth-child(3) {
+        animation-delay: 2.05s;
+    }
+
+    /* Both notes have their place in the middle of the screen. Lying on the floor, they are
+       further down and seen from above. */
+    .answer .note {
+        position: absolute;
+        z-index: 3;
+        top: 50%;
+        left: 50%;
+        width: min(30rem, 88vw);
+        /* Less on a low screen, so "Tap to go on" has its place under it. */
+        min-height: min(15rem, 46vh);
+        padding: 1.5rem min(1.5rem, 5vw);
+        --middle: translate(-50%, -50%);
+        transform: var(--middle);
+    }
+
+    .answer-yours {
+        overflow: hidden;
+        height: min(15rem, 46vh);
+        animation: lies-down 0.6s 0.45s cubic-bezier(0.6, 0, 0.3, 1) both, goes-under 0.5s 1.1s cubic-bezier(0.5, 0, 0.9, 0.5) forwards;
+    }
+
+    .answer-note {
+        display: grid;
+        align-items: center;
+        animation: comes-back 0.5s 3.45s cubic-bezier(0.16, 1, 0.3, 1) both, stands-up 0.6s 3.95s cubic-bezier(0.5, 0, 0.1, 1) forwards;
+    }
+
+    .answer .quote {
+        font-size: min(2.25rem, 8.4vw, 11vh);
+    }
+
+    .answer-go {
+        position: absolute;
+        z-index: 3;
+        right: 0;
+        bottom: max(1.25rem, env(safe-area-inset-bottom));
+        left: 0;
+        font-weight: 600;
+        text-align: center;
+        animation: appears 0.3s 4.6s both;
+    }
+}
+
+@keyframes scene-goes-under {
+    to {
+        transform: translateY(-8.5rem) perspective(24rem) rotateX(48deg);
+    }
+}
+
+@keyframes scene-comes-back {
+    from {
+        transform: translateY(-8.5rem) perspective(24rem) rotateX(48deg);
+    }
+}
+
+/* One foot after the other, from the edge of the screen. */
+@keyframes steps-up {
+    from {
+        transform: translateX(calc(50vw + 4rem));
+    }
+}
+
+@keyframes knock {
+    from {
+        transform: scale(0.95);
+    }
+}
+
+@keyframes lies-down {
+    from {
+        transform: var(--middle) translateY(0) perspective(60rem) rotateX(0deg) scale(1);
+    }
+
+    to {
+        transform: var(--middle) translateY(calc(var(--high) * 0.31)) perspective(60rem) rotateX(62deg) scale(0.6);
+    }
+}
+
+@keyframes goes-under {
+    from {
+        z-index: 1;
+        transform: var(--middle) translateY(calc(var(--high) * 0.31)) perspective(60rem) rotateX(62deg) scale(0.6);
+    }
+
+    to {
+        z-index: 1;
+        transform: var(--middle) translateY(0) perspective(60rem) rotateX(62deg) scale(0.52);
+    }
+}
+
+@keyframes comes-back {
+    from {
+        z-index: 1;
+        transform: var(--middle) translateY(0) perspective(60rem) rotateX(62deg) scale(0.52);
+    }
+
+    to {
+        z-index: 1;
+        transform: var(--middle) translateY(calc(var(--high) * 0.31)) perspective(60rem) rotateX(62deg) scale(0.6);
+    }
+}
+
+@keyframes stands-up {
+    from {
+        z-index: 3;
+        transform: var(--middle) translateY(calc(var(--high) * 0.31)) perspective(60rem) rotateX(62deg) scale(0.6);
+    }
+
+    to {
+        z-index: 3;
+        transform: var(--middle) translateY(0) perspective(60rem) rotateX(0deg) scale(1);
+    }
+}
+
+@keyframes knocks {
+    from {
+        opacity: 0;
+        transform: scale(1.5);
+    }
+}
+
+@keyframes appears {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes fades {
+    to {
+        opacity: 0;
+    }
+}
+
+/* Onin's side of the door. */
+@layer components {
+    .room {
+        background: var(--room);
+        color: var(--on-room);
+        --focus: var(--on-room);
+    }
+
+    .room .rail {
+        background: var(--door);
+        --focus: var(--on-door);
+    }
+
+    .room main {
+        display: block;
+        padding-block: 1.5rem 3rem;
+    }
+
     .admin-top {
         display: flex;
         flex-wrap: wrap;
@@ -1543,68 +1209,81 @@
     }
 
     .admin-top > :first-child {
-        flex: 1 1 26rem;
-        min-width: 0;
+        margin-right: auto;
     }
 
-    .admin-top form {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 0.5rem 0.875rem;
-        min-height: 3.75rem;
+    .admin-top h1 {
+        font-size: min(2.75rem, 9.6vw);
+    }
+
+    .admin-top .button {
+        min-height: 3rem;
+        margin-top: 0.5rem;
+    }
+
+    .room .lead {
+        margin-top: 0.5rem;
+        color: var(--room-soft);
     }
 
     .confessions {
         width: 100%;
-        margin-top: 1.75rem;
-        border-block: 2px solid var(--rule);
+        margin-top: 2rem;
+        border-top: 2px solid var(--on-room);
         table-layout: fixed;
     }
 
     .confessions th,
     .confessions td {
-        padding: 1rem min(1rem, 2.5vw);
+        padding: 1rem min(1.5rem, 2.5vw) 1rem 0;
         text-align: left;
         vertical-align: top;
     }
 
-    .confessions th + th,
-    .confessions td + td {
-        border-left: 1px solid var(--thin);
-    }
-
-    .confessions td {
-        border-top: 1px solid var(--thin);
-    }
-
     /* Very large headings wouldn't fit beside each other. */
     .confessions th {
-        border-bottom: 1px solid var(--rule);
-        background: var(--fill);
+        padding-block: 0.625rem;
         font-size: min(1em, 3vw);
         font-weight: 700;
     }
 
-    .confessions :is(bdi, time, [data-fold], .sender a) {
-        @apply font-typed;
+    .confessions td {
+        border-top: 1px solid var(--room-line);
     }
 
-    /* On the same line as a name with an eye. */
-    .confessions td > bdi {
+    .confessions bdi {
         display: block;
+        font-size: 1.125rem;
+        font-stretch: 112%;
+        font-weight: 800;
+        letter-spacing: -0.01em;
     }
 
-    /* Room for the space before "…". Without it, Safari cuts off the last dot. */
-    .confessions [data-fold] {
+    /* Very large names wouldn't fit in their column. */
+    @screen tablet {
+        .confessions bdi {
+            font-size: min(1.125rem, 4vw);
+        }
+    }
+
+    .confessions time {
+        color: var(--room-soft);
+        font-size: 1rem;
+    }
+
+    /* The same handwriting, without the lines: Onin reads many in a row. Room for the space before
+       "…", because Safari cuts off the last dot without it. */
+    .confessions .writing {
         padding-right: 0.65em;
-        text-wrap: wrap;
+        background-image: none;
+        font-size: 1.25rem;
+        line-height: 1.875rem;
     }
 
-    /* Room for "Preferred Name" on one line and for the trash can beside the date, and with very
+    /* Room for "Anonymous Name" on one line and for the trash can beside the date, and with very
        large text still enough for the confessions between them. */
     .confessions th:first-child {
-        width: min(11.5rem, 28vw);
+        width: min(14rem, 27vw);
     }
 
     .confessions th:last-child {
@@ -1613,44 +1292,38 @@
 
     .confessions td:last-child {
         position: relative;
+        padding-right: 0;
     }
 
-    /* The preferred name with its eye. Tapping either of them opens the Google account. The
-       eye is higher than a line of text, and this keeps the name on the first line of its
-       row. */
-    .sender {
-        --above: 0.5rem;
+    /* Looks like a link. */
+    .link {
+        @apply tap;
+        font-weight: 600;
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 0.25em;
     }
 
-    .sender summary {
-        @apply flex flex-wrap gap-x-2 no-underline;
-        margin-block: calc(-1 * var(--above));
-        cursor: pointer;
-    }
-
-    /* With very large text, the eye goes under the name. */
-    .sender summary bdi {
-        flex: 1 1 6rem;
-        min-width: 0;
-        padding-block: var(--above);
-    }
-
-    .sender[open] summary {
-        margin-bottom: 0;
-    }
-
-    .eye {
-        @apply ml-auto flex h-11 w-11 flex-none items-center justify-end;
+    .delete form .button {
+        margin-top: 0.875rem;
+        border-color: var(--delete);
+        background: var(--delete);
+        color: var(--on-delete);
     }
 
     .delete summary {
         width: 2.75rem;
         padding-inline: 0;
-        cursor: pointer;
+        list-style: none;
+    }
+
+    /* After a click on the picture itself, Safari's Tab key would never leave the button. */
+    .delete summary > * {
+        pointer-events: none;
     }
 
     /* Older Safari shows a triangle in the button. */
-    .confessions summary::-webkit-details-marker {
+    .delete summary::-webkit-details-marker {
         display: none;
     }
 
@@ -1658,16 +1331,21 @@
     .delete form {
         position: absolute;
         z-index: 1;
-        right: min(1rem, 2.5vw);
-        width: min(18rem, 80vw);
+        right: 0;
+        width: min(19rem, 80vw);
         margin-top: 0.5rem;
         padding: 1rem;
-        border: 2px solid var(--ink);
-        background: var(--page);
+        border: 2px solid var(--on-room);
+        background: var(--room);
     }
 
     @screen phone {
-        /* Every row is a slip of its own (SPEC.md, section 6). */
+        .admin-top > form,
+        .admin-top .button {
+            width: 100%;
+        }
+
+        /* Every row stands by itself: the name, the words, and then when it came. */
         .confessions,
         .confessions tbody,
         .confessions tr,
@@ -1676,70 +1354,64 @@
         }
 
         .confessions {
-            border: 0;
+            border-top: 0;
         }
 
-        .confessions tbody tr {
-            border: 2px solid var(--rule);
-            background: var(--page);
+        .confessions tr {
+            border-top: 2px solid var(--on-room);
         }
 
-        .confessions tbody tr + tr {
-            margin-top: 1.25rem;
+        .confessions td {
+            padding: 0.875rem 0 0;
+            border-top: 0;
         }
 
-        .confessions tbody td {
-            padding: 0.75rem min(1rem, 4vw);
-            border: 0;
-        }
-
-        .confessions td:nth-child(2) {
-            border-top: 1px solid var(--rule);
+        .confessions td + td {
+            padding-top: 0.25rem;
         }
 
         .confessions td:last-child {
-            padding-top: 0;
+            padding-block: 0.5rem 0.875rem;
         }
 
-        /* As wide as the slip. The line lies on the one around it. */
         .delete form {
-            right: 0;
             width: 100%;
-            padding-inline: min(1rem, 4vw);
-            border: 0;
-            outline: 2px solid var(--ink);
-        }
-    }
-
-    @screen tablet {
-        /* Very large, "10:56 PM" or "gmail.com" wouldn't fit in its column. */
-        .confessions :is(bdi, time, [data-fold], .sender a) {
-            font-size: min(1em, 4.2vw);
-        }
-    }
-
-    @screen desktop {
-        /* A quarter of the table, or what a name needs in very large text. */
-        .confessions th:first-child {
-            width: max(min(18rem, 23vw), min(11.5rem, 28vw));
         }
     }
 }
 
-/* High contrast mode in Windows takes away the page's own colors. The logo is white, and the
-   thin lines are only the ground between the boxes, so both would be gone. */
+/* Someone who asks for less movement sees how everything ends. */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+        animation: none !important;
+    }
+
+    .answer-yours,
+    .knocks {
+        display: none;
+    }
+}
+
+/* High contrast on Windows paints over every background. */
 @media (forced-colors: active) {
-    .bar,
-    .envelope {
+    .note,
+    .panel {
+        border: 2px solid CanvasText;
+    }
+
+    .light,
+    .light span,
+    .scene-feet,
+    .answer,
+    .answer-door {
         forced-color-adjust: none;
     }
 
-    .slip,
-    .slip-end,
-    .cells,
-    .how-to-slip,
-    .steps ol,
-    .seen {
-        background: CanvasText;
+    .button[aria-pressed='true'] {
+        background: Highlight;
+        color: HighlightText;
+        forced-color-adjust: none;
     }
 }

@@ -3,7 +3,8 @@
 namespace Tests;
 
 use App\Confessions\Confessions;
-use App\Confessions\Sender;
+use App\Confessions\MyName;
+use App\Confessions\MyNames;
 use Illuminate\Support\Collection;
 use stdClass;
 
@@ -19,27 +20,22 @@ final class FakeConfessions extends Confessions
         return $this->isOpen;
     }
 
-    public function save(Sender $from, string $confession, string $submitKey): stdClass
+    public function save(MyName $from, string $confession, string $submitKey): stdClass
     {
         return (object) ['id' => 1, 'preferred_name' => $from->name, 'confessed_at' => now()];
     }
 
-    public function findSent(Sender $from, string $confession, string $submitKey): ?stdClass
+    public function findSent(string $confession, string $submitKey): ?stdClass
     {
         return null;
     }
 
-    public function sentBy(Sender $sender): Collection
+    public function sentAs(MyNames $names): Collection
     {
         return collect();
     }
 
-    public function textOf(Sender $sender, int $id): ?string
-    {
-        return null;
-    }
-
-    public function lastNameOf(Sender $sender): ?string
+    public function textOf(MyNames $names, int $id): ?string
     {
         return null;
     }

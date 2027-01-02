@@ -1,16 +1,16 @@
-@props(['title'])
+@props(['title', 'button' => "Take me to Onin's door"])
 
 {{-- An error page must not need the database. That could be what's wrong. --}}
-<x-layout :title="$title">
-    <div class="sides">
-        <div>
-            <h1>{{ $title }}</h1>
-            <p class="mt-5 max-w-[34rem]">{{ $slot }}</p>
-            <div class="mt-7">
-                <x-go to="/" class="button-main phone:w-full">Go to the first page</x-go>
+<x-layout :title="$title" :light="false">
+    <div class="leaves">
+        <div class="leaf">
+            <div class="panel">
+                <h1>{{ $title }}</h1>
+                <p class="lead">{{ $slot }}</p>
+                <x-go to="/" class="button-main mt-7">{{ $button }}</x-go>
             </div>
         </div>
 
-        <x-slip is-blank aria-hidden="true" />
+        <x-plain-leaf />
     </div>
 </x-layout>

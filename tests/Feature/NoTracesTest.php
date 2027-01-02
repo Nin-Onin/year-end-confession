@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Confessions\MyNames;
 use Illuminate\Cache\RateLimiter;
+use Illuminate\Cookie\CookieValuePrefix;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
@@ -10,14 +12,13 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use RuntimeException;
-use Tests\FakeGoogle;
 use Tests\OldPicture;
 use Tests\TestCase;
 use Tests\Visitor;
 
 /**
  * Check 21: someone uses every page. Then nothing the site keeps, in any table or file, says
- * who that was, except the confession itself.
+ * who that was. AnonymousTest looks at the confession itself.
  */
 class NoTracesTest extends TestCase
 {
@@ -25,10 +26,7 @@ class NoTracesTest extends TestCase
 
     private const IP = '203.0.113.77';
 
-    // Not the examples from the how-to animation, because those are in the site's own files.
     private const NAME = 'Somebody Else';
-
-    private const EMAIL = 'some.person@gmail.com';
 
     private const TEXT = 'A text that only this test sends.';
 
@@ -58,8 +56,10 @@ class NoTracesTest extends TestCase
     {
         Route::get('/_test/error', fn () => throw new RuntimeException('Something broke.'));
 
-        $visitor = (new Visitor($this, self::IP))->logInWithGoogle(self::EMAIL)->writeAs(self::NAME);
-        $visitor->send(self::TEXT)->assertExactJson(['saved' => true]);
+        $visitor = (new Visitor($this, self::IP))->writeAs(self::NAME);
+        $visitor->send(self::TEXT)->assertJson(['saved' => true]);
+        // The key that opens it. Anyone who found it could say whose it is.
+        $key = $this->keyIn($visitor->cookies[MyNames::COOKIE]);
         $picture = OldPicture::add(DB::table('confessions')->sole('id')->id);
 
         foreach (['/', '/privacy', '/name', '/write', '/sent', '/mine'] as $page) {
@@ -67,10 +67,9 @@ class NoTracesTest extends TestCase
         }
 
         $visitor->get('/_test/error')->assertServerError();
-        $visitor->post('/logout')->assertRedirect('/');
-        $visitor->get('/login/google/callback?error=access_denied')->assertRedirect('/');
-        // Someone who logs in and sends nothing.
-        $visitor->logInWithGoogle('another.person@gmail.com');
+        $visitor->post('/mine/hide')->assertRedirect('/mine');
+        // Someone who makes up a name and sends nothing.
+        $visitor->writeAs('Another Person');
         $visitor->post('/admin/login', ['email' => 'guess@example.com', 'password' => 'a guess'])->assertUnprocessable();
         $visitor->logIn();
         $visitor->get($picture)->assertOk();
@@ -86,14 +85,11 @@ class NoTracesTest extends TestCase
         $this->assertCount(3, preg_grep('/^the file limits/', array_keys($kept)), 'A count, when it runs out, and when old ones were last deleted');
 
         foreach ($kept as $place => $content) {
-            $private = [
-                ...$this->formsOf(self::IP), Visitor::BROWSER, 'TestBrowser', 'SomePhone',
-                'another.person', 'Another Person', FakeGoogle::account('another.person@gmail.com')['sub'],
-            ];
+            $private = [...$this->formsOf(self::IP), ...$this->formsOf($key), Visitor::BROWSER, 'TestBrowser', 'SomePhone', 'Another Person'];
 
-            // Only a confession says who sent it.
+            // The made-up name and the words are in the one place where Onin reads them.
             if ($place !== 'the table confessions') {
-                $private = [...$private, self::TEXT, self::NAME, 'some.person', 'Some Person', FakeGoogle::account(self::EMAIL)['sub']];
+                $private = [...$private, self::TEXT, self::NAME];
             }
 
             foreach ($private as $words) {
@@ -103,14 +99,25 @@ class NoTracesTest extends TestCase
     }
 
     /**
-     * An IP address the way people read it, as a number, and scrambled without a key,
-     * which anyone can undo by trying all four billion.
+     * An IP address or a key as it is, as a number, and scrambled without APP_KEY. Anyone can undo
+     * that for an IP address, by trying all four billion.
      *
      * @return list<string>
      */
-    private function formsOf(string $ip): array
+    private function formsOf(string $secret): array
     {
-        return [$ip, (string) ip2long($ip), bin2hex(inet_pton($ip)), md5($ip), sha1($ip), hash('sha256', $ip), base64_encode($ip)];
+        $asNumber = filter_var($secret, FILTER_VALIDATE_IP) ? [(string) ip2long($secret), bin2hex(inet_pton($secret))] : [];
+
+        return [$secret, ...$asNumber, md5($secret), sha1($secret), hash('sha256', $secret), base64_encode($secret)];
+    }
+
+    private function keyIn(string $cookie): string
+    {
+        $names = json_decode(CookieValuePrefix::remove($this->app->make('encrypter')->decrypt($cookie, false)), true);
+
+        $this->assertSame(self::NAME, $names[0][0]);
+
+        return $names[0][1];
     }
 
     /**

@@ -25,8 +25,6 @@ class PicturesTableTest extends TestCase
         $this->confession = DB::table('confessions')->insertGetId([
             'preferred_name' => 'Secret Admirer',
             'confession' => 'With a picture',
-            'google_id' => '110169484474386276334',
-            'google_email' => 'maria@gmail.com',
             'submit_key' => (string) Str::uuid(),
         ]);
         DB::table('pictures')->insert($this->picture());

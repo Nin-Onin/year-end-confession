@@ -2,7 +2,7 @@
 
 The phases come from SPEC.md, Part 2, section 14. Do one phase, then stop and wait for Onin.
 
-Phases 1 to 6 made the anonymous site, with private codes for reading later. Phase 7 took all of that out. The newest results are at the end of this file.
+Phases 1 to 6 made the anonymous site, with private codes for reading later. Phase 7 took all of that out, for the Google login. Phase 11 made it anonymous again, with a new look. The newest results are at the end of this file.
 
 ## Phase 1: Foundation
 
@@ -541,3 +541,35 @@ No test was deleted or made easier.
 Not checked, because it needs the live site: Railway itself, the timer in Supabase, the link in Messenger, and a real iPhone and Android phone with Google's real login. GO-LIVE.md, step 5, has these checks.
 
 Still open: whether the "Happy New Year!" pop-up should stop on some date.
+
+## Phase 11: anonymous again, behind a red door
+
+On 2 January 2027, Onin asked for a new design and a new purpose: an open, fully anonymous confession site. Open the link, make up a name, write, send. No Google login, no 2026, witty words that touch people, a new animation after sending, and a page for Onin that fits. SPEC.md is rewritten and has every text.
+
+- [x] **The Google login is gone**, with its pages, its code, its package and its settings. The cookie it left in people's browsers is thrown away unread.
+- [x] **Anonymous in the database too.** Each made-up name gets a random key that only the sender's own browser has. The database gets a scrambled one that can't be turned back. Nothing saved connects two names, and the database refuses a new confession with a Google account.
+- [x] **The new look is Onin's closed door.** The whole site is one red door, and a confession goes under it. White paper comes from the sender, and yellow paper from the other side. Everyone has the same handwriting. On the floor, the strip of light is on while the door is open.
+- [x] **New words on every page**, from "Knock, knock." to the error pages and the link preview. "Who's there?" asks for the made-up name, and the next page answers "Secret Admirer who?"
+- [x] **The new animation.** The sender's own note slides under the door, someone knocks back, and a yellow note slides out with one of 12 lines for 2027. A tap goes on sooner. The same line is on the page after it, to keep as a screenshot. It replaces "Happy New Year!", so the open question about its last day is gone too.
+- [x] **What can Onin see?** says what is saved, what isn't, what can still give someone away, and that the company with the servers keeps a list of visits.
+- [x] **Onin's page is the room behind the door:** "Under the door" with the number, "Shut the door" and "Open the door", and "Anonymous Name" in the table and the CSV. The eye button and the Google names and emails are gone.
+- [x] README.md, GO-LIVE.md, DESIGN.md and PRODUCT.md say the same.
+
+What stays from before: the name, the logo, the address, "My confessions", the trash can, the pictures from the first days, and the rules in CLAUDE.md.
+
+The migration `make_confessions_anonymous` changes no confession. The ones from the days of the Google login keep their Google name, email and ID in the database, and no page shows them anymore. Their senders can't open them in My confessions, because that now needs the key in the browser.
+
+| Check | Result |
+|---|---|
+| PHP tests | All 202 passed. Phase 10 had 257. The ones for the Google login and the slip's date went with their code, and new ones are for the made-up names, the keys and the old cookie. |
+| Browser tests | All 153 passed in Chromium and WebKit, with 10. 100 sends in a row (only in Chromium). The tests for the how-to animation, the Google login and "Happy New Year!" went with them. New: the knock on Welcome and the animation after sending. |
+| The double tap | A test found a mistake on the way: on a short text, the second tap of a double tap could land on "Change name" behind the button. That's fixed, and a new test fails without the fix. |
+| 16. The CSV in Excel | Passed in a hidden Excel. `=1+1`, `+63`, `-5` and `@SUM(1)` open as text. ñ, emoji, quotes and line breaks are right. |
+| 17 and 18. Every screen | Looked at on a phone and on a wide screen, in both lights, and the animation at ten moments and in four sizes. |
+| 20. Size and speed | The first load is at most 181 KB, and 250 is allowed. Lighthouse for phones, twice each on Welcome, Write and Sent: 99 or 100 for speed, 100 for accessibility and 100 for best practices. |
+| Accessibility | axe-core found no mistakes in 84 pages and states, at 390 and 1366 px, in both lights. It does find two mistakes that were put in on purpose. |
+| The real table on this computer | The migration ran. All 8 rows are still there. |
+
+Not checked, because it needs the live site and real phones: the new link picture in Messenger, and the whole flow on a real iPhone and a real Android phone.
+
+Still open: whether the Google names, emails and IDs of older confessions should be erased from the live database.

@@ -9,7 +9,7 @@
     },
     "devDependencies": {
         "@fontsource-variable/archivo": "^5.3.1",
-        "@fontsource/courier-prime": "^6.0.0",
+        "@fontsource/shantell-sans": "^6.0.2",
         "@playwright/test": "^1.66.1",
         "autoprefixer": "^10.7.1",
         "concurrently": "^10.0.3",

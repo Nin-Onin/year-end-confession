@@ -16,6 +16,8 @@ use Illuminate\Support\Str;
  */
 class LoginController extends Controller
 {
+    public const WRONG = 'Wrong key. Check the email and the password, then try again.';
+
     public function show(): Response
     {
         return $this->page();
@@ -41,7 +43,7 @@ class LoginController extends Controller
             FailedLogins::add($request);
         }
 
-        return $this->page($email, "That email or password isn't right. Try again.", 422);
+        return $this->page($email, self::WRONG, 422);
     }
 
     public function destroy(Request $request): RedirectResponse

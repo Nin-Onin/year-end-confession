@@ -2,29 +2,23 @@
 version: 1
 slug: "resources-views-welcome-blade-php"
 primary_target: "resources/views/welcome.blade.php"
-related_targets: ["resources/views/google-login.blade.php","resources/views/components/slip.blade.php","resources/views/components/how-to.blade.php","resources/views/components/layout.blade.php","resources/css/app.css"]
+related_targets: ["resources/views/write.blade.php","resources/views/sent.blade.php","resources/views/components/answer.blade.php","resources/views/components/layout.blade.php","resources/css/app.css"]
 ---
 
 # The whole site, starting with Welcome
 
-- **Scope:** every page of the site, built in three stages. Stage 1: the shared parts, the login page and Welcome. Stage 2: the other pages. Stage 3: critique, audit and SPEC.md.
-- **Mode:** Persuade on the login page and Welcome. Operate on Name, Write, Sent, My confessions and Onin's page. Read on What Onin can see.
-- **Audience:** someone who opens the link from a group chat on a phone and decides in seconds if they can trust it.
-- **Job:** pick a name, write, send, and know what Onin sees.
-- **Proof:** the slip that fills itself in, the table of what Onin sees with the visitor's own Google account in it, and the list of what is never asked for.
-- **Constraints:** SPEC.md, sections 7 to 9, has the measured values, and `DESIGN.md` is its short version. Every feature, route, word and rule of the site stays. First load under 250 KB, iOS 15 Safari and Chrome 100, forms without JavaScript.
-- **Answered by Onin on 26 December 2026:** the Google login stays, and the button says "Message to Onin". The pink strip reads "Your copy" and "My confessions", because there are no codes anymore. "Never asked for" lists Phone number, Location, Contacts and Files. The countdown and the crisis hotline come back in their old words.
+- **Scope:** every page, redesigned on 2 January 2027, when the site became fully anonymous.
+- **Mode:** Persuade on Welcome. Operate on Write, Sent, My confessions and Onin's page. Read on What can Onin see?
+- **Audience:** a friend who opens the link from a group chat on a phone and decides in seconds if it's safe to be honest.
+- **Job:** make up a name, say the thing, slip it under the door.
+- **Proof:** the page asks for nothing but a made-up name, and "What can Onin see?" says everything, also what could still give someone away.
+- **Constraints:** SPEC.md, sections 7 to 9. First load under 250 KB, iOS 15 Safari and Chrome 100, forms without JavaScript. The name, the address and the logo stay.
 
 ## Direction contract
 
-- **THESIS:** One message slip with two copies runs the whole site: the white copy goes to Onin, the pink one stays with you. It refuses the usual page for this kind of site, a soft card with a text box floating on a tinted page.
-- **OWN-WORLD:** A printed slip from a mail counter. White ground, one solid red bar, black ruled boxes with small printed labels, typed Courier Prime inside them, Archivo at weight 800 for everything the site says. The pink copy and the red envelope are the only other colored things. Square corners, no shadows. In dark mode the paper is plain black and the red stays.
-- **STORY:** The visitor sees a slip being filled in and sent, understands that they pick a name, write, and keep a copy, reads exactly what Onin sees and what is never asked for, and presses the one red button.
-- **FIRST VIEWPORT:** Red bar, 68 px, with the logo left and "My confessions" and the light/dark button right. Below it, 5 parts to 6 with a 72 px gap, both starting at the same height: left the heading in four lines at up to 4.6rem, the text, and the red 60 px button with the countdown beside it; right the slip with From, To, Date and Confession, a row with the three steps and Pause, and the pink strip. On phones the slip comes under the button.
-- **FORM:** seed: none (pinned). Onin's words: "THE LOOK IS DECIDED. Skip the style roll, the layout options and the decision page." and "World: a printed message slip from a mail counter. Black-lined boxes on white (From, To, Date, Confession) under a solid red bar. It has two copies: the white one goes to Onin in a red envelope, and the pink one stays with the sender." and "First screen: my logo on the red bar. On the left, the heading, the text and the red "Message as Anonymous" button. On the right, the slip fills itself in to show the three how-to steps". Signature interaction: the white copy slides down into the red envelope and uncovers the pink copy that was under it all along.
+- **THESIS:** The site is Onin's closed front door, and sending is a knock-knock joke: "Knock, knock." "Who's there?" "Mango Float." "Mango Float who?" The confession is the punch line. A door explains every rule by itself: he finds the note and not the person, nothing comes back out once it's under, and he can't answer because he doesn't know whom. It refuses the usual page for this kind of site, a masked figure and a text box on a dark gradient.
+- **OWN-WORLD:** One red paneled door fills every page, its moldings drawn with four flat reds. White paper is the sender, pale yellow is Onin: the light under his door and the note he slides back. Under the door lies a dark floor. Everything Onin says is painted on the door in Archivo at its widest and heaviest, the letters of his logo. Every confession is in the same handwriting, Shantell Sans, so nobody's own can give them away.
+- **STORY:** The visitor reads "Knock, knock.", sees that the peephole is taped over, types a silly name right there, and is asked "{name} who?".
+- **FIRST VIEWPORT:** The door. "Knock," over "knock." as wide as its panel, with tape across the first "o". Under it three short sentences, then the white note that asks "Who's there?" and the one big button. On a phone all of that fits above 640 px. From 900 px the door has two leaves: this on the left, and the three steps and an example note on the right.
+- **FORM:** seed: none (unavailable). The direction step asks the person to decide about sharing usage data first, and that answer is Onin's. Signature interaction: after sending, the sender's own note lies down on the floor and slides under the door. Three knocks. Two feet step into the light. A yellow note slides back out and stands up, with one line for 2027.
 - **FINISH:** "unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance"
-
-## Open decisions
-
-- The login page came after the brief, so it isn't in it. It gets the layout of Welcome with a still, empty slip.
-- "How to use" was the title of the last picture in the old animation. It becomes the caption under the slip.

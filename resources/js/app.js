@@ -1,7 +1,6 @@
 import './copy';
-import './how-to';
-import './link-out';
-import './log-out';
+import './leave';
 import './read-all';
+import './scene';
 import './theme';
 import './write';

@@ -38,7 +38,7 @@ class PicturesTest extends TestCase
         $form = $this->visitor->writeForm('Look');
         $files = ['pictures' => [UploadedFile::fake()->image('picture.jpg')]];
         $this->visitor->request('POST', '/write', $form, ['Accept' => 'application/json'], $files)
-            ->assertExactJson(['saved' => true]);
+            ->assertJson(['saved' => true]);
 
         $this->visitor->get('/mine')->assertSeeText('Look')->assertDontSee('/pictures/', false);
         $this->assertSame([1, 0], [DB::table('confessions')->count(), DB::table('pictures')->count()]);
@@ -49,7 +49,7 @@ class PicturesTest extends TestCase
         $this->visitor->send('Look');
         $picture = OldPicture::add(DB::table('confessions')->sole('id')->id);
 
-        // The one who sent the confession, and someone who isn't logged in at all.
+        // The one who sent the confession, and someone else.
         foreach ([$this->visitor, new Visitor($this)] as $visitor) {
             $doesNotExist = $visitor->get('/pictures/'.Str::uuid())->assertNotFound()->getContent();
             $this->assertSame($doesNotExist, $visitor->get($picture)->assertNotFound()->getContent());

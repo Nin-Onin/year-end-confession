@@ -113,7 +113,7 @@ class FailedLoginsTest extends TestCase
         $visitor = (new Visitor($this, '203.0.113.77'))->writeAs('Secret Admirer');
         $visitor->send('Salamat, Onin.');
         $visitor->get('/mine')->assertSeeText('Salamat, Onin.');
-        $visitor->post('/logout');
+        $visitor->post('/mine/hide');
         $note = $this->filesIn($folder);
         $this->assertCount(1, $note, 'Only the note of when old counts were last deleted');
 

@@ -1,13 +1,12 @@
-@use('App\Confessions\Manila')
 @use('App\Http\Controllers\WriteController')
 
-<x-layout title="Write">
+<x-layout title="Write" :light="$isOpen">
     {{-- Everything here works as an ordinary form post, in case the script doesn't
          load. "#send" then brings the browser back down to the buttons. --}}
     <form
         method="post"
         action="/write#send"
-        class="sides"
+        class="leaves"
         data-write
         data-max="{{ config('confession.confession_max') }}"
         data-blank="{{ WriteController::BLANK }}"
@@ -15,69 +14,66 @@
         data-not-sent="{{ WriteController::NOT_SENT }}"
     >
         @csrf
-        <input type="hidden" name="account" value="{{ $email }}" autocomplete="off">
         <input type="hidden" name="preferred_name" value="{{ $name }}" autocomplete="off">
         <input type="hidden" name="submit_key" value="{{ $submitKey }}" autocomplete="off">
 
-        <div>
-            <h1 id="question" class="long-heading"><label for="confession">{{ Manila::writeHeading() }}</label></h1>
-            <p id="confession-help" class="mt-3 max-w-[34rem] desktop:mt-5">Be honest, even if it's hard for me to hear. I can't reply here, so nobody will cut you off. Take your time and let it all out.</p>
+        <div class="leaf">
+            <div class="panel">
+                <h1 class="who"><bdi>{{ $name }}</bdi> who?</h1>
 
-            {{-- These only change the hint in the empty box, so the script shows them. --}}
-            <div class="mt-4 starters cells desktop:mt-8" role="group" aria-labelledby="question" data-starters hidden>
-                <button type="button" class="button" aria-pressed="false" data-hint="I've been thinking about…">Thought</button>
-                <button type="button" class="button" aria-pressed="false" data-hint="I've always wanted to ask you…">Question</button>
-                <button type="button" class="button" aria-pressed="false" data-hint="If you ask me, I think…">Opinion</button>
-                <button type="button" class="button" aria-pressed="false" data-hint="I've always admired how you…">Admiration</button>
-                <button type="button" class="button" aria-pressed="false" data-hint="It bothered me when you…">Displeasure</button>
-                <button type="button" class="button" aria-pressed="false" data-hint="I think you could be better at…">Criticism</button>
+                <p id="confession-help" class="lead">Don't answer that. Tell me the thing you've been holding in.</p>
+
+                {{-- These only change the hint in the empty box, so the script shows them. --}}
+                <div class="starters" role="group" aria-labelledby="stuck" data-starters hidden>
+                    <p id="stuck">Stuck? Tap one for a first line.</p>
+                    <div class="cells">
+                        <button type="button" class="button" aria-pressed="false" data-hint="You probably forgot this, but I never did…">Thank you</button>
+                        <button type="button" class="button" aria-pressed="false" data-hint="I should have said this a long time ago…">Sorry</button>
+                        <button type="button" class="button" aria-pressed="false" data-hint="I've always wanted to ask you…">Question</button>
+                        <button type="button" class="button" aria-pressed="false" data-hint="Nobody knows this, but…">Secret</button>
+                        <button type="button" class="button" aria-pressed="false" data-hint="Okay. Don't laugh. I like…">Crush</button>
+                        <button type="button" class="button" aria-pressed="false" data-hint="You may not know it, but it hurt when you…">That hurt</button>
+                    </div>
+                </div>
             </div>
         </div>
 
-        <x-slip :from="$name" open="confession" is-form>
-            <x-slot:with-from>
-                <a href="/name" class="tap">Change name</a>
-            </x-slot>
-
-            {{-- No "maxlength": it counts an emoji as two and cuts off long text without
-                 saying so. Browsers drop the first line break after the tag, so the one
-                 here keeps them from dropping the sender's own. --}}
-            <x-slot:confession>
-                <textarea id="confession" name="confession" rows="6" aria-describedby="confession-help message">
+        <div class="leaf">
+            <div class="panel">
+                <x-note is-taped>
+                    <label for="confession">Say it here</label>
+                    {{-- No "maxlength": it counts an emoji as two and cuts off long text without
+                         saying so. Browsers drop the first line break after the tag, so the one
+                         here keeps them from dropping the sender's own. --}}
+                    <textarea id="confession" name="confession" rows="6" class="writing" placeholder="Take your time. I can't interrupt from behind a door." aria-describedby="confession-help message">
 {{ $confession }}</textarea>
-            </x-slot>
+                    <p class="signature"><bdi>{{ $name }}</bdi> <a href="/name" class="tap">Change name</a></p>
+                </x-note>
 
-            {{-- The end of the slip. The last row is the one to tap next. --}}
-            <div id="send" class="slip-end">
-                <p class="slip-count" data-counter aria-hidden="true" hidden></p>
-                <p data-counter-spoken class="sr-only" role="status"></p>
-                <p id="message" class="error" role="alert" data-message>{{ $message }}</p>
+                <div id="send" class="send">
+                    <p class="count" data-counter aria-hidden="true" hidden></p>
+                    <p data-counter-spoken class="sr-only" role="status"></p>
+                    <p id="message" class="error" role="alert" data-message>{{ $message }}</p>
 
-                @if ($isOpen)
-                    <div data-step="write" @if ($step !== 'write') hidden @endif>
-                        <button type="submit" name="step" value="review" class="button button-main">Send to ONIN</button>
-                    </div>
-
-                    <div data-step="confirm" @if ($step !== 'confirm') hidden @endif>
-                        <p tabindex="-1" class="slip-note">Send this? You can't edit or delete it after.</p>
-                        <div class="cells">
-                            <button type="submit" name="step" value="edit" class="button">Keep writing</button>
-                            <button type="submit" name="step" value="send" class="button button-main"><span aria-live="polite">Yes, send it</span></button>
+                    @if ($isOpen)
+                        <div data-step="write" @if ($isReview) hidden @endif>
+                            <button type="submit" name="step" value="review" class="button button-main">Slip it under the door</button>
                         </div>
-                    </div>
 
-                    {{-- The login opens in a new tab, so this one keeps the text. The script
-                         keeps it as a draft and lets the login use this tab. --}}
-                    <div data-step="login" @if ($step !== 'login') hidden @endif>
-                        <div class="flex flex-wrap gap-3 slip-note">
-                            <x-google-button to="write" new-tab class="phone:w-full" />
-                            <button type="submit" name="step" value="review" class="button button-second phone:w-full">Send to ONIN</button>
+                        <div data-step="confirm" @unless ($isReview) hidden @endunless>
+                            <p tabindex="-1">Once it's under, you can't pull it back. No edits, no take-backs.</p>
+                            <div class="cells">
+                                <button type="submit" name="step" value="edit" class="button">Not yet</button>
+                                <button type="submit" name="step" value="send" class="button button-main"><span aria-live="polite">Let it go</span></button>
+                            </div>
                         </div>
-                    </div>
-                @endif
+                    @endif
+                </div>
+
+                <p class="psst">Psst. Everyone here gets the same handwriting, so yours can't give you away. Only your stories can.</p>
             </div>
-        </x-slip>
+        </div>
     </form>
 
-    <x-new-year />
+    <x-answer />
 </x-layout>

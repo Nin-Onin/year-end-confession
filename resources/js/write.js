@@ -4,8 +4,8 @@
  * The form also works without this script, as an ordinary form post.
  */
 
+import { slideUnderTheDoor } from './answer';
 import { forgetDraft, readDraft, saveDraft } from './draft';
-import { wishHappyNewYear } from './new-year';
 
 const SECONDS_TO_WAIT = 30;
 const SHOW_COUNTER_FROM = 500;
@@ -54,12 +54,6 @@ function setUp(form) {
     // back by the server.
     keepDraft();
 
-    // Google's login opens in a new tab, so this one keeps the text. If the draft is kept,
-    // the login can use this tab, and the text is back after it.
-    if (readDraft()) {
-        form.querySelector('.button-google')?.removeAttribute('target');
-    }
-
     box.addEventListener('input', () => {
         keepDraft();
         clearError();
@@ -67,7 +61,7 @@ function setUp(form) {
         countDown();
     });
 
-    // On a phone, "Send to ONIN" stays in sight from now on.
+    // On a phone, the button to send stays in sight from now on.
     box.addEventListener('focus', () => document.documentElement.classList.add('is-writing'));
 
     starters.hidden = false;
@@ -157,7 +151,7 @@ function setUp(form) {
             keys.clear();
             form.autocomplete = 'off';
             window.addEventListener('pagehide', () => (box.value = ''), { once: true });
-            await wishHappyNewYear();
+            await slideUnderTheDoor(text, answer.quote);
             window.location.assign('/sent');
 
             return;
@@ -170,9 +164,6 @@ function setUp(form) {
         } else if (answer.isOpen === false) {
             isOpen = false;
             show(null);
-            say(answer.refused);
-        } else if (answer.isLoggedIn === false) {
-            show('login');
             say(answer.refused);
         } else {
             show('write');
@@ -212,7 +203,6 @@ function setUp(form) {
                 headers: { Accept: 'application/json' },
                 body: new URLSearchParams({
                     _token: form.elements._token.value,
-                    account: form.elements.account.value,
                     preferred_name: form.elements.preferred_name.value,
                     confession: text,
                     submit_key: key,
@@ -259,10 +249,10 @@ function setUp(form) {
     function show(name) {
         steps.forEach((step) => (step.hidden = step.dataset.step !== name));
 
-        // "Yes, send it" comes right under the finger that tapped "Send to ONIN". A double
-        // tap must not press it before the sender has read the question.
-        end.style.pointerEvents = 'none';
-        setTimeout(() => (end.style.pointerEvents = ''), DOUBLE_TAP_TAKES);
+        // "Let it go" comes right under the finger that tapped "Slip it under the door". A
+        // double tap must not press it before the sender has read the question.
+        end.classList.add('is-new');
+        setTimeout(() => end.classList.remove('is-new'), DOUBLE_TAP_TAKES);
     }
 
     function setSending(sending) {
@@ -272,7 +262,7 @@ function setUp(form) {
         if (sendButton) {
             // Not "disabled", which would drop the keyboard's place on the page.
             sendButton.setAttribute('aria-disabled', String(sending));
-            sendLabel.textContent = sending ? 'Sending…' : 'Yes, send it';
+            sendLabel.textContent = sending ? 'Sliding it under…' : 'Let it go';
         }
     }
 

@@ -112,17 +112,41 @@ class ConfessionsTableTest extends TestCase
     }
 
     /**
-     * Confessions from before the Google login have no account. No new one gets in without it.
+     * SPEC.md, section 5. Even a mistake in the site can't save who someone is.
      */
-    public function test_a_confession_without_a_google_account_is_refused(): void
+    public function test_a_confession_with_any_part_of_a_google_account_is_refused(): void
     {
-        foreach (['google_id', 'google_email'] as $missing) {
-            $this->assertRefused('confessions_have_a_sender', fn () => $this->insert([$missing => null]));
+        foreach (['google_id' => '7', 'google_name' => 'Maria Santos', 'google_email' => 'maria@example.com'] as $column => $value) {
+            $this->assertRefused('confessions_are_anonymous', fn () => $this->insert([$column => $value]));
         }
 
-        // Some accounts have no name.
-        $this->insert(['google_name' => null, 'confession' => 'From an account without a name.']);
-        $this->assertSaved(['From an account without a name.']);
+        $this->assertSaved([]);
+    }
+
+    /**
+     * The migration of 2 January 2027 can't change or lose a confession from before it.
+     */
+    public function test_confessions_from_the_google_login_stay_as_they_are_when_the_table_changes(): void
+    {
+        $migration = require database_path('migrations/2027_01_02_000000_make_confessions_anonymous.php');
+        // The table as it was before.
+        DB::unprepared(<<<'SQL'
+            drop index confessions_by_code;
+            alter table confessions drop constraint confessions_are_anonymous;
+            alter table confessions add constraint confessions_have_a_sender
+              check (google_id is not null and google_email is not null) not valid;
+            create index confessions_by_sender on confessions (google_id, confessed_at desc);
+            SQL);
+        $account = ['google_id' => '7', 'google_name' => 'Maria Santos', 'google_email' => 'maria@example.com'];
+        $this->insert($account + ['confession' => 'From before.', 'code_hash' => null]);
+        $before = DB::table('confessions')->get();
+
+        $migration->up();
+
+        $this->assertEquals($before, DB::table('confessions')->get());
+        $this->assertRefused('confessions_are_anonymous', fn () => $this->insert($account));
+        $this->insert(['confession' => 'From after.']);
+        $this->assertSaved(['From before.', 'From after.']);
     }
 
     #[DataProvider('textsOf5000Characters')]
@@ -174,9 +198,7 @@ class ConfessionsTableTest extends TestCase
         return $values + [
             'preferred_name' => 'Secret Admirer',
             'confession' => 'Salamat, Onin. You helped me more than you know.',
-            'google_id' => '110169484474386276334',
-            'google_name' => 'Maria Santos',
-            'google_email' => 'maria@gmail.com',
+            'code_hash' => hash('sha256', Str::random()),
             'submit_key' => (string) Str::uuid(),
         ];
     }

@@ -2,17 +2,15 @@
 
 /*
  * The site, for browser tests only. It does what public/index.php does, plus what
- * a test can't do from outside: change the clock, break the database, or look at
- * what was saved. Playwright starts it with "php -S". See playwright.config.js.
+ * a test can't do from outside: break the database, or look at what was saved. Playwright starts it with "php -S". See playwright.config.js.
  *
  * Don't start it with "php artisan serve". That drops DB_SCHEMA, so the tests
  * would write to the real confessions.
  */
 
 use App\Confessions\Confessions;
-use App\Confessions\Sender;
+use App\Confessions\Quotes;
 use App\Models\User;
-use Carbon\Carbon;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -21,7 +19,6 @@ use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\Str;
 use Pdo\Pgsql;
 use Tests\AppTestSchema;
-use Tests\FakeGoogle;
 use Tests\OldPicture;
 
 $root = dirname(__DIR__, 2);
@@ -63,10 +60,6 @@ $app->booted(function () use ($app, $storage): void {
     // Errors look the way visitors see them.
     config(['app.debug' => false]);
 
-    if ($now = $_SERVER['HTTP_X_TEST_CLOCK'] ?? null) {
-        Carbon::setTestNow(Carbon::parse($now, 'Asia/Manila'));
-    }
-
     // Only to make the tests faster: keep one connection open between requests, and
     // send each query in one trip instead of two.
     config(['database.connections.pgsql.options' => config('database.connections.pgsql.options') + [
@@ -77,14 +70,6 @@ $app->booted(function () use ($app, $storage): void {
     if (isset($_SERVER['HTTP_X_TEST_DATABASE_DOWN'])) {
         config(['database.connections.pgsql.sslmode' => 'broken, so connecting fails at once']);
     }
-
-    // Nobody here talks to Google.
-    config([
-        'app.url' => 'http://'.$_SERVER['HTTP_HOST'],
-        'services.google.client_id' => 'the-id-of-the-tests',
-        'services.google.client_secret' => 'the-secret-of-the-tests',
-    ]);
-    FakeGoogle::takeOver();
 
     // All tests share one switch and one table. So a test can ask for a switch of its own,
     // and for Onin to see only its confessions. tests/Feature covers the real switch and
@@ -124,51 +109,20 @@ $app->booted(function () use ($app, $storage): void {
 
     Route::get('/_test/ready', fn () => DB::table('site_settings')->count() === 1 ? 'ready' : abort(500));
 
+    // What can slide back after a confession.
+    Route::get('/_test/quotes', fn () => Quotes::ALL);
+
     // Visitors shouldn't see this one, because the site opens an expired page again.
     Route::get('/_test/expired', fn () => response()->view('errors.419', status: 419));
-
-    // Plays Google's login page. FakeGoogle takes the email as the code.
-    Route::get(FakeGoogle::LOGIN_PAGE, fn (Request $request) => <<<HTML
-        <!DOCTYPE html>
-        <meta name="viewport" content="width=device-width">
-        <title>Google's login page</title>
-        <form action="/login/google/callback">
-            <input type="hidden" name="state" value="{$request->str('state')->pipe(e(...))}">
-            <label>Email or phone <input name="code"></label>
-            <button>Next</button>
-        </form>
-        <a href="/login/google/callback?error=access_denied">Cancel</a>
-        HTML);
-
-    // Logs in without that page, to save time. google-login.spec.js goes the whole way.
-    Route::get('/_test/log-in', function (Request $request) {
-        $account = FakeGoogle::account($request->query('email'));
-
-        return response('')->withCookie(Sender::loggedIn($account['sub'], $account['name'], $account['email'])->cookie());
-    })->middleware('web');
 
     // An account for one test, so logging out in one can't log out another.
     Route::post('/_test/account', fn () => User::factory()->create(['email' => Str::uuid().'@example.com'])->email);
 
-    // Saves these confessions as they are, with any name, Google account and time.
+    // Saves these confessions as they are, with any name and time.
     Route::post('/_test/save', fn (Request $request) => DB::table('confessions')->insert(array_map(
-        fn (array $row): array => $row + [
-            'google_id' => '1',
-            'google_name' => 'Maria Santos',
-            'google_email' => 'maria.santos@gmail.com',
-            'submit_key' => (string) Str::uuid(),
-        ],
+        fn (array $row): array => $row + ['submit_key' => (string) Str::uuid()],
         $request->json()->all(),
     )));
-
-    // Saves one from before the Google login. The table refuses that, so take its rule away
-    // for a moment.
-    Route::post('/_test/save-old', fn (Request $request) => DB::transaction(function () use ($request): void {
-        DB::statement('alter table confessions drop constraint confessions_have_a_sender');
-        DB::table('confessions')->insert($request->json()->all() + ['submit_key' => (string) Str::uuid()]);
-        DB::statement('alter table confessions add constraint confessions_have_a_sender
-            check (google_id is not null and google_email is not null) not valid');
-    }));
 
     // The saved rows whose confession contains this text.
     $rows = fn (Request $request): array => DB::select(
@@ -186,10 +140,5 @@ $app->booted(function () use ($app, $storage): void {
         }
     });
 });
-
-// The site does its work, and then its answer never arrives.
-if (isset($_SERVER['HTTP_X_TEST_ANSWER_GETS_LOST'])) {
-    ob_start(fn (): string => '');
-}
 
 $app->handleRequest(Request::capture());

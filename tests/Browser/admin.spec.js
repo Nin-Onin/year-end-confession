@@ -6,10 +6,8 @@ import {
     CLOSED,
     expect,
     logIn,
-    logInWithGoogle,
     send,
     sendAndWait,
-    someEmail,
     test,
     typeLogin,
     unique,
@@ -28,25 +26,17 @@ const rows = (page) => page.locator('tbody').getByRole('row');
 const cell = (row, number) => row.getByRole('cell').nth(number - 1);
 /** The text of a confession, in its cell. */
 const textIn = (row) => cell(row, 2).locator('p').first();
-/** What the first cell of a row has in it: the name, and the Google account behind the eye. */
-const partsOfTheFirstCell = (row) => ({
-    name: cell(row, 1).locator('summary bdi'),
-    eye: cell(row, 1).locator('summary'),
-    account: cell(row, 1).locator('a'),
-    open: cell(row, 1).locator('svg').first(),
-    crossed: cell(row, 1).locator('svg').last(),
-});
 const lines = (text) =>
     text.evaluate((element) => Math.round(element.clientHeight / parseFloat(getComputedStyle(element).lineHeight)));
 
 test('check 14: only the right login opens the page, and Back shows nothing after logging out', async ({ page, save }) => {
     const text = unique();
-    await save([{ preferred_name: 'Secret Admirer', confession: text }]);
+    await save([{ preferred_name: 'Mango Float', confession: text }]);
 
     await page.goto('/admin');
     await expect(page).toHaveURL('/admin/login');
     await typeLogin(page, 'someone@example.com', 'another password');
-    await expect(alert(page)).toHaveText("That email or password isn't right. Try again.");
+    await expect(alert(page)).toHaveText('Wrong key. Check the email and the password, then try again.');
     await expect(page.getByLabel('Email')).toHaveValue('someone@example.com');
     await expect(page.getByLabel('Password')).toHaveValue('');
     await expect(page.getByLabel('Password')).toBeFocused();
@@ -90,79 +80,13 @@ test('check 8: Onin sees a confession exactly as it was typed', async ({ browser
     expect(alerts).toBe(0);
 });
 
-test('check 30: the eye shows the Google account under the name, and hides it again', async ({ browser, page }) => {
-    const text = unique();
-    const email = someEmail();
-    const sender = await (await browser.newContext()).newPage();
-    await logInWithGoogle(sender, email);
-    await writeAs(sender, 'Secret Admirer');
-    await sendAndWait(sender, text);
-
-    await logIn(page, text);
-    const { name, eye, account, open, crossed } = partsOfTheFirstCell(rows(page));
-    await expect(name).toBeVisible();
-    await expect(open).toBeVisible();
-    await expect(crossed).toBeHidden();
-    await expect(account).toBeHidden();
-
-    // On the eye itself, at the right side of the card.
-    const { x, y, width, height } = await open.boundingBox();
-    const card = await rows(page).boundingBox();
-    expect(x + width).toBeGreaterThan(card.x + card.width - 40);
-    await page.touchscreen.tap(x + width / 2, y + height / 2);
-    await expect(account).toBeVisible();
-    await expect(account).toHaveAttribute('href', `mailto:${email}`);
-    await expect(rows(page).getByText('Maria Santos')).toBeVisible();
-    await expect(open).toBeHidden();
-    await expect(crossed).toBeVisible();
-    expect((await account.boundingBox()).y).toBeGreaterThan((await name.boundingBox()).y + 20);
-
-    await eye.tap();
-    await expect(account).toBeHidden();
-    await expect(open).toBeVisible();
-
-    // The next time someone opens the page, nothing shows.
-    await eye.tap();
-    await page.reload();
-    await expect(account).toBeHidden();
-});
-
-test('check 30: the eye works with the keyboard and without the script, and old ones have none', async ({ browser, page, request, save }) => {
-    const id = newId();
-    await save([{ preferred_name: 'Secret Admirer', confession: `New ${id}`, confessed_at: '2026-12-28 13:14:00+00' }]);
-    expect(await request.post('/_test/save-old', {
-        data: { preferred_name: 'Seatmate', confession: `Old ${id}`, confessed_at: '2026-12-25 13:14:00+00' },
-    })).toBeOK();
-    await logIn(page, id);
-    const { cookies } = await page.context().storageState();
-    const noScript = await browser.newContext({
-        storageState: { cookies, origins: [] },
-        javaScriptEnabled: false,
-        viewport: { width: 1024, height: 640 },
-        extraHTTPHeaders: { 'X-Test-Only': id },
-    });
-    const plain = await noScript.newPage();
-    await plain.goto('/admin');
-
-    const [recent, old] = await rows(plain).all();
-    const { eye, account } = partsOfTheFirstCell(recent);
-    await eye.press('Enter');
-    await expect(account).toHaveText('maria.santos@gmail.com');
-    await eye.press('Enter');
-    await expect(account).toBeHidden();
-
-    await expect(cell(old, 1)).toHaveText('Seatmate');
-    await expect(cell(old, 1).locator('summary')).toHaveCount(0);
-    await noScript.close();
-});
-
 test('a long confession shows three lines, and "Read all" opens the rest in place', async ({ page, save }) => {
     const id = newId();
     const paragraph = 'You helped me more than you know. '.repeat(4).trim();
     await save([
-        { preferred_name: `A ${id}`, confession: 'One\nTwo\nThree', confessed_at: '2026-12-28 13:03:00+00' },
-        { preferred_name: `B ${id}`, confession: 'One\nTwo\nThree\nFour', confessed_at: '2026-12-28 13:02:00+00' },
-        { preferred_name: `C ${id}`, confession: paragraph, confessed_at: '2026-12-28 13:01:00+00' },
+        { preferred_name: `A ${id}`, confession: 'One\nTwo\nThree', confessed_at: '2027-01-02 13:03:00+00' },
+        { preferred_name: `B ${id}`, confession: 'One\nTwo\nThree\nFour', confessed_at: '2027-01-02 13:02:00+00' },
+        { preferred_name: `C ${id}`, confession: paragraph, confessed_at: '2027-01-02 13:01:00+00' },
     ]);
     await logIn(page, id);
     const [three, four, long] = [0, 1, 2].map((n) => rows(page).nth(n));
@@ -194,7 +118,7 @@ test('a long confession shows three lines, and "Read all" opens the rest in plac
 
 test('check 27: pictures from before are small under the text, and only Onin can open them', async ({ addPictures, browser, page, save }) => {
     const text = unique();
-    await save([{ preferred_name: 'Secret Admirer', confession: text }]);
+    await save([{ preferred_name: 'Mango Float', confession: text }]);
     await addPictures(text, [[300, 400], [1200, 300]]);
 
     await logIn(page, text);
@@ -228,14 +152,14 @@ test('check 28: the trash can asks first, and then only that confession is gone'
     const id = newId();
     const texts = ['One', 'Two', 'Three', 'Four', 'Five', 'Six'].map((word) => `${word} ${id}`);
     await save(texts.map((confession, i) => ({
-        preferred_name: 'Secret Admirer',
+        preferred_name: 'Mango Float',
         confession,
-        confessed_at: `2026-12-28 13:0${9 - i}:00+00`,
+        confessed_at: `2027-01-02 13:0${9 - i}:00+00`,
     })));
     await logIn(page, id);
     const five = rows(page).filter({ hasText: 'Five' });
     const ask = five.locator('.delete summary');
-    const question = five.getByText("Delete this? You can't get it back.");
+    const question = five.getByText("Delete this for good? You can't get it back.");
     // The place on the page, and not on the screen, because a tap can scroll.
     const placeOnPage = (part) =>
         part.evaluate((element) => {
@@ -274,7 +198,7 @@ test('check 28: the trash can asks first, and then only that confession is gone'
     expect(await savedRows(id)).toHaveLength(6);
 
     await button(five, 'Yes, delete it').tap();
-    await expect(page.getByRole('heading', { name: 'Confessions: 5' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Under the door: 5' })).toBeVisible();
     const left = texts.filter((text) => !text.startsWith('Five'));
     expect((await savedRows(id)).map(({ confession }) => confession)).toEqual(left);
     await expect(rows(page).locator('[data-fold]')).toHaveText(left);
@@ -285,7 +209,7 @@ test('check 28: the trash can asks first, and then only that confession is gone'
 
 test('the trash can works with the keyboard, on a wide screen and without the script', async ({ browser, page, save, savedRows }) => {
     const id = newId();
-    await save(['One', 'Two'].map((word) => ({ preferred_name: 'Secret Admirer', confession: `${word} ${id}` })));
+    await save(['One', 'Two'].map((word) => ({ preferred_name: 'Mango Float', confession: `${word} ${id}` })));
     await logIn(page, id);
     const { cookies } = await page.context().storageState();
     const noScript = await browser.newContext({
@@ -304,31 +228,31 @@ test('the trash can works with the keyboard, on a wide screen and without the sc
     await expect(button(plain, 'Yes, delete it')).toBeFocused();
     await plain.keyboard.press('Enter');
 
-    await expect(plain.getByRole('heading', { name: 'Confessions: 1' })).toBeVisible();
+    await expect(plain.getByRole('heading', { name: 'Under the door: 1' })).toBeVisible();
     expect((await savedRows(id)).map(({ confession }) => confession)).toEqual([`Two ${id}`]);
     await noScript.close();
 });
 
-test('turning the switch off stops someone who is already writing, and their text stays', async ({ browser, page, savedRows }) => {
+test('shutting the door stops someone who is already writing, and their text stays', async ({ browser, page, savedRows }) => {
     const text = unique();
     const ownSwitch = { 'X-Test-Own-Switch': newId() };
     const sender = await (await browser.newContext()).newPage();
     await sender.setExtraHTTPHeaders(ownSwitch);
-    await writeAs(sender, 'Secret Admirer');
+    await writeAs(sender, 'Mango Float');
     await box(sender).fill(text);
 
     await logIn(page, text, ownSwitch);
-    await expect(page.getByText('Accept new confessions: ON')).toBeVisible();
-    await button(page, 'Turn off').tap();
-    await expect(page.getByText('Accept new confessions: OFF')).toBeVisible();
+    await expect(page.getByText('The door is open. New confessions can come in.')).toBeVisible();
+    await button(page, 'Shut the door').tap();
+    await expect(page.getByText('The door is shut. Nothing new can come in.')).toBeVisible();
 
     await send(sender, text);
     await expect(alert(sender)).toHaveText(CLOSED);
     await expect(box(sender)).toHaveValue(text);
     expect(await savedRows(text)).toEqual([]);
 
-    await button(page, 'Turn on').tap();
-    await expect(page.getByText('Accept new confessions: ON')).toBeVisible();
+    await button(page, 'Open the door').tap();
+    await expect(page.getByText('The door is open. New confessions can come in.')).toBeVisible();
     await sender.reload();
     await sendAndWait(sender, text);
     expect(await savedRows(text)).toHaveLength(1);
@@ -336,7 +260,7 @@ test('turning the switch off stops someone who is already writing, and their tex
 
 test('"Download CSV" saves a file with every confession', async ({ page, save }) => {
     const id = newId();
-    await save([{ preferred_name: 'Señor 😀', confession: `=1+1 "${id}"\nñ`, confessed_at: '2026-12-28 13:14:00+00' }]);
+    await save([{ preferred_name: 'Señor 😀', confession: `=1+1 "${id}"\nñ`, confessed_at: '2027-01-02 13:14:00+00' }]);
     await logIn(page, id);
 
     const download = page.waitForEvent('download');
@@ -345,8 +269,8 @@ test('"Download CSV" saves a file with every confession', async ({ page, save })
 
     expect(file.suggestedFilename()).toMatch(/^confessions-\d{4}-\d\d-\d\d\.csv$/);
     expect(readFileSync(await file.path(), 'utf8')).toBe(
-        '\uFEFF"Preferred Name","Google Name","Google Email","Confession","Date Confessed"\r\n' +
-            `"Señor 😀","Maria Santos","maria.santos@gmail.com","'=1+1 ""${id}""\nñ","2026-12-28, 21:14"\r\n`,
+        '\uFEFF"Anonymous Name","Confession","Date Confessed"\r\n' +
+            `"Señor 😀","'=1+1 ""${id}""\nñ","2027-01-02, 21:14"\r\n`,
     );
     // The page itself stays.
     await expect(rows(page)).toHaveCount(1);
@@ -359,7 +283,7 @@ test('with no confessions, "Copy link" copies the address of the site', async ({
     });
     await logIn(page, newId());
 
-    await expect(page.getByText('No confessions yet. Share your link to get the first one.')).toBeVisible();
+    await expect(page.getByText('Nothing under the door yet. Share your link. Someone out there is still finding the words.')).toBeVisible();
     await expect(page.getByRole('table')).toHaveCount(0);
     await button(page, 'Copy link').tap();
     await expect(button(page, 'Copied')).toBeVisible();
@@ -367,9 +291,9 @@ test('with no confessions, "Copy link" copies the address of the site', async ({
     await expect(button(page, 'Copy link')).toBeVisible();
 });
 
-test('below 700 px every row is a card, and it stays a table for screen readers', async ({ page, save }) => {
+test('below 700 px every row stands by itself, and it stays a table for screen readers', async ({ page, save }) => {
     const id = newId();
-    await save([{ preferred_name: 'Secret Admirer', confession: `Salamat, Onin.\n${id}`, confessed_at: '2026-12-28 13:14:00+00' }]);
+    await save([{ preferred_name: 'Mango Float', confession: `Salamat, Onin.\n${id}`, confessed_at: '2027-01-02 13:14:00+00' }]);
     await logIn(page, id);
     const areas = () => Promise.all([1, 2, 3].map((number) => cell(rows(page), number).boundingBox()));
     const heads = page.getByRole('table').getByRole('columnheader');
@@ -379,14 +303,14 @@ test('below 700 px every row is a card, and it stays a table for screen readers'
     expect(name.y + name.height).toBeLessThanOrEqual(text.y);
     expect(text.y + text.height).toBeLessThanOrEqual(date.y);
     const time = cell(rows(page), 3).locator('time');
-    expect(await time.innerText()).toBe('28 Dec 2026, 9:14 PM');
-    await expect(heads).toHaveText(['Preferred Name', 'Confession', 'Date Confessed']);
+    expect(await time.innerText()).toBe('2 Jan 2027, 9:14 PM');
+    await expect(heads).toHaveText(['Anonymous Name', 'Confession', 'Date Confessed']);
 
     await page.setViewportSize({ width: 700, height: 640 });
     const columns = await areas();
     expect(columns.map(({ y }) => y)).toEqual(Array(3).fill(columns[0].y));
     expect(columns[0].x + columns[0].width).toBeLessThanOrEqual(columns[1].x);
     expect(columns[1].x + columns[1].width).toBeLessThanOrEqual(columns[2].x);
-    expect(await time.innerText()).toBe('28 Dec 2026\n9:14 PM');
-    await expect(heads).toHaveText(['Preferred Name', 'Confession', 'Date Confessed']);
+    expect(await time.innerText()).toBe('2 Jan 2027\n9:14 PM');
+    await expect(heads).toHaveText(['Anonymous Name', 'Confession', 'Date Confessed']);
 });

@@ -4,7 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Confessions\Confessions;
 use App\Confessions\Manila;
-use App\Confessions\Sender;
+use App\Confessions\MyNames;
+use App\Confessions\Quotes;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -18,17 +19,14 @@ class SentController extends Controller
     {
         $sent = $request->session()->get('sent');
 
-        // Nothing was sent from this browser since the login.
-        if (! isset($sent['name'])) {
+        // Nothing was sent from this browser.
+        if (! isset($sent['id'])) {
             return redirect('/');
         }
 
         // It was sent, so this has to show even when the database is down by now.
         [$isOpen, $confession] = rescue(
-            fn (): array => [
-                $confessions->isOpen(),
-                $confessions->textOf(Sender::from($request), $sent['id'] ?? 0),
-            ],
+            fn (): array => [$confessions->isOpen(), $confessions->textOf(MyNames::from($request), $sent['id'])],
             [true, null],
         );
 
@@ -36,8 +34,8 @@ class SentController extends Controller
             'name' => $sent['name'],
             'sentAt' => Manila::time($sent['at']),
             'confession' => $confession,
+            'quote' => Quotes::for($sent['id']),
             'isOpen' => $isOpen,
-            'isNew' => $request->session()->has('just_sent'),
         ]);
     }
 }

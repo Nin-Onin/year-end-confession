@@ -8,13 +8,11 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use PDOException;
 use RuntimeException;
-use Tests\FakeGoogle;
 use Tests\TestCase;
 use Tests\Visitor;
 
 /**
- * SPEC.md, section 5: never write names, Google accounts or confessions to logs.
- * GoogleLoginTest covers a login that fails at Google.
+ * SPEC.md, section 5: never write names, confessions or keys to logs.
  */
 class ErrorLogPrivacyTest extends TestCase
 {
@@ -48,27 +46,24 @@ class ErrorLogPrivacyTest extends TestCase
         Route::post('/_test/save', fn () => DB::transaction(fn () => DB::table('confessions')->insert([
             'preferred_name' => 'Secret Admirer',
             'confession' => 'Salamat, Onin. '.str_repeat('x', 5000),
-            'google_id' => '110169484474386276334',
-            'google_name' => 'Maria Santos',
-            'google_email' => 'maria@gmail.com',
+            'code_hash' => str_repeat('ab', 32),
             'submit_key' => (string) Str::uuid(),
         ])));
 
         $this->post('/_test/save')->assertServerError();
 
-        $this->assertLogged('SQLSTATE 23514', ['Secret', 'Salamat', 'xxxxx', '110169484474386276334', 'Maria', 'maria']);
+        $this->assertLogged('SQLSTATE 23514', ['Secret', 'Salamat', 'xxxxx', 'abab']);
     }
 
     public function test_a_failed_send_logs_nothing_private_either(): void
     {
         // The site accepts this text and the table refuses it, so saving fails.
         config(['confession.confession_max' => 6000]);
-        $visitor = (new Visitor($this))->logInWithGoogle('maria.santos@gmail.com')->writeAs('Secret Admirer');
+        $visitor = (new Visitor($this))->writeAs('Secret Admirer');
 
         DB::transaction(fn () => $visitor->send('Salamat, Onin. '.str_repeat('x', 5000))->assertServerError());
 
-        $id = FakeGoogle::account('maria.santos@gmail.com')['sub'];
-        $this->assertLogged('SQLSTATE 23514', ['Secret', 'Salamat', 'xxxxx', $id, 'Maria', 'maria', '203.0.113.1']);
+        $this->assertLogged('SQLSTATE 23514', ['Secret', 'Salamat', 'xxxxx', 'code_hash', '203.0.113.1']);
     }
 
     public function test_a_login_that_breaks_logs_no_email_or_password(): void
@@ -88,25 +83,25 @@ class ErrorLogPrivacyTest extends TestCase
      */
     public function test_a_failed_query_inside_another_error_logs_nothing_private_either(): void
     {
-        $refused = new PDOException('Failing row contains (Maria Santos, Salamat).');
+        $refused = new PDOException('Failing row contains (Secret Admirer, Salamat).');
         $refused->errorInfo = ['23514'];
         Route::get('/_test/page', fn () => throw new RuntimeException("The page broke: {$refused->getMessage()}", previous: $refused));
 
         $this->get('/_test/page')->assertServerError();
 
-        $this->assertLogged('SQLSTATE 23514', ['Maria', 'Salamat', 'The page broke']);
+        $this->assertLogged('SQLSTATE 23514', ['Secret', 'Salamat', 'The page broke']);
     }
 
     public function test_an_error_trace_leaves_out_the_values_passed_to_functions(): void
     {
-        Route::get('/_test/break', fn () => $this->breakFor('maria@gmail.com'));
+        Route::get('/_test/break', fn () => $this->breakFor('Secret Admirer'));
 
         $this->get('/_test/break')->assertServerError();
 
-        $this->assertLogged('breakFor', ['maria@gmail.com']);
+        $this->assertLogged('breakFor', ['Secret Admirer']);
     }
 
-    private function breakFor(string $email): never
+    private function breakFor(string $name): never
     {
         throw new RuntimeException('Something else went wrong.');
     }

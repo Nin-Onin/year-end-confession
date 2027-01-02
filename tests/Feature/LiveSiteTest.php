@@ -15,7 +15,6 @@ use Mockery\MockInterface;
 use PHPUnit\Framework\Attributes\TestWith;
 use RuntimeException;
 use Tests\FakeConfessions;
-use Tests\FakeGoogle;
 use Tests\TestCase;
 use Tests\Visitor;
 
@@ -77,28 +76,23 @@ class LiveSiteTest extends TestCase
 
     #[TestWith(['RAILWAY_ENVIRONMENT_ID', self::RAILWAY])]
     #[TestWith(['LARAVEL_CLOUD', self::LARAVEL_CLOUD])]
-    public function test_every_page_and_cookie_is_https_from_the_login_to_the_log_out(string $host, array $proxySays): void
+    public function test_every_page_and_cookie_is_https_from_the_first_page_to_the_last(string $host, array $proxySays): void
     {
         $this->startOn($host);
-        FakeGoogle::takeOver();
         $visitor = new Visitor($this, self::PROXY);
         $get = fn (string $path): TestResponse => $visitor->get("http://say-it.example{$path}", $proxySays);
         $post = fn (string $path, array $fields = []): TestResponse => $visitor->post("http://say-it.example{$path}", $fields, $proxySays);
         $visitor->cookies['theme'] = 'dark';
+        $visitor->cookies['sender'] = 'from the Google login';
 
-        // The link preview in a chat, and the address that Google sends people back to.
-        $first = $get('/')->assertSee('content="'.self::HOME.'/logo/link-preview.png"', false);
-        $login = $get('/login/google')->headers->get('Location');
-        parse_str(parse_url($login, PHP_URL_QUERY), $asked);
-        $this->assertSame(self::HOME.'/login/google/callback', $asked['redirect_uri']);
-
-        $back = http_build_query(['code' => 'maria@gmail.com', 'state' => $asked['state']]);
         $answers = [
-            $first,
-            $get("/login/google/callback?{$back}")->assertRedirect(self::HOME),
+            // The link preview in a chat.
+            $get('/')->assertSee('content="'.self::HOME.'/logo/link-preview.png"', false),
             $post('/name', ['preferred_name' => 'Seatmate'])->assertRedirect(self::HOME.'/write'),
             $get('/write')->assertOk(),
-            $post('/logout')->assertRedirect(self::HOME),
+            $post('/write', $visitor->writeForm('Hello', ['preferred_name' => 'Seatmate']))->assertRedirect(self::HOME.'/sent'),
+            $get('/sent')->assertOk(),
+            $post('/mine/hide')->assertRedirect(self::HOME.'/mine'),
         ];
 
         $cookies = [];
@@ -112,8 +106,9 @@ class LiveSiteTest extends TestCase
             }
         }
 
-        $this->assertContains('sender', $cookies);
-        $this->assertContains('theme', $cookies);
+        foreach (['my_names', 'theme', 'sender'] as $name) {
+            $this->assertContains($name, $cookies);
+        }
     }
 
     /**
@@ -147,7 +142,7 @@ class LiveSiteTest extends TestCase
     }
 
     #[TestWith(['/', self::HOME.'/'])]
-    #[TestWith(['/login/google?to=mine', self::HOME.'/login/google?to=mine'])]
+    #[TestWith(['/mine?page=2', self::HOME.'/mine?page=2'])]
     #[TestWith(['//example.com', self::HOME.'//example.com'])]
     public function test_someone_who_comes_over_http_goes_on_over_https(string $path, string $address): void
     {
@@ -172,8 +167,8 @@ class LiveSiteTest extends TestCase
     }
 
     /**
-     * SPEC.md, section 5: no IP address, no browser and nothing that Google sends back in any
-     * log or error report.
+     * SPEC.md, section 5: no IP address, no browser and nothing from the address of the page in
+     * any log or error report.
      */
     public function test_an_error_goes_to_the_sites_own_log_and_not_to_the_hosts_error_reports(): void
     {
@@ -193,7 +188,7 @@ class LiveSiteTest extends TestCase
         Route::get('/_test/break', fn () => throw new RuntimeException('Something went wrong.'));
 
         $this->withServerVariables(['REMOTE_ADDR' => self::PROXY])
-            ->get('/_test/break?code=a-code-from-google', self::LARAVEL_CLOUD + ['User-Agent' => 'SomePhone 15'])
+            ->get('/_test/break?q=something-private', self::LARAVEL_CLOUD + ['User-Agent' => 'SomePhone 15'])
             ->assertServerError();
 
         $logged = file_get_contents($log);
@@ -204,7 +199,7 @@ class LiveSiteTest extends TestCase
         $this->app->make(ExceptionReporter::class)(new RuntimeException('Something went wrong.'));
         $report = stream_get_contents($host);
 
-        foreach (['203.0.113.77', 'SomePhone 15', 'a-code-from-google'] as $private) {
+        foreach (['203.0.113.77', 'SomePhone 15', 'something-private'] as $private) {
             $this->assertStringContainsString($private, $report);
             $this->assertStringNotContainsString($private, $logged);
         }

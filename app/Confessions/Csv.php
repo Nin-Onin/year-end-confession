@@ -21,13 +21,11 @@ final class Csv
      */
     public static function lines(iterable $confessions): iterable
     {
-        yield self::BOM.self::line('Preferred Name', 'Google Name', 'Google Email', 'Confession', 'Date Confessed');
+        yield self::BOM.self::line('Anonymous Name', 'Confession', 'Date Confessed');
 
         foreach ($confessions as $sent) {
             yield self::line(
                 $sent->preferred_name,
-                (string) $sent->google_name,
-                (string) $sent->google_email,
                 $sent->confession,
                 // Sorts correctly as text. Without the comma, Excel makes it a date that
                 // is too wide for its column, and shows "########".

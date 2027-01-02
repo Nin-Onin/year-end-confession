@@ -1,6 +1,6 @@
 # Say It to Onin
 
-A small website where anyone with the link can send Onin an honest message. People log in with their Google account first, so Onin knows who wrote. It runs on Laravel, with the database on Supabase.
+A small website where anyone with the link can tell Onin something honest, without saying who they are. They make up a name, write and send. There's no account and no login. It runs on Laravel, with the database on Supabase, and it's online at <https://sayitonin.up.railway.app>.
 
 What the site must do is in [SPEC.md](SPEC.md), Part 2. What is done is in [PROGRESS.md](PROGRESS.md).
 
@@ -30,16 +30,15 @@ You need PHP 8.5 or newer, Composer, and Node.js 22.12 or newer. On Windows, [La
 
 Two warnings about `.env`:
 
-- It has your database password and your Google secret in it. Move it on a USB stick, not in a chat or an email.
-- Keep the old `APP_KEY`. A new one logs everybody out. So don't run `php artisan key:generate` here.
+- It has your database password in it. Move it on a USB stick, not in a chat or an email.
+- Keep the old `APP_KEY`. With a new one, nobody can open what they sent from their browser anymore. So don't run `php artisan key:generate` here.
 
 **With a new, empty database**
 
 1. On [supabase.com](https://supabase.com/dashboard), create a project in the Singapore region.
 2. Open its **SQL Editor** and run `create schema app; create schema app_test;`
 3. Copy `.env.example`, name the copy `.env`, and fill it in with the table below. Leave `APP_KEY` empty.
-4. Set up the login with Google. The steps are below.
-5. Type these one by one:
+4. Type these one by one:
 
 ```powershell
 composer run setup
@@ -48,35 +47,6 @@ php artisan migrate
 php artisan admin:create
 composer run dev
 ```
-
-## Set up the login with Google
-
-You do this once, with your own Google account. It's free, and it needs no card.
-
-1. Open <https://console.cloud.google.com/projectcreate>. Type a name for the project, such as `Say It to Onin`, and click **Create**.
-2. Open <https://console.developers.google.com/auth/branding>. Check at the top of the page that your new project is chosen, and click **Get Started**. Then:
-   - App name: `Say It to Onin`. User support email: your own. Click **Next**.
-   - Audience: **External**. Click **Next**.
-   - Contact information: your own email. Click **Next**.
-   - Tick the box to agree, click **Continue**, and then **Create**.
-3. Open <https://console.developers.google.com/auth/clients> and click **Create Client**. Then:
-   - Application type: **Web application**.
-   - Under **Authorized redirect URIs**, click **Add URI** and paste this: `http://localhost:8000/login/google/callback`
-   - Click **Create**.
-4. Google now shows a **Client ID** and a **Client secret**. It shows the secret only once, so copy both into `.env` right away:
-
-```text
-GOOGLE_CLIENT_ID=
-GOOGLE_CLIENT_SECRET=
-```
-
-5. Stop the site and start it again.
-
-While the site is only on your computer, you don't need to publish the app on Google's side. Its status stays "Testing", and you can log in anyway, because the site asks only for a name and an email.
-
-If Google says `redirect_uri_mismatch`, the address in step 3 isn't exactly the one above. A change there works after 5 minutes, or sometimes after a few hours.
-
-If the site says "Google didn't log you in" every time, the last lines of `storage/logs/laravel.log` say why. `invalid_client` means that one of the two values in `.env` isn't right.
 
 ## What goes in .env
 
@@ -88,7 +58,7 @@ Put quotes around a value with spaces in it. Never share this file, and never pu
 | `APP_ENV` | `local` |
 | `APP_KEY` | `php artisan key:generate` fills this in, once. After that, never change it. |
 | `APP_DEBUG` | `true` shows the details when something breaks. On the live site it must be `false`. |
-| `APP_URL` | `http://localhost:8000`. The login with Google works only at this address. |
+| `APP_URL` | `http://localhost:8000` |
 | `DB_CONNECTION` | `pgsql` |
 | `DB_HOST` | In Supabase, open the project, click **Connect** and choose **Session pooler**. Copy the host from there. |
 | `DB_PORT` | `5432` |
@@ -97,8 +67,6 @@ Put quotes around a value with spaces in it. Never share this file, and never pu
 | `DB_PASSWORD` | The database password of the Supabase project |
 | `DB_SSLMODE` | `require` |
 | `DB_SCHEMA` | `app` |
-| `GOOGLE_CLIENT_ID` | From Google. The steps are above. |
-| `GOOGLE_CLIENT_SECRET` | From the same place. It's a password. |
 | `NAME_MAX` | `40`, the longest name |
 | `CONFESSION_MAX` | `5000`, the longest confession |
 | `SESSION_DRIVER` | `cookie`. Another value can save visitors' IP addresses. |
@@ -108,9 +76,11 @@ Put quotes around a value with spaces in it. Never share this file, and never pu
 
 The database checks the two limits too. To allow longer names or confessions, that check must change as well (SPEC.md, section 10).
 
+If your `.env` still has `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, you can delete both lines. Nothing uses them since 2 January 2027.
+
 ## Create your own login, or change its password
 
-Your page doesn't use Google. It has its own email and password.
+This is only for your own page, `/admin`. People who write to you never log in.
 
 ```powershell
 php artisan admin:create
@@ -118,19 +88,17 @@ php artisan admin:create
 
 It asks for an email and, twice, for a password of at least 12 characters. Nothing shows while you type the password. The new login replaces the old one and logs out every browser.
 
-## See who sent a confession
+## Who sent a confession
 
-On your page, click the eye beside the name. It shows the sender's Google name and email. Click the email to write to them, and click the eye again to hide it.
+You can't see that, and nobody else can. The site doesn't know it. Your page shows the made-up name, the words, and the day and time.
 
-The confessions from before the Google login have no eye. Nobody had to log in then, so the site doesn't know who sent them.
+## Shut and open the door
 
-## Turn confessions off and on
-
-On your page, click **Turn off** or **Turn on**. It works from the next click of any visitor. People can still open what they sent.
+On your page, click **Shut the door** to stop new confessions, and **Open the door** to take them again. It works from the next click of any visitor. People can still open what they sent.
 
 ## Download the CSV
 
-On your page, click **Download CSV**. The file has every confession, with the sender's Google name and email, but not the old pictures. So don't share it. Supabase's free plan makes no backups, so download it now and then.
+On your page, click **Download CSV**. The file has every confession, but not the old pictures. People trust you with what they wrote, so don't share it. Supabase's free plan makes no backups, so download it now and then.
 
 - An apostrophe before a text that starts with `=`, `+`, `-` or `@` is there on purpose. It stops the text from running as a formula.
 - Excel changes a text that is only a number or a date. `007` shows as 7. Your page shows what people really wrote.
@@ -143,7 +111,7 @@ This is forever, and nobody can bring it back. The sender can't see it anymore e
 
 ## When the database is paused
 
-Supabase pauses a free project after a week with little use. The site then says "Something went wrong", or shows an error with "SQLSTATE" in it, and nothing can be sent.
+Supabase pauses a free project after a week with little use. The site then says "The door is stuck.", or shows an error with "SQLSTATE" in it, and nothing can be sent.
 
 1. Open the [Supabase dashboard](https://supabase.com/dashboard) and click the project.
 2. Click **Resume project** and confirm.
@@ -153,9 +121,7 @@ You can do this for [up to one year after the pause](https://supabase.com/docs/g
 
 ## Try it on your phone
 
-**Over Wi-Fi, to see how it looks**
-
-Google doesn't allow its login at an address like `http://192.168.1.23:8000`. So this way you can look at the login page and open your own page, but not go further. The phone and the computer must be on the same Wi-Fi.
+The phone and the computer must be on the same Wi-Fi. Everything works there, sending too.
 
 1. Stop `composer run dev`, because it only answers this computer.
 2. Type these:
@@ -168,29 +134,12 @@ php artisan serve --host=0.0.0.0 --port=8000
 3. If Windows asks whether PHP may use the network, allow it.
 4. In a second PowerShell window, type `ipconfig`. Look for "IPv4 Address" under your Wi-Fi, such as `192.168.1.23`.
 5. On the phone, open `http://192.168.1.23:8000` with your own number. Type the `http://` too.
-6. To see what people get in a chat, send yourself that address in Messenger and tap it there. "Continue with Google" has to open Chrome, or Safari on an iPhone. It then says that Google's login works only at `localhost`, because over Wi-Fi you can't go further.
 
 The phone shows the last build. After a change in the design or a script, type `npm run build` again and reload the page.
 
 If the phone can't open it, Windows may see your Wi-Fi as a public network. In Settings, go to Network & internet, Wi-Fi, and the properties of your network, and choose **Private network**.
 
 Everyone on that Wi-Fi can open the site while it runs. Press Ctrl+C when you're done.
-
-**With a USB cable, to log in and send too (Android only)**
-
-1. Stop `composer run dev`, and type these:
-
-```powershell
-npm run build
-php artisan serve --port=8000
-```
-
-2. On the phone, turn on **USB debugging** in the [developer options](https://developer.android.com/studio/debug/dev-options), and connect the cable.
-3. In Chrome on the computer, open `chrome://inspect/#devices` and tick **Discover USB devices**. The phone asks if it may be debugged. Allow it.
-4. Click **Port forwarding**. Type `8000` as the port and `localhost:8000` as the address, tick **Enable port forwarding**, and click **Done**.
-5. In Chrome on the phone, open `http://localhost:8000`.
-
-An iPhone can log in only once the site is online.
 
 ## Run the tests
 
@@ -199,8 +148,10 @@ php artisan test
 npm run test:browser
 ```
 
-Run them one after the other, never at the same time. They use the schema `app_test`, so they never touch real confessions, and they never talk to Google. On a new computer, the second one first needs `npx playwright install chromium webkit`.
+Run them one after the other, never at the same time. They use the schema `app_test`, so they never touch real confessions. On a new computer, the second one first needs `npx playwright install chromium webkit`.
 
-## Put the site online
+## Put a change online
 
-[GO-LIVE.md](GO-LIVE.md) has every step, from the new database to the last check before you share the link. It also says what to do if something doesn't work, and how to keep the site open.
+Every push to `master` on GitHub goes online by itself, a few minutes later. So run the tests first.
+
+[GO-LIVE.md](GO-LIVE.md) has the steps for a new site, from the database to the last check. It also says what to do if something doesn't work, and how to keep the site open.
