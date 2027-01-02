@@ -647,3 +647,25 @@ Still open, from phase 12:
 
 - Whether the Google names, emails and IDs of older confessions should be erased from the live database.
 - Whether "What Onin can see" should say that the company with the servers keeps a list of visits.
+
+## The word "never" in red
+
+On 2 January 2027 Onin sent a picture of a font, and wanted the word "never" on Welcome in that font and in red.
+
+- [x] **The font is Instrument Serif, in italics.** Several fonts like it were laid over the picture. The letters of this one cover 86% of the same area, and the ones of the next best only 25%. It's free to use, and the site has its own copy.
+- [x] **The red is the one from the red bar.** On the black page that red is too dark to read, so dark mode has a brighter one.
+- [x] **The word is a little bigger than the others,** because its letters are thin. The line is as high as before.
+- [x] SPEC.md and DESIGN.md say the same.
+
+| Check | Result |
+|---|---|
+| PHP tests | All 207 passed. |
+| Browser tests | All 199 passed in Chromium and WebKit, with 10. 100 sends in a row (only in Chromium). They used a small database on this computer, so the Wi-Fi couldn't disturb them. |
+| Everything else | Compared with the design from before phase 11, as in phases 12 and 13, with the old heading put back in: all 210 pictures are the same to the last pixel. At first, three pictures of the error on Name differed, each time at other sizes. That was the check's own mistake: it didn't wait until the box had its focus. |
+| The heading | Measured at 162 sizes, from a phone of 320 px to a wide screen, in Chromium and WebKit, and with text twice as big. It has as many lines as before, except at exactly 510 px, where it fits on one line now. Nothing sticks out. |
+| Accessibility | axe-core found no mistakes in 104 pages and states, at 390 and 1366 px, in both themes. The red has a contrast of at least 4.5 on every background, in both themes. |
+| 20. Size and speed | The first load of Welcome is 191 KB now, 21 more than before, and 250 is allowed. The other pages don't load the new font. Lighthouse for phones, twice each on Welcome, Write and Sent: 100 for speed, 100 for accessibility and 100 for best practices, every time. |
+
+Changed tests: two PHP tests know the new heading and its font. A new browser test makes sure that the word is red in both themes, that its font really loads, and that the other pages don't load it.
+
+Not checked, because it needs a real phone: how the word looks on a real iPhone.

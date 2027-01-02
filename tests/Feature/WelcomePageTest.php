@@ -89,7 +89,7 @@ class WelcomePageTest extends TestCase
             '<meta property="og:image:width" content="1200">',
             '<meta property="og:image:height" content="630">',
             // The same words as on the page that opens.
-            '<h1 class="first-heading">Say what you never could.</h1>',
+            '<h1 class="first-heading">Say what you <em>never</em> could.</h1>',
         ], false);
 
         // Every page has the address of the first one, so no other ends up in a chat.

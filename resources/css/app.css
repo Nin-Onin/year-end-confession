@@ -20,6 +20,15 @@
     src: url('@fontsource/courier-prime/files/courier-prime-latin-400-normal.woff2') format('woff2');
 }
 
+/* Only for the word "never" in the first heading. */
+@font-face {
+    font-family: 'Instrument Serif';
+    font-style: italic;
+    font-weight: 400;
+    font-display: swap;
+    src: url('@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2') format('woff2');
+}
+
 @layer base {
     /* A class like "flex" would otherwise show something that should be hidden. */
     [hidden] {
@@ -178,6 +187,14 @@
         .first-heading {
             font-size: clamp(min(2.6rem, 8vw), 5.5vw, 4.6rem);
         }
+    }
+
+    /* "never", in the font and the color that Onin picked. Its letters are thin, so they're a
+       little bigger than the others. The line stays as high as it was. */
+    .first-heading em {
+        color: var(--red-ink);
+        font: italic 400 1.2em/0 'Instrument Serif', 'Times New Roman', serif;
+        letter-spacing: -0.01em;
     }
 
     /* The red bar at the top. */

@@ -11,6 +11,7 @@ colors:
   thin: "#B4B8B6"
   red: "#CF1020"
   red-touched: "#B00C1A"
+  red-ink: "#CF1020"
   on-red: "#FFFFFF"
   error: "#B50D1B"
   trail: "#CF1020"
@@ -23,6 +24,7 @@ colors:
   rule-dark: "#8C8C89"
   thin-dark: "#4B4B49"
   error-dark: "#FF8F8F"
+  red-ink-dark: "#FF4450"
   trail-dark: "#FF8F8F"
   ribbon-dark: "#FF8F8F"
 typography:
@@ -32,6 +34,12 @@ typography:
     fontWeight: 800
     lineHeight: 1
     letterSpacing: "-0.022em"
+  never:
+    fontFamily: "Instrument Serif, Times New Roman, serif"
+    fontSize: "1.2em"
+    fontWeight: 400
+    lineHeight: 0
+    letterSpacing: "-0.01em"
   heading:
     fontFamily: "Archivo Variable, system-ui, sans-serif"
     fontSize: "clamp(2.1rem, 4.4vw, 3.7rem)"
@@ -116,7 +124,7 @@ The site is a printed message slip, like the ones people fill in at a mail count
 **Key Characteristics:**
 
 - Black-lined boxes on white, under one solid red bar
-- Two typefaces: one for what the site says, one for what people type
+- Two typefaces: one for what the site says, one for what people type. Only the word "never" on Welcome has a third one.
 - The heading on the left and the slip on the right, or under it on a phone
 - Flat. Nothing floats, and nothing has a shadow.
 
@@ -131,13 +139,13 @@ White paper, black ink and one red. Dark mode is plain black, and the red stays 
 - **Error** (#B50D1B, dark #FF8F8F): error text, always with its icon.
 - **Trail** and **ribbon** (#CF1020, dark #FF8F8F): after sending, the dashed line behind the paper plane, and the name and "I made it.", like the red half of a typewriter's ribbon.
 
-**The One Red Rule.** One red button on each page. "Turn off", "Yes, delete it", "Yes, hide them" and "Copy link" are black. The only other red is the line through the words under "Never asked for", and what the paper plane brings after sending.
+**The One Red Rule.** One red button on each page. "Turn off", "Yes, delete it", "Yes, hide them" and "Copy link" are black. The only other red is the word "never" on Welcome (**red-ink**, #CF1020, dark #FF4450), the line through the words under "Never asked for", and what the paper plane brings after sending.
 
 ## Typography
 
 **Display and body:** Archivo, with `font-stretch: 94%` in headings. **Typed:** Courier Prime, for names, confessions, dates and the quote after sending.
 
-- **First heading:** Welcome.
+- **First heading:** Welcome. Its word "never" is in Instrument Serif, in italics and in red. Onin picked that.
 - **Heading:** every other page. On Write it's `clamp(1.7rem, 7.6vw, 1.85rem)` on phones, so the text box starts on the first screen.
 - **Body:** 18 px, and 17 px on phones.
 - **Label:** 15 px in the soft color, over each box. Nothing is smaller.

@@ -124,6 +124,34 @@ test('the light/dark button works with the keyboard and keeps its place', async 
     await expect(button(page, 'Dark')).toBeFocused();
 });
 
+test('"never" in the first heading is red in both themes, in a font of its own', async ({ page }) => {
+    const loadedFonts = () =>
+        page.evaluate(async () => {
+            await document.fonts.ready;
+
+            return [...document.fonts].filter(({ status }) => status === 'loaded').map(({ family }) => family.replaceAll('"', ''));
+        });
+
+    await page.goto('/');
+    const never = page.getByRole('heading', { name: 'Say what you never could.' }).getByText('never', { exact: true });
+
+    for (const [phone, red] of [
+        ['light', 'rgb(207, 16, 32)'],
+        ['dark', 'rgb(255, 68, 80)'],
+    ]) {
+        await page.emulateMedia({ colorScheme: phone });
+        await expect(never).toHaveCSS('color', red);
+    }
+
+    await expect(never).toHaveCSS('font-family', /^"?Instrument Serif/);
+    expect(await loadedFonts()).toContain('Instrument Serif');
+
+    // No other page has to load it.
+    await page.goto('/name');
+    expect(await loadedFonts()).toContain('Archivo Variable');
+    expect(await loadedFonts()).not.toContain('Instrument Serif');
+});
+
 test('the logo can be seen in both themes', async ({ page }) => {
     await page.goto('/');
     const logo = page.locator('.logo img');

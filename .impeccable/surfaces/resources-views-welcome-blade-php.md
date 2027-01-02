@@ -13,7 +13,7 @@ related_targets: ["resources/views/components/slip.blade.php","resources/views/c
 - **Job:** pick a name, write, send, and know what Onin sees.
 - **Proof:** the slip that fills itself in, the table of what Onin sees, and the list of what is never asked for.
 - **Constraints:** SPEC.md, sections 7 to 9, has the measured values, and `DESIGN.md` is its short version. Every feature, route, word and rule of the site stays. First load under 250 KB, iOS 15 Safari and Chrome 100, forms without JavaScript.
-- **Answered by Onin on 2 January 2027:** no Google login, anyone with the link gets in, nothing about 2026, and a new animation after sending: a paper plane, the thank-you and one quote, in Onin's own words. Everything else as it was. The pink strip reads "Your copy" and "My confessions", because there are no codes.
+- **Answered by Onin on 2 January 2027:** no Google login, anyone with the link gets in, nothing about 2026, and a new animation after sending: a paper plane, the thank-you and one quote, in Onin's own words. The word "never" in the first heading is red and in Instrument Serif Italic, from a picture that Onin sent. Everything else as it was. The pink strip reads "Your copy" and "My confessions", because there are no codes.
 
 ## Direction contract
 

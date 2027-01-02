@@ -132,7 +132,7 @@ Every public screen has a header with the logo (it links to `/`), a "My confessi
 **Welcome** (`/`)
 
 - The link opens this page. Nobody logs in.
-- Heading: "Say what you never could."
+- Heading: "Say what you never could." The word "never" is red and in a font of its own (section 8).
 - Text: "Maybe it's a thank-you that's long overdue. A question you were too shy to ask. A secret you've carried alone. Or a hurt you hid behind a smile. All I can see is the name you make up, your words and when you sent them."
 - Main button: "Say it Anonymously". It leads to Name.
 - The how-to animation (section 9), with "How to use" under it.
@@ -571,12 +571,13 @@ It's one shared part of the code (`x-slip`) with all of these states. Never draw
 | thin        | `#B4B8B6` | `#4B4B49` | Lines between the rows of a table                   |
 | red         | `#CF1020` | `#CF1020` | Red bar, main button, envelope                      |
 | red-touched | `#B00C1A` | `#B00C1A` | The main button when touched, or while it sends     |
+| red-ink     | `#CF1020` | `#FF4450` | The word "never" in the heading of Welcome          |
 | on-red      | `#FFFFFF` | `#FFFFFF` | Text on red                                         |
 | error       | `#B50D1B` | `#FF8F8F` | Text of an error, always with its icon              |
 | trail       | `#CF1020` | `#FF8F8F` | The dashed line behind the paper plane              |
 | ribbon      | `#CF1020` | `#FF8F8F` | The name and "I made it." after sending             |
 
-- Red means "send" or "next". The only other red is the line through the words under "Never asked for", and what the plane brings after sending. So "Turn off", "Yes, delete it" and "Copy link" are black.
+- Red means "send" or "next". The only other red is the word "never" on Welcome, the line through the words under "Never asked for", and what the plane brings after sending. So "Turn off", "Yes, delete it" and "Copy link" are black.
 - Dark mode is plain black, not blue. The red bar is the same in both.
 - The paper plane looks the same in both: white paper, black ink and a red back.
 - Every text color passes WCAG AA (4.5:1) on page, fill and copy, and white on red has 5.6:1. Lines around inputs have at least 3:1. Check again if you change one.
@@ -586,6 +587,7 @@ It's one shared part of the code (`x-slip`) with all of these states. Never draw
 
 - **Archivo** is for everything the site says. It's self-hosted from `@fontsource-variable/archivo`, the Latin file with the width axis. Headings: weight 800, `font-stretch: 94%`, letter spacing `-0.022em`, line height 1. On Welcome `clamp(2.6rem, 5.5vw, 4.6rem)`, on the other pages `clamp(2.1rem, 4.4vw, 3.7rem)`. The question on Write is smaller on phones, so the text box starts on the first screen. "Thank you" after sending looks like a heading too, up to 42 px.
 - **Courier Prime** is for everything people type or receive: names, confessions, dates and the quote after sending. It's self-hosted from `@fontsource/courier-prime`, weight 400, the Latin file. In the boxes it's 21 px, and the name on Name and My confessions is 26 px.
+- **Instrument Serif**, in italics, is only for the word "never" in the heading of Welcome. Onin picked it on 2 January 2027 with a picture. It's self-hosted from `@fontsource/instrument-serif`, weight 400, the Latin file, and only Welcome loads it. Its letters are thin, so they're 1.2 times as big as the ones around them, with a letter spacing of `-0.01em`. The line stays as high as it was.
 - Text is 18 px with 1.55 line height, and 17 px on phones. The labels of the boxes are 15 px, weight 600, in the soft color. Nothing is smaller than 15 px, and no input is smaller than 16 px, so iPhones don't zoom in.
 
 **Boxes and layout**

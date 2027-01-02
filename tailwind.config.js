@@ -13,6 +13,8 @@ const colors = {
     rule: ['#141414', '#8C8C89'],
     thin: ['#B4B8B6', '#4B4B49'],
     red: ['#CF1020', '#CF1020'],
+    // A red word on the page. On a dark one, the red above is too dark to read.
+    'red-ink': ['#CF1020', '#FF4450'],
     // While a mouse is over something red, or a finger on it.
     'red-touched': ['#B00C1A', '#B00C1A'],
     'on-red': ['#FFFFFF', '#FFFFFF'],
