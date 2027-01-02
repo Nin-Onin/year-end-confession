@@ -47,7 +47,7 @@ The one on your computer is full of test messages, so the live site gets its own
 ## 2. Put the site on Railway
 
 1. Open [railway.com](https://railway.com) and log in with GitHub, with the account that has the repository. If it asks, accept its terms. It may say "Limited Trial". That's fine.
-2. Click **New** on the left, and then **GitHub** below the text box. (In Railway's older design, it's **New Project** and then **GitHub Repository**.) The first time, Railway sends you to GitHub. There, choose **Only select repositories**, pick `year-end-confession`, and click **Install**. Back on Railway, choose `year-end-confession`.
+2. Click **New** on the left, and then **GitHub** below the text box. (In Railway's older design, it's **New Project** and then **GitHub Repository**.) The first time, Railway sends you to GitHub. There, choose **Only select repositories**, pick `SayItoNin`, and click **Install**. Back on Railway, choose `SayItoNin`.
 
    You now see a box with that name. (If not, open **Architecture** on the left.) If Railway starts to build right away, let it. This first try can't work yet, because the settings are missing. Never mind the places where you can type a question. That's Railway's AI, and you don't need it.
 3. Click the box and open **Variables**. If Railway suggests some by itself, don't add them. Click **RAW Editor** and paste this. Fill in the four empty lines with the table below, and save.
