@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Confessions\Confessions;
 use App\Confessions\Manila;
 use App\Confessions\MyNames;
-use App\Confessions\Quotes;
 use App\Confessions\Text;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -84,9 +83,7 @@ class WriteController extends Controller
         // Only for the next page, so its animation plays once.
         $request->session()->flash('just_sent', true);
 
-        $answer = $request->expectsJson()
-            ? response()->json(['saved' => true, 'quote' => Quotes::for($saved->id)])
-            : redirect('/sent');
+        $answer = $request->expectsJson() ? response()->json(['saved' => true]) : redirect('/sent');
 
         // The name is new here if the browser has thrown its cookies away since Name.
         return $answer->withCookie($names->cookie());

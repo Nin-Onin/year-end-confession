@@ -2,7 +2,7 @@
 
 The phases come from SPEC.md, Part 2, section 14. Do one phase, then stop and wait for Onin.
 
-Phases 1 to 6 made the anonymous site, with private codes for reading later. Phase 7 took all of that out, for the Google login. Phase 11 made it anonymous again, with a new look, and phase 12 brought the look from before back. The newest results are at the end of this file.
+Phases 1 to 6 made the anonymous site, with private codes for reading later. Phase 7 took all of that out, for the Google login. Phase 11 made it anonymous again, with a new look, and phase 12 brought the look from before back. Phase 13 changed only what happens right after sending. The newest results are at the end of this file.
 
 ## Phase 1: Foundation
 
@@ -618,3 +618,32 @@ Still open:
 
 - Whether the Google names, emails and IDs of older confessions should be erased from the live database.
 - Whether "What Onin can see" should say that the company with the servers keeps a list of visits. Phase 11 had a sentence about it, and the page from before doesn't.
+
+## Phase 13: the paper plane
+
+On 2 January 2027 Onin asked for another animation after sending, and wrote both texts for it. No page changed.
+
+- [x] **The sender's own slip becomes a paper plane.** It lifts off from where it was written, with the name, the date and the first lines on it. Then it folds itself like a real one: both corners, both sides and the wings. The words stay on its white side, and the other side is red.
+- [x] **It flies off, comes back and lands on the thank-you:** "Thank you Secret Admirer for finally hitting send on what your heart kept saving as a draft…", with the name that the sender made up. "landed safely" comes just as the plane lands.
+- [x] **Under that, the quote types itself.** The word "shook" shakes until "I made it." is there. That comes slowly, letter by letter, and in red.
+- [x] **It stays until the sender taps "See your copy".** The door went on to Sent by itself after 9 seconds. These texts are longer, and nobody should have to hurry. A tap next to the button shows all of it at once. "See your copy" is the only text in it that isn't from Onin.
+- [x] The door, "Tok. Tok. Tok." and the 12 lines are gone, and their code too.
+- [x] SPEC.md, PRODUCT.md and DESIGN.md say the same.
+
+| Check | Result |
+|---|---|
+| PHP tests | All 207 passed. Phase 12 had 208. The one for the 12 lines went with them. |
+| Browser tests | All 197 passed in Chromium and WebKit, with 10. 100 sends in a row (only in Chromium). In earlier runs, a few failed in the same second in which this computer lost its Wi-Fi, because the test database is on the internet. They passed when they ran again. |
+| The other pages | Compared with the design from before phase 11, as in phase 12: all 210 pictures are the same to the last pixel. |
+| The animation | Looked at in both themes and in many sizes, from a phone of 320 px to a screen of 1920 px, also with a name of 40 W's, with emoji, with Arabic and Chinese letters, and with text twice as big. No part of the plane gets more than 1 px into the slip it lands on. |
+| Slow phones | On a processor slowed down 6 times, it opens in about 0.3 seconds. At first it took 2, because the browser had to measure the plane's way. Now the script works it out. Slowed down 4 times, it shows 31 to 58 pictures a second. |
+| A browser that's too old | Sent opens right away. That's tested too, so nobody gets stuck after sending. |
+| Accessibility | axe-core found no mistakes in 104 pages and states, at 390 and 1366 px, in both themes, and at four moments of the animation. It does find two mistakes that were put in on purpose. Screen readers get both texts in one piece. |
+| 20. Size and speed | The first load is at most 170 KB, and 250 is allowed. Lighthouse for phones, twice each on Welcome, Write and Sent: 99 or 100 for speed, 100 for accessibility and 100 for best practices. |
+
+Not checked, because it needs real phones: the animation on a real iPhone and a real Android phone.
+
+Still open, from phase 12:
+
+- Whether the Google names, emails and IDs of older confessions should be erased from the live database.
+- Whether "What Onin can see" should say that the company with the servers keeps a list of visits.

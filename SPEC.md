@@ -36,7 +36,7 @@ For a few hours on 2 January 2027 the whole site was a red door with new words. 
 | People share phones               | The next person could open "My confessions".                                           | "Hide from this device" throws the keys away in that browser. You still have the confessions.                                                                                                           |
 | No edit or delete button          | Hiding the buttons doesn't stop someone from sending the request directly.             | The database itself refuses edits, and deletes from anyone but you. The sender gets a last "Send this?" step.                                                                                           |
 | Confess as many times as they want | One prankster could send thousands.                                                   | No limit at all. If someone floods the site, a switch on your page stops new confessions at once.                                                                                                       |
-| People can ask questions          | You can't answer, because you don't know who asked.                                    | Write says so before they begin. After sending, a note comes back instead. It's one of twelve, and nobody picks it.                                                                                     |
+| People can ask questions          | You can't answer, because you don't know who asked.                                    | Write says so before they begin. After sending, everyone gets the same thank-you, with the name they made up.                                                                                           |
 | All Android and all iOS phones    | No website runs on every version ever made.                                            | iOS 15 and Android 8 or newer, also inside Messenger, Facebook and Instagram.                                                                                                                           |
 | Open all year                     | A free database goes to sleep when few people visit.                                   | A small timer opens the site every six hours and keeps the database awake.                                                                                                                              |
 | 100 users                         | It could be a limit or a target.                                                       | At least 100 people at the same time, with no limit on the total.                                                                                                                                       |
@@ -47,7 +47,7 @@ For a few hours on 2 January 2027 the whole site was a red door with new words. 
 | Concept | Good | Bad |
 | --- | --- | --- |
 | **A message slip in two copies (chosen).** A printed slip like the ones at a mail counter, with boxes for a name, To, Date and the confession. The white copy goes to Onin in a red envelope, and the pink one stays with the sender. | It's how the site really works: a sent message can't be changed, and the sender keeps a copy. Every page shows the same slip. It's lines and text, so it's fast on old phones. | The lines and sizes have to be exact, or it doesn't look printed. |
-| A closed red door with paper taped to it. | Nobody can see through a door, and people smile about "Knock, knock". | It was the look for a few hours on 2 January 2027. You wanted the slip back. The door stays only in the animation after sending. |
+| A closed red door with paper taped to it. | Nobody can see through a door, and people smile about "Knock, knock". | It was the look for a few hours on 2 January 2027. You wanted the slip back. |
 | The last page of 2026. A wall calendar with big date numbers. | It was about the year ending. | This was the first look. It looked like it came from an AI, so you replaced it on 26 December 2026. It doesn't come back. |
 | Sealed letter. An envelope with a wax seal. | Everyone understands it. | It looks like a love letter, which doesn't suit displeasure or criticism. |
 
@@ -56,7 +56,7 @@ For a few hours on 2 January 2027 the whole site was a red door with new words. 
 - Any name people like, as many confessions as they like, and reading their own again in the same browser
 - No edit and no delete for senders, and a "Send this?" step, because nothing can be changed afterwards
 - An animation that shows how it works, beside the button
-- After sending: a note comes back from under Onin's door
+- After sending: the slip folds itself into a paper plane, and lands on a thank-you
 - "Hide from this device", for people who share a phone
 - A page that says what Onin can see
 - Your page: every confession in a table, a switch that stops new ones, a CSV file, and a Delete button for one at a time
@@ -164,7 +164,7 @@ Every public screen has a header with the logo (it links to `/`), a "My confessi
 - On the slip, the box "Your anonymous name" has the name, with a "Change name" link. On phones there's no "To" here, and the date is a single line, so the text box starts on the first screen.
 - The box for the text is called "Write your confession here", on this slip and on every other one. It grows as people type. Show "480 characters left" only for the last 500.
 - Button, the last row of the slip: "Send to ONIN". Tapping it replaces that row with "Send this? You can't edit or delete it after." and two buttons, "Keep writing" and "Yes, send it".
-- As soon as the confession is saved, the slip goes under Onin's door and a note comes back (section 9). Then Sent opens by itself.
+- As soon as the confession is saved, the slip folds itself into a paper plane and lands on Onin's thank-you (section 9). "See your copy" on it leads to Sent.
 - If empty: "Write something first."
 
 **Sent** (`/sent`)
@@ -550,7 +550,7 @@ Before the first message, the text with its button and the slip that waits are b
 | Welcome              | It fills itself in (section 9).                                                |
 | Name                 | The box for the name is open. There's no box for the confession yet.           |
 | Write                | The name is filled in, and the box for the confession is open.                 |
-| After sending        | The white copy goes under Onin's door (section 9).                             |
+| After sending        | The white copy becomes a paper plane, and lands on a thank-you (section 9).    |
 | Sent                 | The white copy is in the envelope, and the pink one stays.                     |
 | My confessions       | The sender's pink copies. Before the first message, the slip that waits.       |
 | Error pages          | An empty slip.                                                                 |
@@ -564,7 +564,7 @@ It's one shared part of the code (`x-slip`) with all of these states. Never draw
 | ----------- | --------- | --------- | --------------------------------------------------- |
 | page        | `#FFFFFF` | `#131313` | Background, white copy                              |
 | fill        | `#EEF0EF` | `#1F1F1E` | Boxes that wait, table headings                     |
-| copy        | `#FDE4E7` | `#3A1C21` | The sender's pink copy, and nothing else            |
+| copy        | `#FDE4E7` | `#3A1C21` | The sender's pink copy, and the sky after sending   |
 | ink         | `#141414` | `#F4F4F2` | Text, the open box, small buttons                   |
 | soft        | `#4D4D4D` | `#BDBDBA` | Labels of the boxes, less important text            |
 | rule        | `#141414` | `#8C8C89` | Lines around boxes, inputs and buttons              |
@@ -573,19 +573,19 @@ It's one shared part of the code (`x-slip`) with all of these states. Never draw
 | red-touched | `#B00C1A` | `#B00C1A` | The main button when touched, or while it sends     |
 | on-red      | `#FFFFFF` | `#FFFFFF` | Text on red                                         |
 | error       | `#B50D1B` | `#FF8F8F` | Text of an error, always with its icon              |
-| floor       | `#131313` | `#131313` | The floor in front of Onin's door, after sending    |
-| light       | `#FFE08A` | `#FFE08A` | The light under that door, and the note from there  |
+| trail       | `#CF1020` | `#FF8F8F` | The dashed line behind the paper plane              |
+| ribbon      | `#CF1020` | `#FF8F8F` | The name and "I made it." after sending             |
 
-- Red means "send" or "next". The only other red is the line through the words under "Never asked for", and the door after sending. So "Turn off", "Yes, delete it" and "Copy link" are black.
+- Red means "send" or "next". The only other red is the line through the words under "Never asked for", and what the plane brings after sending. So "Turn off", "Yes, delete it" and "Copy link" are black.
 - Dark mode is plain black, not blue. The red bar is the same in both.
-- What comes after sending looks the same in both: white paper and black ink, as in light mode, in front of the red door.
+- The paper plane looks the same in both: white paper, black ink and a red back.
 - Every text color passes WCAG AA (4.5:1) on page, fill and copy, and white on red has 5.6:1. Lines around inputs have at least 3:1. Check again if you change one.
 - `theme-color` is the red, so the top of the phone's browser matches the bar.
 
 **Type**
 
-- **Archivo** is for everything the site says. It's self-hosted from `@fontsource-variable/archivo`, the Latin file with the width axis. Headings: weight 800, `font-stretch: 94%`, letter spacing `-0.022em`, line height 1. On Welcome `clamp(2.6rem, 5.5vw, 4.6rem)`, on the other pages `clamp(2.1rem, 4.4vw, 3.7rem)`. The question on Write is smaller on phones, so the text box starts on the first screen. "Tok. Tok. Tok." after sending looks like a heading too, up to 78 px, on red.
-- **Courier Prime** is for everything people type or receive: names, confessions, dates and the note that comes back. It's self-hosted from `@fontsource/courier-prime`, weight 400, the Latin file. In the boxes it's 21 px, and the name on Name and My confessions is 26 px.
+- **Archivo** is for everything the site says. It's self-hosted from `@fontsource-variable/archivo`, the Latin file with the width axis. Headings: weight 800, `font-stretch: 94%`, letter spacing `-0.022em`, line height 1. On Welcome `clamp(2.6rem, 5.5vw, 4.6rem)`, on the other pages `clamp(2.1rem, 4.4vw, 3.7rem)`. The question on Write is smaller on phones, so the text box starts on the first screen. "Thank you" after sending looks like a heading too, up to 42 px.
+- **Courier Prime** is for everything people type or receive: names, confessions, dates and the quote after sending. It's self-hosted from `@fontsource/courier-prime`, weight 400, the Latin file. In the boxes it's 21 px, and the name on Name and My confessions is 26 px.
 - Text is 18 px with 1.55 line height, and 17 px on phones. The labels of the boxes are 15 px, weight 600, in the soft color. Nothing is smaller than 15 px, and no input is smaller than 16 px, so iPhones don't zoom in.
 
 **Boxes and layout**
@@ -609,7 +609,7 @@ It's one shared part of the code (`x-slip`) with all of these states. Never draw
 - **Arrow:** one line with round ends and an open head, like in the picture that Onin sent on 27 December 2026. Every main button has it, and the back arrow is the same one, turned around. The logo, the icons and the link preview have it too. In the browser tab the line is thicker, so it stays sharp at 16 px.
 - **Icons:** besides the arrow, only a sun and a moon for light and dark, the signs for Pause and Play on the animation, a trash can and an "x" for deleting on Onin's page, and a square with a "!" for an error. There's a single light/dark button. It shows a moon on a light page and a sun on a dark one, and tapping it switches to the other. Draw the icons as SVG, all with lines of 2.4 px and square ends, and give each button its name for screen readers: "Light", "Dark", "Pause", "Play", "Delete" or "Cancel". The back arrow is called "Back".
 - **Motion:** only the three moments in section 9.
-- **High contrast mode in Windows:** the bar, the envelope and the door after sending keep their colors, or what's white on them would be gone.
+- **High contrast mode in Windows:** the bar, the envelope and everything after sending keep their colors, or what's white on them would be gone.
 
 **Never bring back**
 
@@ -622,13 +622,13 @@ Onin replaced the first look on 26 December 2026, because it looked like it came
 - shadows, gradients, glows, blur, glass effects, rounded corners, confetti and fireworks;
 - emoji as icons, stock illustrations, and small boxes floating on an empty page;
 - decoration that only plays "old post office", such as stamps, barcodes, form numbers or torn paper. Every line and word on the slip has a job;
-- the red door as the look of the whole site, with its tape, handwriting and light switch. Onin took it out on 2 January 2027, a few hours after it went online. It belongs only in the animation after sending.
+- the red door as the look of the whole site, with its tape, handwriting and light switch. Onin took it out on 2 January 2027, a few hours after it went online, and the door after sending on the same day.
 
 `design/BRIEF.md` is the brief for this look, and `design/target/` has its pictures. Some of their words and pages have changed since. Where they differ from this file, this file decides. `DESIGN.md` is a short version of sections 7 to 9 for design tools. Whoever changes the look here changes it there too.
 
 ## 9. Animations
 
-Three moments move, and nothing else does. All of them use only `transform` and `opacity`, and show their end right away when reduced motion is on. Every page can be read before any script runs.
+Three moments move, and nothing else does. All of them show their end right away when reduced motion is on. The ones on Welcome and Sent use only `transform` and `opacity`. Every page can be read before any script runs.
 
 ### How-to animation on Welcome
 
@@ -668,57 +668,56 @@ It sits to the right of the heading on wide screens, and under the main button o
 
 ### After sending, right after "Yes, send it"
 
-As soon as the server has saved the confession, Onin's door fills the screen, and this happens in front of it. It shows people that it really went to Onin, that someone is there, and that they get something back. After it, Sent opens by itself.
+As soon as the server has saved the confession, this fills the screen. It shows people that their words really left, that they arrived, and that Onin is grateful for them. Onin asked for the paper plane and wrote both texts on 2 January 2027.
 
 ```text
 ┌──────────────────────┐  ┌──────────────────────┐  ┌──────────────────────┐  ┌──────────────────────┐
-│                      │  │                      │  │                      │  │                      │
-│                      │  │                      │  │   Tok. Tok. Tok.     │  │                      │
-│ ┌──────────────────┐ │  │                      │  │                      │  │ ┌──────────────────┐ │
-│ │Your anonymous na.│ │  │                      │  │                      │  │ │ You just did the │ │
-│ │Secret Admirer    │ │  │                      │  │                      │  │ │ scary part. 2027 │ │
-│ ├────────┬─────────┤ │  │                      │  │                      │  │ │ should be        │ │
-│ │Onin    │2 Jan 20.│ │  │                      │  │                      │  │ │ nervous.         │ │
-│ ├────────┴─────────┤ │  │        ____          │  │                      │  │ │                  │ │
-├=│Salamat, Onin. Y..│=┤  ├=======/    \=========┤  ├=======##==##=========┤  ├=└──────────────────┘=┤
-│ └──────────────────┘ │  │      /______\        │  │                      │  │                      │
-│       (white)        │  │                      │  │                      │  │     Tap to go on     │
+│                      │  │                      │  │                __--/ │  │        _ _           │
+│ ┌──────────────────┐ │  │          /\          │  │            __--  //  │  │      /     \         │
+│ │Your anonymous na.│ │  │         /||\         │  │            \ --_//   │  │      \     /    _    │
+│ │Secret Admirer    │ │  │        / || \        │  │             \  \/    │  │ - - - - \/ - - /_--_ │
+│ ├────────┬─────────┤ │  │       /  ||  \       │  │              \_/     │  │ ┌──────────────────┐ │
+│ │Onin    │2 Jan 20.│ │  │      /   ||   \      │  │             /        │  │ │Thank you         │ │
+│ ├────────┴─────────┤ │  │     /    ||    \     │  │                      │  │ │Secret Admirer    │ │
+│ │Write your confes.│ │  │    / (red)(red) \    │  │           /          │  │ │for finally hitt..│ │
+│ │Salamat, Onin.    │ │  │   /    / || \    \   │  │                      │  │ ├──────────────────┤ │
+│ │You helped me     │ │  │  /   /   ||   \   \  │  │          /           │  │ │The voice that    │ │
+│ │more than you     │ │  │  \ /   (white)  \ /  │  │                      │  │ │shook while tell..│ │
+│ │know.             │ │  │   ‾‾‾‾‾‾‾||‾‾‾‾‾‾‾   │  │          |           │  │ ├──────────────────┤ │
+│ └──────────────────┘ │  │          \/          │  │                      │  │ │See your copy    →│ │
+│                      │  │                      │  │          |           │  │ └──────────────────┘ │
 └──────────────────────┘  └──────────────────────┘  └──────────────────────┘  └──────────────────────┘
 ```
 
-| Time         | What happens                                                                                    |
-| ------------ | ----------------------------------------------------------------------------------------------- |
-| 0 to 1.1 s   | The sender's own white slip, with the first two lines they wrote, lies down on the floor.       |
-| 1.1 to 1.6 s | It slides under the door, through the light.                                                    |
-| 1.5 to 2.4 s | "Tok. Tok. Tok." Someone knocks back from the other side.                                       |
-| 2.2 to 3.3 s | Two feet walk into the light and stop.                                                          |
-| 3.4 to 4.6 s | A note in the color of the light slides out and stands up, with the quote on it.                |
-| 4.6 to 9 s   | "Tap to go on". Everything stands still, so there's time to read. Then Sent opens by itself.    |
+| Time          | What happens                                                                                                                                        |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0 to 0.6 s    | The page turns into a pink sky. The sender's own white slip lifts off from where it was, with the name, the date and the first lines they wrote.    |
+| 0.7 to 2.2 s  | It folds itself like a real paper plane: both corners, then both sides, then the wings. The right half goes a moment before the left one.           |
+| 2.2 to 3 s    | The plane flies up and out of the screen, and leaves a dashed line behind.                                                                          |
+| 2.8 to 3.5 s  | Another slip comes up from below.                                                                                                                   |
+| 3 to 5.2 s    | The plane comes back from the left, flies once around and lands on the edge of that slip, which gives way a little.                                 |
+| 3.4 to 6.6 s  | The thank-you appears, word by word. "landed safely" comes just as the plane lands.                                                                 |
+| 7 to 15.3 s   | The box under it opens, and the quote types itself. The word "shook" shakes until "I made it." is there, which comes slowly and firmly, and in red. |
+| After that    | Everything stands still, for as long as the sender wants.                                                                                           |
 
-- It's made of the site's own parts: the slip, the red, the black lines, Courier Prime for what's typed, and the type of the headings for the knocks. The door is flat, with two panels drawn as lines. On a phone it goes from side to side. On a wider screen it's 46rem wide, with a dark wall beside it.
-- It looks the same in light and dark mode.
-- A tap, or Escape, Enter or Space, goes on to Sent at any time. That doesn't work in the first 0.4 seconds, or a double tap on "Yes, send it" would skip it.
+**The words**
+
+- "Thank you Secret Admirer for finally hitting send on what your heart kept saving as a draft, because it landed safely, it was truly felt, and it matters more than you know." It has the sender's made-up name.
+- "The voice that shook while telling the truth is the same one that can someday say, 'I made it.' Start scared, stay true, and don't stop until your dream knows your name."
+- Button: "See your copy". It leads to Sent.
+
+**How it works**
+
+- It's made of the site's own parts: the slip with its boxes, the black lines, Courier Prime for what's typed, the pink of the sender's copy and the one red. The plane is flat, like everything else. Only its sides get a little darker when they turn away from the light.
+- The print on the paper folds with it. The words on the wings are the sender's own. They never leave the browser for this.
+- It stays until the sender goes on, because people read at different speeds. That's one tap more than before, and by then the confession is already saved.
+- A tap next to the button shows all of it at once. That doesn't work in the first 0.4 seconds, or a double tap on "Yes, send it" would skip it. Escape goes on to Sent at any time. Enter and Space show all of it, and then they go on.
+- When the screen is too small for all of it, as with very large text, it scrolls to the quote before that one is typed.
 - It opens only when the confession is saved, so nothing can be lost by closing it. After "Not sent" or any other message, it doesn't open.
-- It's a dialog for screen readers, which read out the quote. The keyboard stays in it.
-- The Back button never shows it again. Without the script, Sent opens right away.
-- With reduced motion on, the door and the note are there at once and stand still for the same time.
-
-**The quotes.** There are twelve, and the next confession gets the next one. Nobody picks one for a sender. So each of them has to be kind to anyone, whatever that person has just written, and no quote may joke about a confession.
-
-1. You just did the scary part. 2027 should be nervous.
-2. If you could say that, you can ask for the raise, the date and the dream.
-3. Every mango tree was once a seed somebody threw away. Grow anyway.
-4. Hard to grab 2027 with your hands full. You just freed one.
-5. You were braver than your excuses today. Do that again tomorrow.
-6. If you were waiting for a sign, this one came under the door.
-7. 2027 saved you a seat. It would be weird without you.
-8. Start before you're ready. Ready is always late.
-9. 2027 didn't come with instructions. Neither did you, and look how far you got.
-10. Doors open for people who knock. Keep knocking this year.
-11. Start this week. December you already wants to brag about it.
-12. New year, same you, one secret lighter. That's the upgrade.
-
-They're in `app/Confessions/Quotes.php`. Six of them are about 2027 or the new year, so they need new words by 2028.
+- It's a dialog for screen readers. They get both texts in one piece, from the start. The keyboard stays in it.
+- The Back button never shows it again. Without the script, or in a browser that's too old for it, Sent opens right away.
+- With reduced motion on, all of it is there from the start: the plane has landed, and both texts are complete.
+- `answer.js` has the times, `paper-plane.js` folds the paper, and `flight.js` plans the way for each screen. During the flight, a frame costs the script about 1 ms, so it runs smoothly on old phones too. Measure it again after a change.
 
 ### On Sent
 
@@ -856,6 +855,7 @@ Check the current docs before installing or configuring anything.
 1. **Phases 1 to 10** (25 to 28 December 2026): the foundation, sending, Onin's page, two looks, the Google login, and everything for Railway. `PROGRESS.md` has what was done and what was checked. Phase 7 is gone again.
 2. **Phase 11** (2 January 2027): anonymous again. Everything from the Google login goes out: its pages, its code, its package and its settings. It came with another look, a red door on every page.
 3. **Phase 12** (2 January 2027): the look and the words from before phase 11 come back on every page, exactly as they were. What stays from phase 11: no login, nothing about 2026, and the animation after sending, drawn in the look of the slip. Then all checks in section 15.
+4. **Phase 13** (2 January 2027): another animation after sending. The door, the knocks and the twelve quotes go. A paper plane, Onin's thank-you and one quote come. No page changes.
 
 After every change, run the tests and the build, and report what passed, what failed and what you couldn't test.
 
@@ -865,7 +865,7 @@ Run every check. Never mark one as passed if you didn't run it. They keep their 
 
 **Sender**
 
-1. On a 360 × 640 phone screen, a first-time visitor gets from the link to "Sent to ONIN" in four button taps, without a login.
+1. On a 360 × 640 phone screen, a first-time visitor sends a confession in four button taps, without a login. A fifth one, "See your copy", opens "Sent to ONIN".
 2. Two people use the same name. Each sees only their own confessions.
 3. Another browser sees none of them, even with the same name. In the browser that sent them, My confessions shows everything that was sent under any of its names.
 4. Page source, URLs and network responses never contain another sender's confession. Nobody gets a key or its HMAC in a page either, not even their own.
@@ -874,7 +874,7 @@ Run every check. Never mark one as passed if you didn't run it. They keep their 
 7. After sending, press Back, change the text and send again: both confessions are saved.
 8. `<script>alert(1)</script>`, emoji, ñ and ten line breaks show exactly as typed, for the sender and for Onin.
 9. A 5,000-character confession with line breaks is accepted. One with 5,001 is refused with a clear message, and the text stays in the box.
-10. One browser sends 100 confessions in a row. Every one is saved, with no warning. The only wait is the animation after each one, and a tap ends it.
+10. One browser sends 100 confessions in a row. Every one is saved, with no warning. The only wait is the animation after each one, and nobody has to watch it.
 11. No page says 2026 or Google. Only a confession from that year shows its real date.
 12. With the switch off, a direct POST saves nothing and My confessions still works.
 13. After "Yes, hide them", no page shows the confessions or the names anymore, not even with the Back button. Onin still has them.
@@ -904,7 +904,7 @@ Run every check. Never mark one as passed if you didn't run it. They keep their 
 30. The Google accounts of older confessions don't show on any page or in the CSV. The cookie of the old login is thrown away unread.
 31. `/privacy` has exactly the words in section 4.
 32. On a 360 × 640 phone screen, people find the main button of Welcome and Name without scrolling, and the start of the text box on Write. Right after sending, the white copy slides into the envelope once, and the pink copy stays. With reduced motion on, the envelope is closed right away. Nothing from the list "Never bring back" in section 8 is on any page.
-33. Once a confession is saved, the white slip goes under the door, someone comes, and a note slides back. Then Sent opens by itself. A tap or a key ends it sooner, but not the second tap of a double tap on "Yes, send it". It doesn't come up when nothing was saved, and the Back button never shows it again. With reduced motion on, it stands still.
+33. Once a confession is saved, the sender's own slip folds itself into a paper plane, flies off and lands on the thank-you with their made-up name. Under that, the quote types itself. All of it stays until the sender goes on with "See your copy". A tap next to the button shows all of it at once, but not the second tap of a double tap on "Yes, send it". It doesn't come up when nothing was saved, and the Back button never shows it again. With reduced motion on, all of it is there from the start.
 34. Apart from the changed words, every page looks exactly as it did before phase 11. Pictures of both versions, with the same words in them, have to be identical.
 
 **On the live site** (these can't be checked on localhost)

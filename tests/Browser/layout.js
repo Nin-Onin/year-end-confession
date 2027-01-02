@@ -62,8 +62,8 @@ function problems(wall) {
     };
     // On a wide screen, the class "phone:sr-only" is switched off.
     const isForScreenReaders = (element) => element && getComputedStyle(element).position === 'absolute';
-    // The door after sending lies over the whole page, and "Delete this?" on Onin's page over
-    // the row under it.
+    // The thank-you after sending lies over the whole page, and "Delete this?" on Onin's page
+    // over the row under it.
     const popUp = document.querySelector('[role="dialog"]:not([hidden])');
     const question = document.querySelector('details[open].delete form');
     const isCovered = (element) => {

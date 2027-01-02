@@ -25,13 +25,15 @@ test('check 1: a first-time visitor sends in four button taps, without a login',
     await button(page, 'Send to ONIN').tap();
     await button(page, 'Yes, send it').tap();
 
-    // What comes now ends by itself, so it's still four taps.
+    // That's all. The rest is only to look at.
     await expect(answer(page)).toBeVisible();
-    await expect(sentHeading(page)).toBeVisible({ timeout: 15_000 });
-    await expect(page.getByText(/^As Secret Admirer, \d{1,2} \w{3} \d{4}, \d{1,2}:\d\d [AP]M\.$/)).toBeVisible();
     expect(await savedRows(text)).toMatchObject([
         { preferred_name: 'Secret Admirer', google_id: null, google_name: null, google_email: null },
     ]);
+
+    await button(page, 'See your copy').tap();
+    await expect(sentHeading(page)).toBeVisible();
+    await expect(page.getByText(/^As Secret Admirer, \d{1,2} \w{3} \d{4}, \d{1,2}:\d\d [AP]M\.$/)).toBeVisible();
 });
 
 test('check 7: after sending, Back and other text: both are saved', async ({ page, savedRows }) => {

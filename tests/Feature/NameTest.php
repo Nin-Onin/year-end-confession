@@ -57,10 +57,12 @@ class NameTest extends TestCase
                 "Send this? You can't edit or delete it after.",
                 'Keep writing',
                 'Yes, send it',
-                // What happens right after sending, with the same slip. The page's script opens it.
-                'Tok. Tok. Tok.',
+                // What happens right after sending. The page's script opens it.
+                'Thank you', 'Secret Admirer', 'for finally hitting send on what your heart kept saving as a draft, because it landed safely, it was truly felt, and it matters more than you know.',
+                "The voice that shook while telling the truth is the same one that can someday say, 'I made it.' Start scared, stay true, and don't stop until your dream knows your name.",
+                'See your copy',
+                // And what's printed on the paper that turns into a plane.
                 'Your anonymous name', 'Secret Admirer', 'To', 'Onin', 'Date', '2 Jan 2027', 'Write your confession here',
-                'Tap to go on',
             ])
             ->assertSeeInOrder(['data-hint="I\'ve been thinking about…">Thought<', 'data-hint="I think you could be better at…">Criticism<'], false)
             ->assertSee(' data-answer hidden>', false);

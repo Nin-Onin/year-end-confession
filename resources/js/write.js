@@ -4,7 +4,7 @@
  * The form also works without this script, as an ordinary form post.
  */
 
-import { slideUnderTheDoor } from './answer';
+import { flyAway } from './answer';
 import { forgetDraft, readDraft, saveDraft } from './draft';
 
 const SECONDS_TO_WAIT = 30;
@@ -151,8 +151,13 @@ function setUp(form) {
             keys.clear();
             form.autocomplete = 'off';
             window.addEventListener('pagehide', () => (box.value = ''), { once: true });
-            await slideUnderTheDoor(text, answer.quote);
-            window.location.assign('/sent');
+
+            try {
+                await flyAway(form.querySelector('.slip'), text);
+            } finally {
+                // Also when a browser is too old for the paper plane.
+                window.location.assign('/sent');
+            }
 
             return;
         }

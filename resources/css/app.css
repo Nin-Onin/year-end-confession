@@ -981,244 +981,247 @@
     }
 }
 
-/* Right after sending (SPEC.md, section 9): the white slip goes under Onin's door, someone comes
-   to it, and a note slides back. It looks the same in both themes, because tailwind.config.js
-   gives it the light colors. Without motion, the door and the note are there at once. */
+/* Right after sending (SPEC.md, section 9): the sender's slip folds itself into a paper plane and
+   lands on Onin's thank-you. answer.js moves it all. Without motion, it has landed already. */
 @layer components {
-    /* The door fills a phone from side to side. On a wider screen there's a dark wall beside it. */
     .answer {
         position: fixed;
         z-index: 1;
         inset: 0;
-        display: grid;
-        grid-template: 62% auto 1fr / minmax(0, var(--door));
-        justify-content: center;
-        overflow: hidden;
-        background: var(--floor);
-        color: var(--ink);
-        /* It has the keyboard, but there's nothing in it to choose. */
+        overflow: hidden auto;
+        overscroll-behavior: contain;
+        background: var(--copy);
+        /* It has the keyboard first, so screen readers read all of it. */
         outline: none;
-        --door: 46rem;
-        --high: 100vh;
     }
 
-    .door {
+    /* The sky for the plane is above the slip. */
+    .answer-scene {
         position: relative;
-        z-index: 2;
         display: grid;
-        grid-template-rows: 1fr 1fr;
-        gap: min(1.25rem, 3vw);
-        padding: 0 min(1.75rem, 4vw) min(1.5rem, 4vw);
-        background: var(--red);
-    }
-
-    /* Its two panels. */
-    .door div {
-        border: 4px solid var(--red-touched);
-    }
-
-    .door div:first-child {
-        border-top: 0;
-    }
-
-    /* The gap under the door. Two feet stand behind it. */
-    .door-light {
-        position: relative;
+        grid-template: minmax(6rem, 4fr) auto minmax(0, 1fr) / minmax(0, 40rem);
+        justify-content: center;
+        min-height: 100%;
+        padding: 0 var(--edge) max(var(--edge), env(safe-area-inset-bottom));
         overflow: hidden;
-        height: 1rem;
-        border-top: 2px solid var(--ink);
-        background: var(--light);
     }
 
-    .door-light span {
+    .trail,
+    .plane {
         position: absolute;
-        inset-block: 0;
-        left: calc(50% - 3.25rem);
-        width: 2.75rem;
-        background: var(--floor);
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
     }
 
-    .door-light span + span {
-        left: calc(50% + 0.5rem);
+    .trail path {
+        fill: none;
+        stroke: var(--trail);
+        stroke-width: 2.5;
+        stroke-linecap: round;
     }
 
-    /* Both papers have their place in the middle of the screen. Lying on the floor, they are
-       further down and seen from above. */
-    .answer-yours,
-    .answer-note {
-        position: absolute;
-        z-index: 3;
-        top: 50%;
-        left: 50%;
-        width: min(34rem, 88vw);
-        --middle: translate(-50%, -50%);
-        transform: var(--middle);
+    .answer .slip {
+        position: relative;
+        grid-row: 2;
     }
 
-    .answer-note {
-        @apply grid items-center font-typed;
-        /* Less on a low screen, so "Tap to go on" has its place under it. */
-        min-height: min(14rem, 44vh);
-        padding: 1.25rem min(1.5rem, 5vw);
-        border: 2px solid var(--rule);
-        background: var(--light);
-        font-size: min(2rem, 7vw, 8.5vh);
-        line-height: 1.3;
+    .answer-thanks {
+        padding-block: 1.125rem 1.25rem;
+    }
+
+    .answer-thanks h2 {
+        font-size: clamp(min(1.75rem, 11vw), 7.4vw, 2.625rem);
+        font-stretch: 94%;
+        font-weight: 800;
+        line-height: 1.08;
+        letter-spacing: -0.022em;
+        word-spacing: 0.06em;
         text-wrap: balance;
     }
 
-    .answer-go {
-        position: absolute;
-        right: 0;
-        bottom: max(1.25rem, env(safe-area-inset-bottom));
-        left: 0;
-        color: var(--on-red);
-        font-weight: 600;
-        text-align: center;
+    /* Typed into the blank, in the other color of the ribbon. */
+    .answer-thanks bdi {
+        @apply font-typed;
+        color: var(--ribbon);
+        font-stretch: normal;
+        font-weight: 400;
+        letter-spacing: -0.04em;
+        word-spacing: normal;
     }
 
-    .answer-yours,
-    .knocks {
-        display: none;
+    .answer-thanks p {
+        margin-top: 0.625rem;
+        line-height: 1.5;
+    }
+
+    /* When it comes into view, the button under it does too. */
+    .answer-quote {
+        scroll-margin-bottom: 5rem;
+    }
+
+    .answer-quote .slip-text {
+        font-size: 1.125rem;
+        line-height: 1.6875rem;
+        text-wrap: pretty;
+    }
+
+    .answer-quote em {
+        color: var(--ribbon);
+        font-style: normal;
+    }
+
+    .answer-quote :is(em, .shook) {
+        white-space: nowrap;
+    }
+
+    /* On a low screen everything is a little smaller, so all of it fits. */
+    @media (max-height: 38rem) {
+        .answer-scene {
+            grid-template-rows: minmax(5rem, 4fr) auto minmax(0, 1fr);
+        }
+
+        .answer-thanks {
+            padding-block: 0.875rem;
+        }
+
+        .answer-thanks p {
+            margin-top: 0.5rem;
+            font-size: 1rem;
+            line-height: 1.4375rem;
+        }
+
+        .answer-quote .slip-text {
+            font-size: 1rem;
+            line-height: 1.5rem;
+        }
+
+        .answer .button-main {
+            min-height: 3.25rem;
+        }
+    }
+
+    /* A phone on its side. */
+    @media (max-height: 29.98rem) and (min-width: 34rem) {
+        .answer-scene {
+            grid-template: minmax(4rem, 4fr) auto minmax(0, 1fr) / minmax(0, 58rem);
+        }
+
+        .answer-thanks h2 {
+            font-size: min(1.625rem, 4.4vw);
+        }
+
+        .answer-thanks p {
+            margin-top: 0.375rem;
+        }
+    }
+
+    /* What's on the paper. Each part of it shows a copy of this, and only selectors that start
+       here reach a copy. */
+    .paper-print text {
+        @apply font-typed;
+        fill: var(--ink);
+        font-size: 16px;
+        /* Otherwise browsers set all of it anew in every frame, which is slow. */
+        text-rendering: geometricPrecision;
+    }
+
+    .paper-print .paper-label {
+        fill: var(--soft);
+        font-family: inherit;
+        font-size: 10.5px;
+        font-weight: 600;
+    }
+
+    .paper-print .paper-words {
+        font-size: 15px;
+    }
+
+    .paper-print path,
+    .paper-edge {
+        fill: none;
+        stroke: var(--rule);
+        stroke-width: 1;
+    }
+
+    .paper-edge {
+        stroke-linejoin: round;
+        stroke-width: 1.75px;
+        vector-effect: non-scaling-stroke;
+    }
+
+    .paper {
+        fill: var(--page);
+    }
+
+    .paper-back {
+        fill: var(--red);
+    }
+
+    .paper-shade {
+        fill: var(--ink);
     }
 
     @media (prefers-reduced-motion: no-preference) {
+        /* Only the sky. The paper is there from the first moment, where the slip was. */
         .answer {
-            animation: appears 200ms ease-out both;
+            animation: clouds-over 250ms ease-out;
         }
 
-        .answer-yours {
-            display: block;
-            overflow: hidden;
-            max-height: 65vh;
-            animation:
-                lies-down 600ms cubic-bezier(0.6, 0, 0.3, 1) 450ms both,
-                goes-under 500ms cubic-bezier(0.5, 0, 0.9, 0.5) 1100ms forwards;
+        .answer-thanks :is(h2, p) > * {
+            display: inline-block;
+            max-width: 100%;
+            opacity: 0;
+            transform: translateY(0.5em);
+            transition:
+                opacity 350ms ease-out,
+                transform 500ms cubic-bezier(0.16, 1, 0.3, 1);
         }
 
-        /* Enough to see that these are one's own words. */
-        .answer-yours .slip-confession .slip-text {
-            @apply line-clamp-2;
+        .answer-thanks :is(h2, p) > .is-in {
+            opacity: 1;
+            transform: none;
         }
 
-        .knocks {
-            position: absolute;
-            top: 12%;
-            right: 0;
-            left: 0;
-            display: flex;
-            justify-content: center;
-            gap: 0.35em;
-            color: var(--on-red);
-            font-size: min(4.875rem, 13vw, 12vh);
-            font-stretch: 94%;
-            font-weight: 800;
-            line-height: 1;
-            letter-spacing: -0.022em;
-            animation: knocks-fade 250ms 3700ms both;
+        /* The letters that are still to come keep their place. */
+        .answer-quote span {
+            opacity: 0;
         }
 
-        .knocks span {
-            animation: knocks 300ms cubic-bezier(0.16, 1, 0.3, 1) 1550ms both;
+        .answer-quote :is(.shook, .is-typed) {
+            opacity: 1;
         }
 
-        .knocks span:nth-child(2) {
-            animation-delay: 1800ms;
+        .has-caret {
+            box-shadow: 2px 0 0 var(--ink);
         }
 
-        .knocks span:nth-child(3) {
-            animation-delay: 2050ms;
+        .is-shaking span {
+            display: inline-block;
+            animation: shakes 130ms linear infinite alternate;
         }
 
-        .door-light span {
-            animation: steps-up 1000ms steps(5) 2200ms both;
-        }
-
-        .door-light span + span {
-            animation-delay: 2300ms;
-        }
-
-        .answer-note {
-            animation:
-                comes-back 500ms cubic-bezier(0.16, 1, 0.3, 1) 3450ms both,
-                stands-up 600ms cubic-bezier(0.5, 0, 0.1, 1) 3950ms forwards;
-        }
-
-        .answer-go {
-            animation: appears 300ms 4600ms both;
+        .is-shaking span:nth-child(even) {
+            animation-duration: 110ms;
+            animation-direction: alternate-reverse;
         }
     }
 }
 
-@keyframes lies-down {
+@keyframes clouds-over {
     0% {
-        transform: var(--middle) translateY(0) perspective(60rem) rotateX(0deg) scale(1);
+        background-color: transparent;
+    }
+}
+
+@keyframes shakes {
+    0% {
+        transform: translate(-0.5px, 1px) rotate(-3deg);
     }
 
     100% {
-        transform: var(--middle) translateY(calc(var(--high) * 0.31)) perspective(60rem) rotateX(62deg) scale(0.6);
-    }
-}
-
-@keyframes goes-under {
-    0% {
-        z-index: 1;
-        transform: var(--middle) translateY(calc(var(--high) * 0.31)) perspective(60rem) rotateX(62deg) scale(0.6);
-    }
-
-    100% {
-        z-index: 1;
-        transform: var(--middle) translateY(0) perspective(60rem) rotateX(62deg) scale(0.52);
-    }
-}
-
-@keyframes knocks {
-    0% {
-        opacity: 0;
-        transform: scale(1.5);
-    }
-}
-
-@keyframes knocks-fade {
-    100% {
-        opacity: 0;
-    }
-}
-
-/* One foot after the other, from the edge of the door. */
-@keyframes steps-up {
-    0% {
-        transform: translateX(calc(min(50vw, var(--door) / 2) + 4rem));
-    }
-}
-
-@keyframes comes-back {
-    0% {
-        z-index: 1;
-        transform: var(--middle) translateY(0) perspective(60rem) rotateX(62deg) scale(0.52);
-    }
-
-    100% {
-        z-index: 1;
-        transform: var(--middle) translateY(calc(var(--high) * 0.31)) perspective(60rem) rotateX(62deg) scale(0.6);
-    }
-}
-
-@keyframes stands-up {
-    0% {
-        z-index: 3;
-        transform: var(--middle) translateY(calc(var(--high) * 0.31)) perspective(60rem) rotateX(62deg) scale(0.6);
-    }
-
-    100% {
-        z-index: 3;
-        transform: var(--middle) translateY(0) perspective(60rem) rotateX(0deg) scale(1);
-    }
-}
-
-@keyframes appears {
-    0% {
-        opacity: 0;
+        transform: translate(0.5px, -1px) rotate(3deg);
     }
 }
 

@@ -1,30 +1,17 @@
-import { answer, box, button, expect, logIn, send, sendAndWait, test, unique, writeAs } from './site.js';
-
-/*
- * On a real phone, Back can show a page straight from memory, exactly as it was
- * left. Playwright's browsers never do, so these tests act it out: the next page
- * never arrives, and this one is told it has just come back from memory.
- */
+import { answer, box, button, comeBackFromMemory, expect, logIn, send, sendAndWait, test, unique, writeAs } from './site.js';
 
 const NO_CONTENT = 204; // Tells the browser to stay where it is.
-
-/** Returns what is on the screen right after, before the server could answer. */
-const comeBackFromMemory = (page) =>
-    page.evaluate(() => {
-        window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true }));
-        window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
-
-        return document.documentElement.innerText;
-    });
 
 test('check 7: a Write page back from memory is empty and sends again', async ({ page, savedRows }) => {
     const mark = unique();
     await writeAs(page, 'Secret Admirer');
-    const leaving = page.waitForResponse('**/sent', { timeout: 15_000 });
     await page.route('**/sent', (route) => route.fulfill({ status: NO_CONTENT }));
     await send(page, `${mark} First`);
+    await expect(answer(page)).toBeVisible();
+    const leaving = page.waitForResponse('**/sent');
+    await page.keyboard.press('Escape');
     await leaving;
-    // The door stays until the next page is there.
+    // It stays until the next page is there.
     await expect(answer(page)).toBeVisible();
 
     await page.unroute('**/sent');
@@ -37,9 +24,8 @@ test('check 7: a Write page back from memory is empty and sends again', async ({
     expect((await savedRows(mark)).map((row) => row.confession)).toEqual([`${mark} First`, `${mark} Second`]);
 });
 
-test('someone who leaves before the note is back finds an empty Write page', async ({ page, savedRows }) => {
+test('someone who leaves while the plane flies finds an empty Write page', async ({ page, savedRows }) => {
     const text = unique();
-    await page.clock.install();
     await writeAs(page, 'Secret Admirer');
     await send(page, text);
     await expect(answer(page)).toBeVisible();
@@ -47,11 +33,7 @@ test('someone who leaves before the note is back finds an empty Write page', asy
     await comeBackFromMemory(page);
     await expect(answer(page)).toBeHidden();
     await expect(box(page)).toHaveValue('');
-
-    // Sent doesn't open by itself anymore.
-    await page.clock.fastForward(20_000);
     await expect(button(page, 'Send to ONIN')).toBeVisible();
-    await expect(page).toHaveURL('/write');
     expect(await savedRows(text)).toHaveLength(1);
 });
 

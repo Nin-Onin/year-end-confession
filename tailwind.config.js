@@ -17,10 +17,10 @@ const colors = {
     'red-touched': ['#B00C1A', '#B00C1A'],
     'on-red': ['#FFFFFF', '#FFFFFF'],
     error: ['#B50D1B', '#FF8F8F'],
-    // What comes right after sending (section 9): the floor in front of Onin's door, and the light
-    // under it, which is the color of his note too. It's the same in both themes.
-    floor: ['#131313', '#131313'],
-    light: ['#FFE08A', '#FFE08A'],
+    // Right after sending (section 9): the line behind the paper plane, and the red half of a
+    // typewriter's ribbon.
+    trail: ['#CF1020', '#FF8F8F'],
+    ribbon: ['#CF1020', '#FF8F8F'],
 };
 
 /** One theme, as CSS variables such as "--page". */
@@ -59,8 +59,8 @@ export default {
                 // The phone's own setting counts until the visitor chooses.
                 '@media (prefers-color-scheme: dark)': { ':root:not([data-theme="light"])': dark },
                 ':root[data-theme="dark"]': dark,
-                // White paper and black ink, also over a dark page.
-                '.answer': light,
+                // The plane is white paper with black ink, also over a dark page.
+                '.plane': light,
             }),
         ),
     ],

@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Confessions\Quotes;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -48,20 +47,6 @@ class SendingTest extends TestCase
     }
 
     /**
-     * SPEC.md, section 9. The browser tests cover how the page's script shows it.
-     */
-    public function test_a_note_slides_back_and_the_next_confession_gets_the_next_one(): void
-    {
-        foreach (['First', 'Second'] as $text) {
-            $quote = $this->assertSent($this->visitor->send($text));
-
-            $this->assertSame(Quotes::for(DB::table('confessions')->max('id')), $quote);
-        }
-
-        $this->assertEqualsCanonicalizing(Quotes::ALL, array_map(Quotes::for(...), range(101, 100 + count(Quotes::ALL))));
-    }
-
-    /**
      * Check 32. When someone opens the page again, the white copy has reached Onin long ago.
      */
     public function test_the_white_copy_slides_into_the_envelope_only_right_after_sending(): void
@@ -78,9 +63,9 @@ class SendingTest extends TestCase
     {
         $key = ['submit_key' => (string) Str::uuid()];
 
-        // The first answer got lost, so the same text is sent again. It gets the same note too.
-        $quote = $this->assertSent($this->visitor->send('First', $key));
-        $this->assertSame($quote, $this->assertSent($this->visitor->send('First', $key)));
+        // The first answer got lost, so the same text is sent again.
+        $this->assertSent($this->visitor->send('First', $key));
+        $this->assertSent($this->visitor->send('First', $key));
         $this->assertSaved(['First']);
 
         // An old page sends its key again with new text, and that answer gets lost too.
@@ -228,7 +213,7 @@ class SendingTest extends TestCase
     {
         $off = "Onin isn't taking new confessions right now.";
         $sent = ['submit_key' => (string) Str::uuid()];
-        $quote = $this->assertSent($this->visitor->send('Before the switch', $sent));
+        $this->assertSent($this->visitor->send('Before the switch', $sent));
 
         DB::table('site_settings')->update(['is_open' => false]);
 
@@ -242,7 +227,7 @@ class SendingTest extends TestCase
             ->assertSee("\nAfter the switch</textarea>", false);
 
         // This one did get through before the switch, so don't say it didn't.
-        $this->assertSame($quote, $this->assertSent($this->visitor->send('Before the switch', $sent)));
+        $this->assertSent($this->visitor->send('Before the switch', $sent));
 
         $this->assertSaved(['Before the switch']);
         $this->visitor->get('/mine')->assertOk()->assertSeeText('Before the switch');
@@ -251,17 +236,9 @@ class SendingTest extends TestCase
         $this->assertSent($this->visitor->send('Switched on again'));
     }
 
-    /**
-     * Returns the note that slides back.
-     */
-    private function assertSent(TestResponse $answer): string
+    private function assertSent(TestResponse $answer): void
     {
-        $quote = $answer->assertOk()->json('quote');
-
-        $answer->assertExactJson(['saved' => true, 'quote' => $quote]);
-        $this->assertContains($quote, Quotes::ALL);
-
-        return $quote;
+        $answer->assertOk()->assertExactJson(['saved' => true]);
     }
 
     /**

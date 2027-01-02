@@ -10,7 +10,6 @@
  */
 
 use App\Confessions\Confessions;
-use App\Confessions\Quotes;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Database\Query\Builder;
@@ -114,9 +113,6 @@ $app->booted(function () use ($app, $storage): void {
     });
 
     Route::get('/_test/ready', fn () => DB::table('site_settings')->count() === 1 ? 'ready' : abort(500));
-
-    // What can slide back after a confession.
-    Route::get('/_test/quotes', fn () => Quotes::ALL);
 
     // Visitors shouldn't see this one, because the site opens an expired page again.
     Route::get('/_test/expired', fn () => response()->view('errors.419', status: 419));

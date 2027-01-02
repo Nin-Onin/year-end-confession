@@ -65,7 +65,7 @@ export const box = (page) => page.getByRole('textbox', { name: /What do you need
 export const nameOnSlip = (page) => page.locator('[data-write] .slip-from .slip-text');
 export const sentHeading = (page) => page.getByRole('heading', { name: 'Sent to ONIN.' });
 /** What fills the screen right after a confession is saved. */
-export const answer = (page) => page.getByRole('dialog', { name: 'A note slides back under the door' });
+export const answer = (page) => page.getByRole('dialog', { name: /^Thank you / });
 
 /** Makes up a name, which leads to Write. */
 export async function writeAs(page, name) {
@@ -95,11 +95,23 @@ export async function sendAndWait(page, text) {
 /** Ends the animation with a key, so a test doesn't have to wait for all of it. */
 export async function goOnToSent(page) {
     await expect(answer(page)).toBeVisible();
-    // It skips a tap or a key in its first 0.4 seconds.
-    await page.waitForTimeout(450);
     await page.keyboard.press('Escape');
     await expect(sentHeading(page)).toBeVisible();
 }
+
+/**
+ * On a real phone, Back can show a page straight from memory, exactly as it was left.
+ * Playwright's browsers never do, so this acts it out: the next page never arrives, and this
+ * one is told it has just come back from memory. Returns what is on the screen right after,
+ * before the server could answer.
+ */
+export const comeBackFromMemory = (page) =>
+    page.evaluate(() => {
+        window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true }));
+        window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+
+        return document.documentElement.innerText;
+    });
 
 /** Logs in as Onin, who then sees only confessions with these words in the name or the text. */
 export async function logIn(page, words, headers = {}) {

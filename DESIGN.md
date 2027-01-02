@@ -13,8 +13,8 @@ colors:
   red-touched: "#B00C1A"
   on-red: "#FFFFFF"
   error: "#B50D1B"
-  floor: "#131313"
-  light: "#FFE08A"
+  trail: "#CF1020"
+  ribbon: "#CF1020"
   page-dark: "#131313"
   fill-dark: "#1F1F1E"
   copy-dark: "#3A1C21"
@@ -23,6 +23,8 @@ colors:
   rule-dark: "#8C8C89"
   thin-dark: "#4B4B49"
   error-dark: "#FF8F8F"
+  trail-dark: "#FF8F8F"
+  ribbon-dark: "#FF8F8F"
 typography:
   first-heading:
     fontFamily: "Archivo Variable, system-ui, sans-serif"
@@ -123,17 +125,17 @@ The site is a printed message slip, like the ones people fill in at a mail count
 White paper, black ink and one red. Dark mode is plain black, and the red stays the same.
 
 - **Red** (#CF1020): the bar, the one main button of a page, and the envelope. It means "send" or "next".
-- **Copy** (#FDE4E7, dark #3A1C21): the sender's own copy, and nothing else.
+- **Copy** (#FDE4E7, dark #3A1C21): the sender's own copy, and the sky after sending.
 - **Fill** (#EEF0EF, dark #1F1F1E): boxes that wait, and the headings of a table.
 - **Ink, soft, rule, thin:** text, labels, lines around boxes, and lines between the rows of a table.
 - **Error** (#B50D1B, dark #FF8F8F): error text, always with its icon.
-- **Floor** (#131313) and **light** (#FFE08A): the floor in front of Onin's door after sending, and the light under that door, also for the note that comes back. They're the same in both themes.
+- **Trail** and **ribbon** (#CF1020, dark #FF8F8F): after sending, the dashed line behind the paper plane, and the name and "I made it.", like the red half of a typewriter's ribbon.
 
-**The One Red Rule.** One red button on each page. "Turn off", "Yes, delete it", "Yes, hide them" and "Copy link" are black. The only other red is the line through the words under "Never asked for", and Onin's door after sending.
+**The One Red Rule.** One red button on each page. "Turn off", "Yes, delete it", "Yes, hide them" and "Copy link" are black. The only other red is the line through the words under "Never asked for", and what the paper plane brings after sending.
 
 ## Typography
 
-**Display and body:** Archivo, with `font-stretch: 94%` in headings. **Typed:** Courier Prime, for names, confessions, dates and the note that comes back.
+**Display and body:** Archivo, with `font-stretch: 94%` in headings. **Typed:** Courier Prime, for names, confessions, dates and the quote after sending.
 
 - **First heading:** Welcome.
 - **Heading:** every other page. On Write it's `clamp(1.7rem, 7.6vw, 1.85rem)` on phones, so the text box starts on the first screen.
@@ -159,7 +161,7 @@ Square corners everywhere. A slip has a line of 2 px around it, 1 px between its
 - **Second button:** a 2 px outline. **Small buttons:** ink. **Cells:** buttons that share their lines, like the boxes of a slip.
 - **Back arrow** (`x-back`): a small outlined square with the main button's arrow, turned around. At the right end of the heading's line on My confessions. **Trash can:** the same square on Onin's page. It becomes an "x" while it asks.
 - **Envelope** (`x-envelope`): the red envelope that the white copy slides into.
-- **After sending** (`x-answer`): Onin's red door fills the screen. The white slip goes under it, someone knocks back, and a note slides out with a quote on it. The door is flat, with two panels drawn as lines.
+- **After sending** (`x-answer`): the sender's own slip folds itself into a paper plane, white with a red back, and lands on another slip with Onin's thank-you. Under that, a quote types itself. It stays until the sender taps "See your copy".
 - **Focus:** an ink line of 3 px, 3 px away. White on red.
 
 ## Do's and Don'ts
@@ -168,12 +170,12 @@ Square corners everywhere. A slip has a line of 2 px around it, 1 px between its
 
 - **Do** use the slip for anything that people fill in, send or get back.
 - **Do** keep every tap target at least 44 px high, and text at 4.5:1 or more.
-- **Do** move only `transform` and `opacity`, only in the three moments from SPEC.md, section 9, and show their end right away with reduced motion.
+- **Do** move things only in the three moments from SPEC.md, section 9, and show their end right away with reduced motion.
 
 ### Don't:
 
 - **Don't** bring back the calendar sheet, the navy background, the coral button, the narrow heavy headings or the small capital labels above a heading.
 - **Don't** use shadows, gradients, glows, blur, rounded corners, confetti, fireworks, emoji as icons, or small boxes on an empty page.
-- **Don't** make the red door the look of the site. It belongs only in the animation after sending.
+- **Don't** bring back the red door, as the look of the site or after sending.
 - **Don't** add decoration that only plays "old post office": stamps, barcodes, form numbers or torn paper.
 - **Don't** add or change a word without asking Onin. The words are in SPEC.md, section 4.

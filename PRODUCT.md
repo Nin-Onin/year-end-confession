@@ -19,7 +19,7 @@ Say It to Onin is a small website with one job: anyone with the link can tell On
 
 It works when:
 
-- a first-time visitor gets from the link to "Sent to ONIN." in four button taps plus typing, without a login;
+- a first-time visitor sends a confession in four button taps plus typing, without a login;
 - nothing that the site saves can tell Onin who sent something;
 - only the sender, in the browser they used, and Onin can read a confession;
 - every statement on the site is true, also the ones about privacy;
@@ -27,11 +27,11 @@ It works when:
 
 ## Positioning
 
-Fully anonymous, and honest about it. The site asks for nothing but a made-up name, and the database itself refuses anything that says who a confession is from. One page says what Onin gets, what Onin never gets, and what can still give someone away: their own stories. A sent confession is final. After sending, a note slides back with a small push for 2027.
+Fully anonymous, and honest about it. The site asks for nothing but a made-up name, and the database itself refuses anything that says who a confession is from. One page says what Onin gets, what Onin never gets, and what can still give someone away: their own stories. A sent confession is final. After sending, a paper plane brings them Onin's thank-you, and a quote that gives courage.
 
 ## Operating Context
 
-- The path: the link, Welcome, Name, Write, "Send this?", the note that slides back under Onin's door, Sent. After that, My confessions.
+- The path: the link, Welcome, Name, Write, "Send this?", the paper plane with Onin's thank-you, Sent. After that, My confessions.
 - Every made-up name has a secret key in the sender's own browser, and that opens what was sent under it. Another browser opens nothing. The browser inside Messenger counts as another one.
 - Phones are often shared, so "Hide from this device" on My confessions throws the keys away.
 - Dates and times are in Manila time.

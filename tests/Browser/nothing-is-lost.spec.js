@@ -70,7 +70,7 @@ for (const { problem, breakIt, fixIt = (page) => page.unroute('**/write'), alrea
         await send(page, text);
         await expect(alert(page)).toHaveText(NOT_SENT);
         await expect(box(page)).toHaveValue(text);
-        // A slip that goes under the door would say that it worked.
+        // A plane that takes off would say that it worked.
         await expect(answer(page)).toBeHidden();
         expect(await savedRows(text)).toHaveLength(alreadySaved);
 

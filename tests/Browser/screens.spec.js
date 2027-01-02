@@ -10,6 +10,7 @@ import {
     logIn,
     nameBox,
     NOT_SENT,
+    send,
     sendAndWait,
     test,
     TOO_LONG,
@@ -80,16 +81,11 @@ test('Write', async ({ page }) => {
     await check(page, 'write-switched-off');
 });
 
-test('the door after sending', async ({ page }) => {
+test('the thank-you after sending', async ({ page }) => {
+    // With reduced motion, the plane has landed already. answer.spec.js covers the flight.
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await writeAs(page, 'Secret Admirer');
-    // Opened without the script, it stays, so there's time to look at it. answer.spec.js covers
-    // the real one.
-    await page.locator('[data-answer]').evaluate((scene) => {
-        scene.querySelector('[data-quote]').textContent =
-            "2027 didn't come with instructions. Neither did you, and look how far you got.";
-        scene.hidden = false;
-    });
+    await writeAs(page, LONGEST_NAME);
+    await send(page, unique());
     await expect(answer(page)).toBeVisible();
     await check(page, 'answer');
 });
