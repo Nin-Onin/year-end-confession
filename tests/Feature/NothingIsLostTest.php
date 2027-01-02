@@ -18,7 +18,7 @@ class NothingIsLostTest extends TestCase
 {
     private const TEXT = "\n<b>Salamat</b>, Onin. 😀\n\nYou helped me \"more\" than you know.\n";
 
-    private const NOT_SENT = "It didn't make it under the door. Your words are still here. Check your connection and try again.";
+    private const NOT_SENT = 'Not sent. Your message is still here. Check your connection and try again.';
 
     private Visitor $visitor;
 
@@ -30,15 +30,15 @@ class NothingIsLostTest extends TestCase
         $this->visitor = (new Visitor($this))->writeAs('Secret Admirer');
     }
 
-    public function test_the_first_button_asks_first_and_not_yet_goes_back(): void
+    public function test_the_first_button_asks_first_and_keep_writing_goes_back(): void
     {
         $confirm = $this->visitor->post('/write', $this->form(['step' => 'review']))->assertOk();
         $this->assertTextIsInTheBox($confirm->getContent());
         $this->assertShows('confirm', $confirm->getContent());
         $confirm->assertSeeTextInOrder([
-            "Once it's under, you can't pull it back. No edits, no take-backs.",
-            'Not yet',
-            'Let it go',
+            "Send this? You can't edit or delete it after.",
+            'Keep writing',
+            'Yes, send it',
         ]);
 
         $writing = $this->visitor->post('/write', $this->form(['step' => 'edit']))->assertOk();
@@ -63,8 +63,8 @@ class NothingIsLostTest extends TestCase
     public static function refusals(): array
     {
         return [
-            'blank' => ["  \n ", "The page is still blank. Even 'hi' counts."],
-            'too long' => [str_repeat("line\n", 1000).'x', "That's over 5,000 characters, too thick to fit under a door. Split it into two."],
+            'blank' => ["  \n ", 'Write something first.'],
+            'too long' => [str_repeat("line\n", 1000).'x', "That's over 5,000 characters. Shorten it a little and send again."],
         ];
     }
 
@@ -90,9 +90,9 @@ class NothingIsLostTest extends TestCase
 
         $this->visitor->get('/sent')
             ->assertOk()
-            ->assertSeeText(['You said it.', 'This slid back for you:', 'Secret Admirer', 'Knock again'])
-            // The text can't be read now. An empty note would look as if it got lost.
-            ->assertDontSeeText('What you said');
+            ->assertSeeText(['Sent to ONIN.', 'As Secret Admirer,', 'Write another'])
+            // The text can't be read now. An empty box would look as if it got lost.
+            ->assertDontSeeText('Write your confession here');
     }
 
     /**

@@ -10,8 +10,8 @@ use Tests\TestCase;
 use Tests\Visitor;
 
 /**
- * SPEC.md, section 4: the first page, what a chat shows for the link, and the words while the
- * door is shut.
+ * SPEC.md, section 4: Welcome, what a chat shows for the link, and the wording while new
+ * confessions are turned off.
  */
 class WelcomePageTest extends TestCase
 {
@@ -22,38 +22,38 @@ class WelcomePageTest extends TestCase
         $this->instance(Confessions::class, new FakeConfessions);
     }
 
-    public function test_the_link_opens_the_door_with_the_text_from_the_spec_in_order(): void
+    public function test_the_link_opens_welcome_with_the_text_from_the_spec_in_order(): void
     {
+        $this->travelTo(Carbon::parse('2027-01-02 21:14', 'Asia/Manila'));
+
         $this->get('/')
             ->assertOk()
             ->assertSee('<title>Say It to Onin</title>', false)
+            ->assertSee('<a href="/name" class="button button-main', false)
             ->assertSeeTextInOrder([
+                'Say what you never could.',
+                "Maybe it's a thank-you that's long overdue. A question you were too shy to ask. A secret you've carried alone. Or a hurt you hid behind a smile. All I can see is the name you make up, your words and when you sent them.",
+                'Say it Anonymously',
                 'My confessions',
-                'Lights off',
-                'Knock, knock.',
-                "That message you keep typing and deleting? Slip it under my door. I taped over the peephole. I'll read every word and have no idea it's you.",
-                "Who's there?",
-                'Make one up. Your real name can wait outside.',
-                "That's me. Sort of.",
-                'My confessions',
-                'One fake name. One true thing.',
-                'Make up a name.', 'Silly is good. Mysterious is better. Want me to guess? Use our callsign.',
-                'Say the thing.', 'The thank you, the sorry, the crush, the "that hurt".',
-                'Slip it under.', 'I read it, probably twice. A little note for your 2027 slides back.',
-                'It can be this small.',
-                "It was me. I ate your baon in third year. I'm sorry. It was really good.",
-                'Definitely Not Your Seatmate',
-                'I made that one up. Yours stays between us.',
-                'Your turn.',
-                'What can Onin see?',
-                'Mind your step, not your words.',
+                // The how-to animation, section 9: the slip at each of its three steps.
+                '1 Pick a name',
+                'Your anonymous name', 'Friend', 'To', 'Onin', 'Date', '2 Jan 2027', 'Write your confession here',
+                '2 Write it',
+                'Your anonymous name', 'Friend', 'To', 'Onin', 'Date', '2 Jan 2027',
+                'Write your confession here', 'Salamat, Onin. You helped me more than you know.',
+                '3 Read it later',
+                'Your anonymous name', 'Friend', 'To', 'Onin', 'Date', '2 Jan 2027',
+                'Write your confession here', 'Salamat, Onin. You helped me more than you know.',
+                'Your copy', 'My confessions',
+                'How to use',
+                'What Onin can see',
             ])
-            ->assertSee(' placeholder="Definitely Not Me"', false);
+            ->assertDontSeeText(['Log in', 'Log out', 'Preferred', 'preferred']);
     }
 
     /**
-     * Onin wanted both gone. A confession from that year keeps its date, and ForgetGoogle.php may
-     * say what it forgets.
+     * Onin wanted all of this gone. A confession from that year keeps its date, and
+     * ForgetGoogle.php may say what it forgets.
      */
     public function test_nothing_on_the_site_says_2026_or_google(): void
     {
@@ -71,7 +71,7 @@ class WelcomePageTest extends TestCase
         }
 
         foreach ($words as $place => $text) {
-            $this->assertDoesNotMatchRegularExpression('/2026|google/i', $text, "In {$place}");
+            $this->assertDoesNotMatchRegularExpression('/2026|google|happy new year/i', $text, "In {$place}");
         }
     }
 
@@ -84,10 +84,12 @@ class WelcomePageTest extends TestCase
             '<meta property="og:type" content="website">',
             '<meta property="og:url" content="https://example.com">',
             '<meta property="og:title" content="Say It to Onin">',
-            '<meta property="og:description" content="Make up a name and tell me anything. I\'ll read every word and have no idea it\'s you.">',
+            '<meta property="og:description" content="Say what you never could.">',
             '<meta property="og:image" content="https://example.com/logo/link-preview.png">',
             '<meta property="og:image:width" content="1200">',
             '<meta property="og:image:height" content="630">',
+            // The same words as on the page that opens.
+            '<h1 class="first-heading">Say what you never could.</h1>',
         ], false);
 
         // Every page has the address of the first one, so no other ends up in a chat.
@@ -97,34 +99,37 @@ class WelcomePageTest extends TestCase
         $this->assertSame([1200, 630, 'image/png'], [$picture[0], $picture[1], $picture['mime']]);
     }
 
-    public function test_words_replace_the_button_while_the_door_is_shut(): void
+    public function test_a_message_replaces_the_button_while_switched_off(): void
     {
-        $shut = "The door is shut for now. I'm not taking new confessions.";
         // Someone who had just sent one.
         $visitor = (new Visitor($this))->writeAs('Secret Admirer');
         $visitor->send('Hello')->assertJson(['saved' => true]);
 
         $this->instance(Confessions::class, new FakeConfessions(isOpen: false));
 
+        // Only the button changes. The how-to animation stays.
+        $visitor->get('/')
+            ->assertSeeTextInOrder(['Say what you never could.', "Onin isn't taking new confessions right now.", 'My confessions', '1 Pick a name', '2 Write it', '3 Read it later'])
+            ->assertDontSeeText('Say it Anonymously');
+
+        $visitor->get('/mine')
+            ->assertOk()
+            ->assertSeeText("Onin isn't taking new confessions right now.")
+            ->assertDontSeeText('Message to Onin');
+
         // Also when the page comes back with an error.
-        foreach ([$visitor->get('/'), $visitor->get('/name'), $visitor->post('/name')] as $page) {
-            $page->assertSeeTextInOrder(['Knock, knock.', $shut, 'My confessions', 'One fake name.'])
-                ->assertDontSeeText(["Who's there?", "That's me.", 'Your turn.'])
-                ->assertDontSee('<form', false)
-                // No light under the door.
-                ->assertSee('<div class="light is-off"', false);
+        foreach ([$visitor->get('/name'), $visitor->post('/name')->assertSeeText('Type a name first.')] as $page) {
+            $page->assertSeeText("Onin isn't taking new confessions right now.")->assertDontSeeText('Continue');
         }
 
-        $visitor->get('/mine')->assertOk()->assertSeeText($shut)->assertDontSeeText('Knock on my door');
-
         $visitor->get('/write')
-            ->assertSeeText($shut)
-            ->assertDontSeeText('Slip it under the door')
+            ->assertSeeText("Onin isn't taking new confessions right now.")
+            ->assertDontSeeText('Send to ONIN')
             // The box stays, so someone who reloads halfway can still copy their text.
             ->assertSee('<textarea', false);
 
         $visitor->get('/sent')
-            ->assertSeeTextInOrder(['You said it.', $shut, 'My confessions'])
-            ->assertDontSeeText('Knock again');
+            ->assertSeeTextInOrder(['Sent to ONIN.', "Onin isn't taking new confessions right now.", 'My confessions'])
+            ->assertDontSeeText('Write another');
     }
 }

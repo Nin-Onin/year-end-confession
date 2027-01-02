@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Confessions\Confessions;
 use App\Confessions\Manila;
 use App\Confessions\MyNames;
-use App\Confessions\Quotes;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -34,8 +33,8 @@ class SentController extends Controller
             'name' => $sent['name'],
             'sentAt' => Manila::time($sent['at']),
             'confession' => $confession,
-            'quote' => Quotes::for($sent['id']),
             'isOpen' => $isOpen,
+            'isNew' => $request->session()->has('just_sent'),
         ]);
     }
 }

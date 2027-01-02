@@ -8,10 +8,10 @@ import { portFor } from '../../playwright.config.js';
 
 export { expect };
 
-export const BLANK = "The page is still blank. Even 'hi' counts.";
-export const TOO_LONG = "That's over 5,000 characters, too thick to fit under a door. Split it into two.";
-export const NOT_SENT = "It didn't make it under the door. Your words are still here. Check your connection and try again.";
-export const CLOSED = "The door is shut for now. I'm not taking new confessions.";
+export const BLANK = 'Write something first.';
+export const TOO_LONG = "That's over 5,000 characters. Shorten it a little and send again.";
+export const NOT_SENT = 'Not sent. Your message is still here. Check your connection and try again.';
+export const CLOSED = "Onin isn't taking new confessions right now.";
 
 export const test = base.extend({
     // Every worker has a server of its own.
@@ -59,29 +59,31 @@ export const button = (page, name) =>
         .or(page.getByRole('link', { name, exact: true }).and(page.locator('.button')));
 /** The error on the page. An error that isn't there yet is an empty line. */
 export const alert = (page) => page.getByRole('alert').filter({ hasText: /\S/ });
-export const nameBox = (page) => page.getByLabel("Who's there?");
-export const box = (page) => page.getByRole('textbox', { name: 'Say it here' });
-export const sentHeading = (page) => page.getByRole('heading', { name: 'You said it.' });
+export const nameBox = (page) => page.getByLabel('What should I call you?');
+export const box = (page) => page.getByRole('textbox', { name: /What do you need me to know/ });
+/** The name on the slip, on Write. */
+export const nameOnSlip = (page) => page.locator('[data-write] .slip-from .slip-text');
+export const sentHeading = (page) => page.getByRole('heading', { name: 'Sent to ONIN.' });
 /** What fills the screen right after a confession is saved. */
 export const answer = (page) => page.getByRole('dialog', { name: 'A note slides back under the door' });
 
-/** Makes up a name on the first page, which leads to Write. */
+/** Makes up a name, which leads to Write. */
 export async function writeAs(page, name) {
-    await page.goto('/');
+    await page.goto('/name');
     await typeName(page, name);
 }
 
 export async function typeName(page, name) {
     await nameBox(page).fill(name);
-    await button(page, "That's me. Sort of.").tap();
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(`${name} who?`);
+    await button(page, 'Continue to write your confession').tap();
+    await expect(nameOnSlip(page)).toHaveText(name);
 }
 
 /** Writes this and sends it, without waiting for the answer. */
 export async function send(page, text) {
     await box(page).fill(text);
-    await button(page, 'Slip it under the door').tap();
-    await button(page, 'Let it go').tap();
+    await button(page, 'Send to ONIN').tap();
+    await button(page, 'Yes, send it').tap();
 }
 
 /** Sends it, and goes on to Sent as soon as it's saved. */
@@ -105,11 +107,14 @@ export async function logIn(page, words, headers = {}) {
     await page.setExtraHTTPHeaders({ 'X-Test-Only': words, ...headers });
     await page.goto('/admin/login');
     await typeLogin(page, email, 'password');
-    await expect(page.getByRole('heading', { name: /^Under the door: \d+$/ })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /^Confessions: \d+$/ })).toBeVisible();
 }
 
 export async function typeLogin(page, email, password) {
     await page.getByLabel('Email').fill(email);
     await page.getByLabel('Password').fill(password);
-    await button(page, 'Unlock').tap();
+    // The next page can have the same error as this one, so its text doesn't say that it's there.
+    const nextPage = page.waitForEvent('domcontentloaded');
+    await button(page, 'Log in').tap();
+    await nextPage;
 }

@@ -42,7 +42,7 @@ class AdminPageTest extends TestCase
     {
         $this->save(1000);
 
-        $page = $this->onin->get('/admin')->assertSeeText(['Under the door: 1,000', 'Page 1 of 40']);
+        $page = $this->onin->get('/admin')->assertSeeText(['Confessions: 1,000', 'Page 1 of 40']);
         $this->assertSame(self::COLUMNS, $this->texts($page, '//table//th'));
         $rows = $this->rows($page);
         $this->assertCount(25, $rows);
@@ -60,7 +60,7 @@ class AdminPageTest extends TestCase
         $this->assertSame(array_map(fn (int $n): string => "Sender {$n}", range(976, 1000)), array_column($this->rows($last), 0));
         $this->assertSame([['Newer', '/admin?page=39']], $this->pageLinks($last));
 
-        // There's no page 41, and it must not say "Nothing under the door yet".
+        // There's no page 41, and it must not say "No confessions yet".
         $this->onin->get('/admin?page=41')->assertRedirect('/admin?page=40');
         $this->onin->get('/admin?page='.PHP_INT_MAX)->assertRedirect('/admin?page=40');
 
@@ -131,13 +131,13 @@ class AdminPageTest extends TestCase
             $pictures[$confession] = OldPicture::add($ids[$confession]);
         }
 
-        $page = $this->onin->get('/admin')->assertSeeText('Under the door: 3');
+        $page = $this->onin->get('/admin')->assertSeeText('Confessions: 3');
         $this->assertSame(['Third', 'Second', 'First'], array_column($this->rows($page), 1));
         $this->assertEquals([$ids['Third'], $ids['Second'], $ids['First']], $this->idsToDelete($page));
 
         $this->onin->post('/admin/delete', ['confession' => $ids['Second'], 'page' => '1'])->assertRedirect('/admin?page=1');
 
-        $page = $this->onin->get('/admin')->assertSeeText('Under the door: 2');
+        $page = $this->onin->get('/admin')->assertSeeText('Confessions: 2');
         $this->assertSame(['Third', 'First'], array_column($this->rows($page), 1));
         $this->assertStringNotContainsString('Second', $this->onin->get('/admin/csv')->streamedContent());
         $sender->get('/mine')->assertSeeText(['First', 'Third'])->assertDontSeeText('Second');
@@ -165,7 +165,7 @@ class AdminPageTest extends TestCase
         [$page] = $this->find($second, '//tbody//input[@name = "page"]');
         $this->onin->post('/admin/delete', ['confession' => $id, 'page' => $page->getAttribute('value')])->assertRedirect('/admin?page=2');
         $this->onin->get('/admin?page=2')->assertRedirect('/admin?page=1');
-        $this->onin->get('/admin?page=1')->assertSeeText('Under the door: 25');
+        $this->onin->get('/admin?page=1')->assertSeeText('Confessions: 25');
     }
 
     public function test_only_the_button_of_one_confession_deletes_anything(): void
@@ -197,34 +197,34 @@ class AdminPageTest extends TestCase
         // Only the button's own two values change anything.
         $this->onin->post('/admin/switch');
         $this->onin->post('/admin/switch', ['is_open' => 'maybe']);
-        $this->assertDoorIsOpen();
+        $this->assertIsOn();
 
         $this->onin->post('/admin/switch', ['is_open' => '0'])->assertRedirect('/admin');
-        $this->assertDoorIsShut();
-        $sender->send('While shut')->assertForbidden();
-        $sender->get('/')->assertSeeText("The door is shut for now. I'm not taking new confessions.");
+        $this->assertIsOff();
+        $sender->send('While off')->assertForbidden();
+        $sender->get('/')->assertSeeText("Onin isn't taking new confessions right now.");
 
         // A double tap, or a page from before, asks for the same again.
         $this->onin->post('/admin/switch', ['is_open' => '0'])->assertRedirect('/admin');
-        $this->assertDoorIsShut();
+        $this->assertIsOff();
 
         $this->onin->post('/admin/switch', ['is_open' => '1'])->assertRedirect('/admin');
-        $this->assertDoorIsOpen();
-        $sender->send('Open again')->assertJson(['saved' => true]);
+        $this->assertIsOn();
+        $sender->send('On again')->assertJson(['saved' => true]);
     }
 
     public function test_an_empty_page_offers_the_link_to_share(): void
     {
         $page = $this->onin->get('/admin')
-            ->assertSee('<title>Under the door | Say It to Onin</title>', false)
+            ->assertSee('<title>Confessions | Say It to Onin</title>', false)
             ->assertSeeTextInOrder([
                 'Log out',
-                'Under the door: 0',
-                'Fake names, real feelings. Read them slowly.',
-                'The door is open. New confessions can come in.',
-                'Shut the door',
+                'Confessions: 0',
+                'Senders pick their own names.',
+                'Accept new confessions: ON',
+                'Turn off',
                 'Download CSV',
-                'Nothing under the door yet. Share your link. Someone out there is still finding the words.',
+                'No confessions yet. Share your link to get the first one.',
                 'Copy link',
             ])
             ->assertDontSee('<table', false);
@@ -330,14 +330,14 @@ class AdminPageTest extends TestCase
         );
     }
 
-    private function assertDoorIsOpen(): void
+    private function assertIsOn(): void
     {
-        $this->assertSwitch('The door is open. New confessions can come in.', 'Shut the door', '0');
+        $this->assertSwitch('Accept new confessions: ON', 'Turn off', '0');
     }
 
-    private function assertDoorIsShut(): void
+    private function assertIsOff(): void
     {
-        $this->assertSwitch('The door is shut. Nothing new can come in.', 'Open the door', '1');
+        $this->assertSwitch('Accept new confessions: OFF', 'Turn on', '1');
     }
 
     private function assertSwitch(string $words, string $button, string $value): void
@@ -373,7 +373,7 @@ class AdminPageTest extends TestCase
             fn (DOMElement $row): array => array_map(
                 // "Read all" is hidden at first, and "Delete" has the question in it that comes next.
                 fn (DOMElement $cell): string => preg_replace(
-                    "/ (Read all|Delete Cancel Delete this for good\? You can't get it back\. Yes, delete it)$/",
+                    "/ (Read all|Delete Cancel Delete this\? You can't get it back\. Yes, delete it)$/",
                     '',
                     $this->textOf($cell),
                 ),

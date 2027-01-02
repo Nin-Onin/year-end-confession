@@ -11,16 +11,16 @@ test('check 10: one browser sends 100 in a row', async ({ browserName, page, sav
     const mark = unique();
     const confessions = Array.from({ length: 100 }, (_, i) => `${mark} Confession ${i + 1}`);
 
-    await writeAs(page, 'Mango Float');
+    await writeAs(page, 'Secret Admirer');
 
     for (const confession of confessions) {
         await box(page).fill(confession);
         // With the keyboard, which doesn't have to wait for a double tap to pass.
-        await button(page, 'Slip it under the door').press('Enter');
-        await button(page, 'Let it go').press('Enter');
+        await button(page, 'Send to ONIN').press('Enter');
+        await button(page, 'Yes, send it').press('Enter');
         // A warning or a longer wait would keep it from reaching the Sent page.
         await goOnToSent(page);
-        await button(page, 'Knock again').tap();
+        await button(page, 'Write another').tap();
         await page.waitForURL('**/write');
     }
 

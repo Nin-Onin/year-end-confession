@@ -3,14 +3,14 @@
 namespace Tests\Feature;
 
 use App\Confessions\Confessions;
+use Illuminate\Support\Carbon;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\FakeConfessions;
 use Tests\TestCase;
 use Tests\Visitor;
 
 /**
- * SPEC.md, section 4: the name that a sender makes up, and the text on Write. WelcomePageTest
- * covers the rest of the page that the box is on.
+ * SPEC.md, section 4: Name, and the text on Write.
  */
 class NameTest extends TestCase
 {
@@ -24,28 +24,45 @@ class NameTest extends TestCase
         $this->visitor = new Visitor($this);
     }
 
-    public function test_write_shows_the_text_from_the_spec_in_order(): void
+    public function test_the_name_and_write_pages_show_the_text_from_the_spec_in_order(): void
     {
+        $this->travelTo(Carbon::parse('2027-01-02 21:14', 'Asia/Manila'));
+
+        $this->visitor->get('/name')
+            ->assertSee('<title>What should Onin call you? | Say It to Onin</title>', false)
+            ->assertSeeTextInOrder([
+                'What should I call you?',
+                'Make up any anonymous name. If we have a callsign, use it to leave me a clue. Or pick something strange and keep me wondering.',
+                'Your anonymous name',
+                'To', 'Onin',
+                'Date', '2 Jan 2027',
+                'Continue to write your confession',
+                'What Onin can see',
+            ])
+            // With a box for the confession here, people would try to write in it.
+            ->assertDontSeeText('Write your confession here')
+            ->assertDontSee('"Back"', false);
+
         $this->visitor->writeAs('Secret Admirer')->get('/write')
             ->assertSee('<title>Write | Say It to Onin</title>', false)
             ->assertSeeTextInOrder([
-                'Secret Admirer who?',
-                "Don't answer that. Tell me the thing you've been holding in.",
-                'Stuck? Tap one for a first line.',
-                'Thank you', 'Sorry', 'Question', 'Secret', 'Crush', 'That hurt',
-                'Say it here',
-                'Secret Admirer', 'Change name',
-                'Slip it under the door',
-                "Once it's under, you can't pull it back. No edits, no take-backs.",
-                'Not yet',
-                'Let it go',
-                "Psst. Everyone here gets the same handwriting, so yours can't give you away. Only your stories can.",
-                // What happens right after sending. The page's script opens it.
+                'What do you need me to know?',
+                "Be honest, even if it's hard for me to hear. I can't reply here, so nobody will cut you off. Take your time and let it all out.",
+                'Thought', 'Question', 'Opinion', 'Admiration', 'Displeasure', 'Criticism',
+                'Your anonymous name', 'Secret Admirer', 'Change name',
+                'To', 'Onin',
+                'Date', '2 Jan 2027',
+                'Write your confession here',
+                'Send to ONIN',
+                "Send this? You can't edit or delete it after.",
+                'Keep writing',
+                'Yes, send it',
+                // What happens right after sending, with the same slip. The page's script opens it.
                 'Tok. Tok. Tok.',
+                'Your anonymous name', 'Secret Admirer', 'To', 'Onin', 'Date', '2 Jan 2027', 'Write your confession here',
                 'Tap to go on',
-                'What can Onin see?',
             ])
-            ->assertSee(' placeholder="Take your time. I can\'t interrupt from behind a door."', false)
+            ->assertSeeInOrder(['data-hint="I\'ve been thinking about…">Thought<', 'data-hint="I think you could be better at…">Criticism<'], false)
             ->assertSee(' data-answer hidden>', false);
     }
 
@@ -54,9 +71,9 @@ class NameTest extends TestCase
     {
         $this->visitor->post('/name', ['preferred_name' => $name])
             ->assertUnprocessable()
-            ->assertSeeTextInOrder(["Who's there?", 'Even a mystery needs a name. Type anything.', "That's me. Sort of."]);
+            ->assertSeeText('Type a name first. Anything works.');
 
-        $this->visitor->get('/write')->assertRedirect('/');
+        $this->visitor->get('/write')->assertRedirect('/name');
     }
 
     /**
@@ -77,7 +94,7 @@ class NameTest extends TestCase
     {
         $this->visitor->writeAs($name);
 
-        $this->assertIsOnWrite($name);
+        $this->assertIsInTheBoxForTheName($name);
     }
 
     /**
@@ -99,7 +116,7 @@ class NameTest extends TestCase
     {
         $this->visitor->post('/name', ['preferred_name' => $name])
             ->assertUnprocessable()
-            ->assertSeeText("That's over 40 characters. Try a shorter one.")
+            ->assertSeeText("That's over 40 characters. Shorten it a little and try again.")
             ->assertSee('value="'.$name.'"', false);
     }
 
@@ -118,7 +135,7 @@ class NameTest extends TestCase
     {
         $this->visitor->post('/name', ['preferred_name' => "  Secret\r\nAdmirer  "]);
 
-        $this->assertIsOnWrite('Secret Admirer');
+        $this->assertIsInTheBoxForTheName('Secret Admirer');
     }
 
     public function test_a_page_that_has_expired_opens_again(): void
@@ -131,27 +148,28 @@ class NameTest extends TestCase
     }
 
     /**
-     * On a shared phone, the link must not show the last visitor's name to the next one.
+     * MyConfessionsTest covers someone who has hidden everything in the meantime.
      */
-    public function test_only_change_name_fills_in_the_name(): void
+    public function test_the_last_name_is_filled_in_next_time(): void
     {
         $this->visitor->get('/name')->assertOk()->assertSee('value=""', false);
 
         $this->visitor->writeAs('Seatmate')->writeAs('Secret Admirer');
 
-        $this->visitor->get('/name')->assertSee('value="Secret Admirer"', false)->assertDontSee('Seatmate"', false);
-        $this->visitor->get('/')->assertSee('value=""', false)->assertDontSee('Secret Admirer');
+        $this->visitor->get('/name')->assertSee('value="Secret Admirer"', false)->assertDontSee('Seatmate');
     }
 
     /**
-     * In the heading, under the text and in the form. Not even a space may come with the name.
+     * On Write. This has to be all that's in it, so not even a space may come with the name.
      */
-    private function assertIsOnWrite(string $name): void
+    private function assertIsInTheBoxForTheName(string $name): void
     {
         $this->visitor->get('/write')->assertSeeInOrder([
             '<input type="hidden" name="preferred_name" value="'.e($name).'" autocomplete="off">',
-            '<h1 class="who"><bdi>'.e($name).'</bdi> who?</h1>',
-            '<p class="signature"><bdi>'.e($name).'</bdi> <a href="/name" class="tap">Change name</a></p>',
+            '<p class="slip-label">Your anonymous name</p>',
+            '<p class="slip-text" dir="auto">'.e($name).'</p>',
+            'Change name',
+            '<p class="slip-label">To</p>',
         ], false);
     }
 }

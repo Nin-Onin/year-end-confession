@@ -92,9 +92,9 @@ It asks for an email and, twice, for a password of at least 12 characters. Nothi
 
 You can't see that, and nobody else can. The site doesn't know it. Your page shows the made-up name, the words, and the day and time.
 
-## Shut and open the door
+## Turn confessions off and on
 
-On your page, click **Shut the door** to stop new confessions, and **Open the door** to take them again. It works from the next click of any visitor. People can still open what they sent.
+On your page, click **Turn off** to stop new confessions, and **Turn on** to take them again. It works from the next click of any visitor. People can still open what they sent.
 
 ## Download the CSV
 
@@ -111,7 +111,7 @@ This is forever, and nobody can bring it back. The sender can't see it anymore e
 
 ## When the database is paused
 
-Supabase pauses a free project after a week with little use. The site then says "The door is stuck.", or shows an error with "SQLSTATE" in it, and nothing can be sent.
+Supabase pauses a free project after a week with little use. The site then says "Something went wrong", or shows an error with "SQLSTATE" in it, and nothing can be sent.
 
 1. Open the [Supabase dashboard](https://supabase.com/dashboard) and click the project.
 2. Click **Resume project** and confirm.

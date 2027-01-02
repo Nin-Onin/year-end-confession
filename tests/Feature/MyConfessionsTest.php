@@ -19,7 +19,7 @@ class MyConfessionsTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const NOTHING = 'Nothing here yet. Your secrets are still yours.';
+    private const NOTHING = 'Nothing sent from this browser yet.';
 
     /**
      * Checks 2 and 4.
@@ -36,7 +36,7 @@ class MyConfessionsTest extends TestCase
 
         // Someone new makes up the same name and sends nothing.
         (new Visitor($this))->writeAs('Secret Admirer')->get('/mine')
-            ->assertSeeTextInOrder(['My confessions', self::NOTHING, 'Sent one before? It only opens in the browser you used.', 'Knock on my door'])
+            ->assertSeeTextInOrder(['My confessions', self::NOTHING, 'Message to Onin'])
             ->assertDontSee(['From Ana', 'From Ben']);
         $this->assertSame(2, DB::table('confessions')->count());
     }
@@ -57,12 +57,11 @@ class MyConfessionsTest extends TestCase
         $visitor->get('/mine')
             ->assertSeeTextInOrder([
                 'My confessions',
-                "Everything you slipped under my door from this browser. There's no account, so nobody can open them anywhere else.",
-                'Fourth', 'Secret Admirer',
-                'Third', 'Ghost of Room 204',
-                'Second', 'Seatmate',
-                'First', 'Secret Admirer',
-                'Sharing this phone? Hide these.',
+                'Secret Admirer', 'Fourth',
+                'Ghost of Room 204', 'Third',
+                'Seatmate', 'Second',
+                'Secret Admirer', 'First',
+                'Hide from this device',
             ])
             ->assertDontSeeText(self::NOTHING);
 
@@ -75,14 +74,15 @@ class MyConfessionsTest extends TestCase
         $visitor = new Visitor($this);
 
         foreach (['Seatmate', 'Secret Admirer'] as $name) {
-            $visitor->writeAs($name)->send('Today');
+            $visitor->writeAs($name)->send("From {$name} today");
         }
         $keys = DB::table('confessions')->pluck('code_hash', 'preferred_name');
 
         foreach ([
             ['Seatmate', 'First', '2026-12-26 16:30:00+00'],
             ['Secret Admirer', 'Second', '2026-12-27 01:00:00+00'],
-            ['Seatmate', 'Third', '2099-06-01 04:05:00+00'],
+            ['Secret Admirer', 'Third', '2026-12-27 13:14:00+00'],
+            ['Seatmate', 'Fourth', '2099-06-01 04:05:00+00'],
         ] as [$name, $confession, $time]) {
             DB::table('confessions')->insert([
                 'preferred_name' => $name,
@@ -93,14 +93,25 @@ class MyConfessionsTest extends TestCase
             ]);
         }
 
-        $visitor->get('/mine')->assertSeeTextInOrder([
-            'Third', 'Seatmate', '1 Jun 2099, 12:05 PM',
-            'Today', 'Secret Admirer',
-            'Today', 'Seatmate',
-            'Second', 'Secret Admirer', '27 Dec 2026, 9:00 AM',
+        $page = $visitor->get('/mine')->assertSeeTextInOrder([
+            'My confessions',
+            'Your anonymous name', 'Seatmate',
+            '1 Jun 2099, 12:05 PM', 'Fourth',
+            // The newest comes first, so an earlier name can come back.
+            'Your anonymous name', 'Secret Admirer',
+            'From Secret Admirer today',
+            'Your anonymous name', 'Seatmate',
+            'From Seatmate today',
+            // Two in a row under one name are on one copy.
+            'Your anonymous name', 'Secret Admirer',
+            '27 Dec 2026, 9:14 PM', 'Third',
+            '27 Dec 2026, 9:00 AM', 'Second',
+            'Your anonymous name', 'Seatmate',
             // Still the 26th in UTC.
-            'First', 'Seatmate', '27 Dec 2026, 12:30 AM',
-        ]);
+            '27 Dec 2026, 12:30 AM', 'First',
+        ])->getContent();
+
+        $this->assertSame(5, substr_count($page, '<p class="slip-label">Your anonymous name</p>'));
     }
 
     public function test_the_back_arrow_leads_to_the_first_page(): void
@@ -124,7 +135,7 @@ class MyConfessionsTest extends TestCase
         $visitor->send('Salamat, Onin.');
 
         $visitor->get('/mine')->assertSeeTextInOrder([
-            'Sharing this phone? Hide these.',
+            'Hide from this device',
             "They'll be gone from this browser for good. I'll still have them.",
             'Yes, hide them',
         ]);
@@ -133,8 +144,8 @@ class MyConfessionsTest extends TestCase
         $this->assertArrayNotHasKey(MyNames::COOKIE, $visitor->cookies);
         $visitor->get('/mine')->assertSeeText(self::NOTHING)->assertDontSee(['Salamat', 'Secret Admirer']);
         $visitor->get('/sent')->assertRedirect('/');
-        $visitor->get('/write')->assertRedirect('/');
-        $visitor->get('/name')->assertDontSee('Secret Admirer');
+        $visitor->get('/write')->assertRedirect('/name');
+        $visitor->get('/name')->assertSee('value=""', false)->assertDontSee('Secret Admirer');
 
         // The same name again is a new one, with a new key.
         $visitor->writeAs('Secret Admirer')->get('/mine')->assertSeeText(self::NOTHING);
@@ -172,8 +183,8 @@ class MyConfessionsTest extends TestCase
             : $value;
 
         $visitor->get('/mine')->assertOk()->assertSeeText(self::NOTHING)->assertDontSee('Salamat');
-        $visitor->get('/write')->assertRedirect('/');
-        $visitor->writeAs('Seatmate')->get('/write')->assertSeeText('Seatmate who?');
+        $visitor->get('/write')->assertRedirect('/name');
+        $visitor->writeAs('Seatmate')->get('/write')->assertSeeTextInOrder(['Your anonymous name', 'Seatmate']);
     }
 
     /**

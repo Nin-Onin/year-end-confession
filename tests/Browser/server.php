@@ -2,7 +2,8 @@
 
 /*
  * The site, for browser tests only. It does what public/index.php does, plus what
- * a test can't do from outside: break the database, or look at what was saved. Playwright starts it with "php -S". See playwright.config.js.
+ * a test can't do from outside: change the clock, break the database, or look at
+ * what was saved. Playwright starts it with "php -S". See playwright.config.js.
  *
  * Don't start it with "php artisan serve". That drops DB_SCHEMA, so the tests
  * would write to the real confessions.
@@ -11,6 +12,7 @@
 use App\Confessions\Confessions;
 use App\Confessions\Quotes;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -59,6 +61,10 @@ $app->booted(function () use ($app, $storage): void {
 
     // Errors look the way visitors see them.
     config(['app.debug' => false]);
+
+    if ($now = $_SERVER['HTTP_X_TEST_CLOCK'] ?? null) {
+        Carbon::setTestNow(Carbon::parse($now, 'Asia/Manila'));
+    }
 
     // Only to make the tests faster: keep one connection open between requests, and
     // send each query in one trip instead of two.

@@ -22,22 +22,22 @@ use Illuminate\Support\Str;
  */
 class WriteController extends Controller
 {
-    public const BLANK = "The page is still blank. Even 'hi' counts.";
+    public const BLANK = 'Write something first.';
 
-    public const NOT_SENT = "It didn't make it under the door. Your words are still here. Check your connection and try again.";
+    public const NOT_SENT = 'Not sent. Your message is still here. Check your connection and try again.';
 
     public function __construct(private readonly Confessions $confessions) {}
 
     public static function tooLong(): string
     {
-        return "That's over ".number_format(config('confession.confession_max')).' characters, too thick to fit under a door. Split it into two.';
+        return "That's over ".number_format(config('confession.confession_max')).' characters. Shorten it a little and send again.';
     }
 
     public function show(Request $request): Response|RedirectResponse
     {
         $mine = MyNames::from($request)->current();
 
-        return $mine === null ? redirect('/') : self::page($mine->name, isOpen: $this->confessions->isOpen());
+        return $mine === null ? redirect('/name') : self::page($mine->name, isOpen: $this->confessions->isOpen());
     }
 
     public function store(Request $request): JsonResponse|RedirectResponse|Response
@@ -58,7 +58,7 @@ class WriteController extends Controller
             return $this->refuse($request, Confessions::CLOSED, 403, isOpen: false);
         }
 
-        // Without the script, the other buttons are posts too.
+        // Without the script, "Send to ONIN" and "Keep writing" are posts too.
         if ($request->post('step') !== 'send') {
             return self::pageFrom($request, isReview: $request->post('step') === 'review');
         }
@@ -68,7 +68,7 @@ class WriteController extends Controller
         $name = Text::name($request->post('preferred_name'));
 
         if ($name === '' || Text::length($name) > config('confession.name_max')) {
-            return $this->refuse($request, WelcomeController::BLANK);
+            return $this->refuse($request, NameController::BLANK);
         }
 
         $names = MyNames::from($request);
@@ -81,12 +81,14 @@ class WriteController extends Controller
             'name' => $saved->preferred_name,
             'at' => Manila::time($saved->confessed_at)->toIso8601String(),
         ]);
+        // Only for the next page, so its animation plays once.
+        $request->session()->flash('just_sent', true);
 
         $answer = $request->expectsJson()
             ? response()->json(['saved' => true, 'quote' => Quotes::for($saved->id)])
             : redirect('/sent');
 
-        // The name is new here if the browser has thrown its cookies away since Welcome.
+        // The name is new here if the browser has thrown its cookies away since Name.
         return $answer->withCookie($names->cookie());
     }
 

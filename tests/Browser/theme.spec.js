@@ -1,28 +1,26 @@
-import { DOOR } from './layout.js';
+import { WALL } from './layout.js';
 import { button, expect, logIn, sendAndWait, test, unique, writeAs } from './site.js';
 
 /*
- * SPEC.md, section 15, check 18: lights on and lights off. The tests in screens.spec.js look at
- * every screen in both.
+ * SPEC.md, section 15, check 18: light and dark. The tests in screens.spec.js look at every
+ * screen in both.
  */
 
-const door = (page) => page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor);
-/** What the switch says while the lights are like this. */
-const SWITCH = { light: 'Lights off', dark: 'Lights on' };
+const wall = (page) => page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor);
 
 for (const [phone, choice] of [
-    ['light', 'dark'],
-    ['dark', 'light'],
+    ['light', 'Dark'],
+    ['dark', 'Light'],
 ]) {
-    test(`check 18: "${SWITCH[phone]}" on a ${phone} phone counts on every screen from the start`, async ({ browser, context, page }) => {
-        const chosen = DOOR[choice];
+    test(`check 18: ${choice} on a ${phone} phone is on every screen from the start`, async ({ browser, context, page }) => {
+        const chosen = WALL[choice.toLowerCase()];
         const text = unique();
 
         await page.emulateMedia({ colorScheme: phone });
         await page.goto('/');
-        expect(await door(page)).toBe(DOOR[phone]);
-        await button(page, SWITCH[phone]).tap();
-        expect(await door(page)).toBe(chosen);
+        expect(await wall(page)).toBe(WALL[phone]);
+        await button(page, choice).tap();
+        expect(await wall(page)).toBe(chosen);
 
         // With scripts turned off, a page shows only what the server sent. If that is right,
         // the wrong theme can't flash.
@@ -33,18 +31,18 @@ for (const [phone, choice] of [
 
             for (const path of paths) {
                 await fromServer.goto(path);
-                expect(await door(fromServer), `${path} from the server`).toBe(chosen);
+                expect(await wall(fromServer), `${path} from the server`).toBe(chosen);
                 // It couldn't do anything here.
-                await expect(fromServer.locator('.switch')).toBeHidden();
+                await expect(button(fromServer, phone === 'light' ? 'Light' : 'Dark')).toBeHidden();
                 await page.goto(path);
-                expect(await door(page), path).toBe(chosen);
+                expect(await wall(page), path).toBe(chosen);
                 expect(new URL(page.url()).pathname).toBe(path);
             }
 
             await noScript.close();
         };
 
-        await writeAs(page, 'Mango Float');
+        await writeAs(page, 'Secret Admirer');
         await sendAndWait(page, text);
         await look(['/', '/name', '/write', '/sent', '/mine', '/privacy', '/no-such-page', '/admin/login']);
         await logIn(page, text);
@@ -55,11 +53,15 @@ for (const [phone, choice] of [
 test('check 18: until someone chooses, the page follows the phone', async ({ page }) => {
     await page.goto('/');
 
-    for (const phone of ['dark', 'light', 'dark']) {
+    for (const [phone, other, current] of [
+        ['dark', 'Light', 'Dark'],
+        ['light', 'Dark', 'Light'],
+    ]) {
         await page.emulateMedia({ colorScheme: phone });
-        await expect.poll(() => door(page)).toBe(DOOR[phone]);
-        // It says what a tap does.
-        await expect(page.locator('.switch')).toHaveText(SWITCH[phone]);
+        await expect.poll(() => wall(page)).toBe(WALL[phone]);
+        // Only the other choice is there to tap.
+        await expect(button(page, other)).toBeVisible();
+        await expect(button(page, current)).toBeHidden();
     }
 });
 
@@ -73,57 +75,64 @@ test('check 18: Back opens a page in the last choice from the start', async ({ p
     await page.goto('/');
     expect(await page.evaluate(() => window.startsIn)).toBe('the theme of the phone');
 
-    await page.getByRole('link', { name: 'What can Onin see?' }).tap();
-    await expect(page.getByRole('heading', { name: "I can't see you." })).toBeVisible();
-    await button(page, 'Lights off').tap();
+    await page.getByRole('link', { name: 'What Onin can see' }).tap();
+    await expect(page.getByRole('heading', { name: 'What Onin can see' })).toBeVisible();
+    await button(page, 'Dark').tap();
     await page.goBack();
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Knock, knock.');
+    await expect(button(page, 'Say it Anonymously')).toBeVisible();
 
     expect(await page.evaluate(() => window.startsIn)).toBe('dark');
 });
 
 test('check 18: a page back from memory gets the last choice', async ({ baseURL, context, page }) => {
     await page.goto('/');
-    expect(await door(page)).toBe(DOOR.light);
+    expect(await wall(page)).toBe(WALL.light);
 
-    // Someone turned the lights off on the next page and went back. See back-button.spec.js.
+    // Someone chose Dark on the next page and went back. See back-button.spec.js.
     await context.addCookies([{ name: 'theme', value: 'dark', url: baseURL }]);
     await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
 
-    expect(await door(page)).toBe(DOOR.dark);
-    await expect(button(page, 'Lights on')).toBeVisible();
+    expect(await wall(page)).toBe(WALL.dark);
+    await expect(button(page, 'Light')).toBeVisible();
 });
 
-test('the light switch works with the keyboard, its lever goes down, and the phone gets the color too', async ({ page }) => {
-    const lever = page.locator('.lever');
-    // What the phone's own browser paints at its top.
-    const colors = () => page.locator('[name="theme-color"]').evaluateAll((all) => all.map(({ content }) => content.toLowerCase()));
-    await page.goto('/');
-    const up = (await lever.boundingBox()).y;
-    expect(new Set(await colors())).toEqual(new Set(['#cf1020']));
+test('check 18: only the moon or only the sun shows, at every width', async ({ page }) => {
+    const icons = page.getByRole('banner').locator('svg').filter({ visible: true });
+    const sun = icons.filter({ has: page.locator('circle') });
 
-    await button(page, 'Lights off').press('Enter');
-    expect(await door(page)).toBe(DOOR.dark);
-    await expect(button(page, 'Lights on')).toBeFocused();
-    expect((await lever.boundingBox()).y).toBeGreaterThan(up + 4);
-    expect(new Set(await colors())).toEqual(new Set(['#4a0a11']));
+    for (const width of [360, 1024]) {
+        await page.setViewportSize({ width, height: 640 });
+        await page.goto('/');
+        await expect(icons, `at ${width} px`).toHaveCount(1);
+        await expect(sun, `at ${width} px`).toHaveCount(0);
+
+        await button(page, 'Dark').tap();
+        await expect(icons, `at ${width} px`).toHaveCount(1);
+        await expect(sun, `at ${width} px`).toHaveCount(1);
+        await button(page, 'Light').tap();
+    }
+});
+
+test('the light/dark button works with the keyboard and keeps its place', async ({ page }) => {
+    await page.goto('/');
+    await button(page, 'Dark').press('Enter');
+    expect(await wall(page)).toBe(WALL.dark);
+    await expect(button(page, 'Light')).toBeFocused();
 
     await page.keyboard.press('Enter');
-    expect(await door(page)).toBe(DOOR.light);
-    await expect(button(page, 'Lights off')).toBeFocused();
-    expect((await lever.boundingBox()).y).toBe(up);
-    expect(new Set(await colors())).toEqual(new Set(['#cf1020']));
+    expect(await wall(page)).toBe(WALL.light);
+    await expect(button(page, 'Dark')).toBeFocused();
 });
 
 test('the logo can be seen in both themes', async ({ page }) => {
     await page.goto('/');
     const logo = page.locator('.logo img');
 
-    // It has white letters and a dark arrow, so it's always on its own red.
+    // One logo, with white letters, on a bar that is red in both.
     for (const phone of ['dark', 'light']) {
         await page.emulateMedia({ colorScheme: phone });
         await expect(logo).toBeVisible();
-        await expect(logo).toHaveCSS('background-color', 'rgb(207, 16, 32)');
+        await expect(page.getByRole('banner')).toHaveCSS('background-color', 'rgb(207, 16, 32)');
     }
 
     await expect(logo).toHaveAttribute('src', '/logo/logo.svg');

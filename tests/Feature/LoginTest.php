@@ -18,9 +18,9 @@ class LoginTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const WRONG = 'Wrong key. Check the email and the password, then try again.';
+    private const WRONG = "That email or password isn't right. Try again.";
 
-    private const TOO_MANY = 'Too many wrong keys. Wait 15 minutes and try again.';
+    private const TOO_MANY = 'Too many failed logins. Wait 15 minutes and try again.';
 
     private const RIGHT = ['email' => 'onin@example.com', 'password' => 'a made-up password'];
 
@@ -111,16 +111,13 @@ class LoginTest extends TestCase
         User::factory()->create(self::RIGHT);
         $onin = new Visitor($this);
 
-        $onin->get('/admin/login')
-            ->assertOk()
-            ->assertSeeTextInOrder(['Only Onin has the key.', 'Looking for the other side? Knock here and say it to me.', 'Email', 'Password', 'Unlock'])
-            ->assertDontSeeText(self::WRONG);
+        $onin->get('/admin/login')->assertOk()->assertSeeText(['Log in', 'Email', 'Password'])->assertDontSeeText(self::WRONG);
 
         // A phone adds a capital letter and a space. The terminal dropped the spaces
         // around the password, so they can't count here either.
         $onin->post('/admin/login', ['email' => ' Onin@Example.com ', 'password' => ' a made-up password '])->assertRedirect('/admin');
 
-        $onin->get('/admin')->assertOk()->assertSeeText('Under the door: 0');
+        $onin->get('/admin')->assertOk()->assertSeeText('Confessions: 0');
         $onin->get('/admin/login')->assertRedirect('/admin');
         (new Visitor($this))->get('/admin')->assertRedirect('/admin/login');
     }

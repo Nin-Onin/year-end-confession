@@ -1,139 +1,104 @@
 ---
 name: Say It to Onin
-description: Onin's closed red door, with paper taped to it and light under it
+description: A printed message slip in two copies, under a solid red bar
 colors:
-  door: "#CF1020"
-  door-1: "#970915"
-  door-2: "#B30C1A"
-  door-3: "#DF2C3B"
-  door-4: "#EA4B59"
-  on-door: "#FFFFFF"
-  logo: "#CF1020"
-  paper: "#FFFFFF"
-  line: "#C7D9EE"
-  ink: "#1D0E10"
-  soft: "#5F4C4E"
-  hint: "#786668"
+  page: "#FFFFFF"
+  fill: "#EEF0EF"
+  copy: "#FDE4E7"
+  ink: "#141414"
+  soft: "#4D4D4D"
+  rule: "#141414"
+  thin: "#B4B8B6"
+  red: "#CF1020"
+  red-touched: "#B00C1A"
+  on-red: "#FFFFFF"
   error: "#B50D1B"
-  tape: "#F1DDB0"
-  light: "#FFE589"
-  button: "#1D0E10"
-  on-button: "#FFFFFF"
-  floor: "#2A1214"
-  on-floor: "#FFFFFF"
-  room: "#FFFFFF"
-  on-room: "#1D0E10"
-  room-soft: "#5F4C4E"
-  room-line: "#D9CCCC"
-  delete: "#CF1020"
-  on-delete: "#FFFFFF"
-  door-dark: "#4A0A11"
-  door-1-dark: "#2C0509"
-  door-2-dark: "#3A070D"
-  door-3-dark: "#5F111A"
-  door-4-dark: "#78202A"
-  on-door-dark: "#FFF4EA"
-  paper-dark: "#EBDFD1"
-  line-dark: "#C5BDBB"
-  soft-dark: "#564244"
-  hint-dark: "#6B5759"
-  error-dark: "#A30A17"
-  tape-dark: "#C4AE83"
-  light-dark: "#FFD968"
-  button-dark: "#FFF4EA"
-  on-button-dark: "#1D0E10"
-  floor-dark: "#120405"
-  on-floor-dark: "#FFF4EA"
-  room-dark: "#1A1011"
-  on-room-dark: "#FBF1E8"
-  room-soft-dark: "#C9B8B4"
-  room-line-dark: "#4B3A3B"
+  floor: "#131313"
+  light: "#FFE08A"
+  page-dark: "#131313"
+  fill-dark: "#1F1F1E"
+  copy-dark: "#3A1C21"
+  ink-dark: "#F4F4F2"
+  soft-dark: "#BDBDBA"
+  rule-dark: "#8C8C89"
+  thin-dark: "#4B4B49"
+  error-dark: "#FF8F8F"
 typography:
-  knock-knock:
+  first-heading:
     fontFamily: "Archivo Variable, system-ui, sans-serif"
-    fontSize: "min(7.25rem, 18.4vw)"
-    fontWeight: 900
-    fontStretch: "125%"
-    lineHeight: 0.86
-    letterSpacing: "-0.045em"
+    fontSize: "clamp(2.6rem, 5.5vw, 4.6rem)"
+    fontWeight: 800
+    lineHeight: 1
+    letterSpacing: "-0.022em"
   heading:
     fontFamily: "Archivo Variable, system-ui, sans-serif"
-    fontSize: "min(2.5rem, 10vw)"
-    fontWeight: 900
-    fontStretch: "125%"
-    lineHeight: 0.98
-    letterSpacing: "-0.03em"
-  heading-small:
-    fontFamily: "Archivo Variable, system-ui, sans-serif"
-    fontSize: "min(1.5rem, 7.4vw)"
-    fontWeight: 900
-    fontStretch: "125%"
-    lineHeight: 1.08
-    letterSpacing: "-0.02em"
-  quote:
-    fontFamily: "Archivo Variable, system-ui, sans-serif"
-    fontSize: "min(1.75rem, 7.4vw)"
+    fontSize: "clamp(2.1rem, 4.4vw, 3.7rem)"
     fontWeight: 800
-    fontStretch: "112%"
-    lineHeight: 1.15
-    letterSpacing: "-0.02em"
+    lineHeight: 1
+    letterSpacing: "-0.022em"
   body:
     fontFamily: "Archivo Variable, system-ui, sans-serif"
-    fontSize: "1.0625rem"
-    lineHeight: 1.5
+    fontSize: "1.125rem"
+    lineHeight: 1.55
   button:
     fontFamily: "Archivo Variable, system-ui, sans-serif"
-    fontSize: "1.25rem"
-    fontWeight: 800
-    fontStretch: "115%"
-    letterSpacing: "-0.01em"
-  handwriting:
-    fontFamily: "Shantell Sans, Comic Sans MS, Chalkboard SE, cursive"
+    fontSize: "1.1875rem"
+    fontWeight: 700
+    lineHeight: 1.3
+  label:
+    fontFamily: "Archivo Variable, system-ui, sans-serif"
+    fontSize: "0.9375rem"
+    fontWeight: 600
+    lineHeight: "1.375rem"
+  typed:
+    fontFamily: "Courier Prime, Courier New, Courier, monospace"
     fontSize: "1.3125rem"
-    fontWeight: 500
-    lineHeight: "2rem"
+    fontWeight: 400
+    lineHeight: "1.8125rem"
+  typed-name:
+    fontFamily: "Courier Prime, Courier New, Courier, monospace"
+    fontSize: "1.625rem"
+    fontWeight: 400
+    lineHeight: "2.25rem"
 rounded:
   none: "0"
 spacing:
-  edge: "0.625rem"
-  molding: "0.5rem"
-  inside: "1.125rem"
-  edge-wide: "1.25rem"
-  molding-wide: "0.75rem"
-  inside-wide: "2rem"
-  between-panels: "1rem"
+  edge-phone: "1rem"
+  edge: "2rem"
+  between-sides: "4.5rem"
+  between-copies: "1.75rem"
+  box: "0.75rem 1rem 1rem"
 components:
-  panel:
-    backgroundColor: "{colors.door}"
-    textColor: "{colors.on-door}"
-    rounded: "{rounded.none}"
-    padding: "{spacing.inside}"
-  note:
-    backgroundColor: "{colors.paper}"
-    textColor: "{colors.ink}"
-    typography: "{typography.handwriting}"
-    rounded: "{rounded.none}"
-    padding: "1.25rem 1.125rem 1rem"
-  note-yellow:
-    backgroundColor: "{colors.light}"
-    textColor: "{colors.ink}"
-    typography: "{typography.quote}"
   button-main:
-    backgroundColor: "{colors.button}"
-    textColor: "{colors.on-button}"
+    backgroundColor: "{colors.red}"
+    textColor: "{colors.on-red}"
     typography: "{typography.button}"
     rounded: "{rounded.none}"
     height: "3.75rem"
-    padding: "0 1.75rem"
-  button-outlined:
-    textColor: "{colors.on-door}"
-    typography: "{typography.body}"
+    padding: "0 1.375rem"
+  button-main-hover:
+    backgroundColor: "{colors.red-touched}"
+  button-second:
+    backgroundColor: "{colors.page}"
+    textColor: "{colors.ink}"
+    typography: "{typography.button}"
+    rounded: "{rounded.none}"
+    height: "3.75rem"
+  button-ink:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.page}"
     rounded: "{rounded.none}"
     height: "2.75rem"
-    padding: "0 1rem"
-  button-delete:
-    backgroundColor: "{colors.delete}"
-    textColor: "{colors.on-delete}"
+  slip-box:
+    backgroundColor: "{colors.page}"
+    textColor: "{colors.ink}"
+    typography: "{typography.typed}"
+    rounded: "{rounded.none}"
+    padding: "{spacing.box}"
+  slip-box-waiting:
+    backgroundColor: "{colors.fill}"
+  slip-box-copy:
+    backgroundColor: "{colors.copy}"
 ---
 
 # Design System: Say It to Onin
@@ -142,77 +107,73 @@ This is a short version for design tools. **SPEC.md, sections 7 to 9, decides.**
 
 ## Overview
 
-**Creative North Star: "Onin's closed door"**
+**Creative North Star: "One slip, two copies"**
 
-The whole page is a red door with real moldings. People tape a made-up name to it, write a note and slip it under. The light below shows that someone is there, but nobody can see through a door. Onin's own page is the room behind it.
+The site is a printed message slip, like the ones people fill in at a mail counter. The white copy goes to Onin in a red envelope, and the pink copy stays with the sender. Every page shows the same slip at another moment: it waits, a box is open, it's in the envelope, or it's the sender's copy.
 
 **Key Characteristics:**
 
-- One red, in four flat shades, from edge to edge
-- White paper is the sender, and yellow is Onin
-- Two typefaces: one that's painted on the door, and one handwriting for everybody
-- The strip of light under the door always says how things are: on, off, or with two feet in it
+- Black-lined boxes on white, under one solid red bar
+- Two typefaces: one for what the site says, one for what people type
+- The heading on the left and the slip on the right, or under it on a phone
+- Flat. Nothing floats, and nothing has a shadow.
 
 ## Colors
 
-A red door, white paper, warm light and a dark floor. With the lights off, it's the same door at night.
+White paper, black ink and one red. Dark mode is plain black, and the red stays the same.
 
-- **Door** (#CF1020, dark #4A0A11): the page itself. **Door 1 to 4:** the moldings, from the deepest shade to the lightest edge.
-- **Paper** (#FFFFFF, dark #EBDFD1): what the sender writes on, and nothing else.
-- **Light** (#FFE589, dark #FFD968): the light under the door, the notes from Onin, and a starter that was tapped.
-- **Button** (#1D0E10, dark #FFF4EA): the one main button of a page. It's the opposite of the door around it.
-- **Tape** (#F1DDB0, dark #C4AE83): on every note, and over the peephole.
-- **Floor** (#2A1214, dark #120405): under the door.
-- **Room** (#FFFFFF, dark #1A1011): Onin's own page.
+- **Red** (#CF1020): the bar, the one main button of a page, and the envelope. It means "send" or "next".
+- **Copy** (#FDE4E7, dark #3A1C21): the sender's own copy, and nothing else.
+- **Fill** (#EEF0EF, dark #1F1F1E): boxes that wait, and the headings of a table.
+- **Ink, soft, rule, thin:** text, labels, lines around boxes, and lines between the rows of a table.
+- **Error** (#B50D1B, dark #FF8F8F): error text, always with its icon.
+- **Floor** (#131313) and **light** (#FFE08A): the floor in front of Onin's door after sending, and the light under that door, also for the note that comes back. They're the same in both themes.
 
-**The One Yellow Rule.** Yellow is Onin. Never use it for anything that doesn't come from him.
-
-**The One Red Button Rule.** Only "Yes, delete it" is red. On the door a red button would be invisible, and in the room it's the one thing that nobody can undo.
+**The One Red Rule.** One red button on each page. "Turn off", "Yes, delete it", "Yes, hide them" and "Copy link" are black. The only other red is the line through the words under "Never asked for", and Onin's door after sending.
 
 ## Typography
 
-**Painted:** Archivo, the letters of the logo. Headings are as wide and as heavy as it goes. **Written:** Shantell Sans, for names and confessions. Everybody gets the same handwriting, so Onin can't recognize anyone by theirs.
+**Display and body:** Archivo, with `font-stretch: 94%` in headings. **Typed:** Courier Prime, for names, confessions, dates and the note that comes back.
 
-- **Knock, knock.:** only on Welcome, and as wide as its half of the door.
-- **Headings:** up to 64 px on a computer and 40 px on a phone.
-- **Quote:** the line for 2027 on a yellow note, in Onin's letters and not in handwriting.
-- **Body:** 18 px, and 17 px on phones. Nothing is smaller than 15 px.
+- **First heading:** Welcome.
+- **Heading:** every other page. On Write it's `clamp(1.7rem, 7.6vw, 1.85rem)` on phones, so the text box starts on the first screen.
+- **Body:** 18 px, and 17 px on phones.
+- **Label:** 15 px in the soft color, over each box. Nothing is smaller.
 
 ## Layout
 
-The door is up to 1,280 px wide inside. Below 900 px it has one leaf, and everything is in one column. From 900 px on it has two leaves with a gap between them: the question on the left, and the note on the right. Where there's nothing for the right one, it's a plain leaf. My confessions uses the whole door. Below 700 px, every row of Onin's table stands by itself.
+The page is 1,160 px wide. From 900 px up it has two sides, 5 parts to 6, with 72 px between them, and both start at the same height. Below 900 px, everything is in one column with 16 px at both sides. On My confessions, the copies are always under the heading, as wide as the page. Below 700 px, the name is above "To" and "Date", and each row of Onin's table is a slip of its own.
 
 ## Elevation & Depth
 
-The only depth is in the moldings. A panel lies deeper than the door around it: its upper and left edges are in the shade, and its lower and right ones catch the light. They're flat borders in four reds that meet at an angle. No shadows, no gradients.
+No shadows and no layers. The boxes of a slip lie on a dark ground with 1 px between them, and that ground is what makes the lines.
 
 ## Shapes
 
-Square corners everywhere. Tape is a little crooked, and so is the one example note on Welcome. Everything else is straight.
+Square corners everywhere. A slip has a line of 2 px around it, 1 px between its boxes, and 2 px above its last row. The open box has a line of 4 px inside it.
 
 ## Components
 
-- **The door** (`x-layout`): the rail with the logo and the light switch, the panels, the light and the floor.
-- **Note** (`x-note`): white or yellow paper with a piece of tape. Confessions are on ruled lines, with the name as a signature.
-- **Main button:** one per page, 60 px high, and from edge to edge on a phone. **Outlined button:** everything else that's a button. **Cells:** buttons that share their lines, such as the six starters.
-- **Light switch** (`x-theme-switch`): it says what a tap does, "Lights off" or "Lights on", and its lever is up or down.
-- **Back arrow** (`x-back`) and **trash can:** outlined squares. The trash can becomes an "x" while it asks.
-- **What slides back** (`x-answer`): right after sending, the door fills the screen. The sender's note goes under it, someone knocks back and steps into the light, and a yellow note comes out with a line for 2027.
-- **The floor of Welcome** (`data-scene`): the same in small, once, when someone scrolls there.
-- **Focus:** a line of 3 px, 3 px away, in the color of the text on that surface.
+- **The slip** (`x-slip`, `x-slip-box`): "Your anonymous name", "To", "Date" and "Write your confession here". A box is filled in, open or waiting. The same part of the code draws it on every page.
+- **Main button:** the words on the left and an arrow on the right: one line with round ends and an open head. On Name, Write and Onin's login it's the last row of the slip. Darker red under a mouse or a finger. While it sends, it says so and keeps its place.
+- **Second button:** a 2 px outline. **Small buttons:** ink. **Cells:** buttons that share their lines, like the boxes of a slip.
+- **Back arrow** (`x-back`): a small outlined square with the main button's arrow, turned around. At the right end of the heading's line on My confessions. **Trash can:** the same square on Onin's page. It becomes an "x" while it asks.
+- **Envelope** (`x-envelope`): the red envelope that the white copy slides into.
+- **After sending** (`x-answer`): Onin's red door fills the screen. The white slip goes under it, someone knocks back, and a note slides out with a quote on it. The door is flat, with two panels drawn as lines.
+- **Focus:** an ink line of 3 px, 3 px away. White on red.
 
 ## Do's and Don'ts
 
 ### Do:
 
-- **Do** put everything that a sender writes on white paper, and everything that Onin gives back on yellow.
+- **Do** use the slip for anything that people fill in, send or get back.
 - **Do** keep every tap target at least 44 px high, and text at 4.5:1 or more.
-- **Do** move only `transform` and `opacity`, only in the moments from SPEC.md, section 9, and show their end right away with reduced motion.
+- **Do** move only `transform` and `opacity`, only in the three moments from SPEC.md, section 9, and show their end right away with reduced motion.
 
 ### Don't:
 
-- **Don't** bring back the calendar sheet, the message slip with its pink copy and envelope, the fireworks, the navy background, the coral button, the narrow heavy headings or the small capital labels above a heading.
-- **Don't** use shadows, gradients, glows, blur, rounded corners, confetti, emoji as icons, or small boxes on an empty page.
-- **Don't** add parts of a door that do nothing: a knob, a doormat, a bell, wood.
-- **Don't** joke about what people write. The jokes are about the door, about Onin and about the made-up names.
+- **Don't** bring back the calendar sheet, the navy background, the coral button, the narrow heavy headings or the small capital labels above a heading.
+- **Don't** use shadows, gradients, glows, blur, rounded corners, confetti, fireworks, emoji as icons, or small boxes on an empty page.
+- **Don't** make the red door the look of the site. It belongs only in the animation after sending.
+- **Don't** add decoration that only plays "old post office": stamps, barcodes, form numbers or torn paper.
 - **Don't** add or change a word without asking Onin. The words are in SPEC.md, section 4.

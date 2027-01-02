@@ -1,13 +1,13 @@
 /*
- * What happens right after sending (SPEC.md, section 9): the sender's own note goes under the
- * door, someone comes to it, and a yellow note slides back. app.css moves it all. Without this
- * script, Sent opens straight away, and the yellow note is there too.
+ * What happens right after sending (SPEC.md, section 9): the sender's own white slip goes under
+ * Onin's door, someone comes to it, and a note slides back. app.css moves it all. Without this
+ * script, Sent opens right away.
  */
 
 const TAKES = 9000;
-// The second tap of a double tap on "Let it go" comes sooner than this.
+// The second tap of a double tap on "Yes, send it" comes sooner than this.
 const DOUBLE_TAP_TAKES = 400;
-// Only the first lines fit on the note that slides away.
+// Only the first two lines show on the slip that slides away.
 const ENOUGH = 300;
 
 const scene = document.querySelector('[data-answer]');

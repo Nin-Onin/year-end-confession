@@ -19,11 +19,11 @@ Say It to Onin is a small website with one job: anyone with the link can tell On
 
 It works when:
 
-- a first-time visitor gets from the link to "You said it." in three button taps plus typing, without a login;
+- a first-time visitor gets from the link to "Sent to ONIN." in four button taps plus typing, without a login;
 - nothing that the site saves can tell Onin who sent something;
 - only the sender, in the browser they used, and Onin can read a confession;
 - every statement on the site is true, also the ones about privacy;
-- the words make people smile, and then make it easier to say the thing.
+- the words make it easier to say something hard.
 
 ## Positioning
 
@@ -31,38 +31,38 @@ Fully anonymous, and honest about it. The site asks for nothing but a made-up na
 
 ## Operating Context
 
-- The path: the link, a made-up name on Welcome, Write, one last question, the note that slides back, Sent. After that, My confessions.
+- The path: the link, Welcome, Name, Write, "Send this?", the note that slides back under Onin's door, Sent. After that, My confessions.
 - Every made-up name has a secret key in the sender's own browser, and that opens what was sent under it. Another browser opens nothing. The browser inside Messenger counts as another one.
-- Phones are often shared, so "Hide these" on My confessions throws the keys away.
+- Phones are often shared, so "Hide from this device" on My confessions throws the keys away.
 - Dates and times are in Manila time.
 - The site is online at `https://sayitonin.up.railway.app`. Every push to `master` goes online by itself.
 
 ## Capabilities and Constraints
 
-- Screens: Welcome, Write, Sent, My confessions, What can Onin see?, and Onin's own login and page, plus the error pages.
-- Six starters for a confession: Thank you, Sorry, Question, Secret, Crush, That hurt. They only change the hint in the empty box.
+- Screens: Welcome, Name, Write, Sent, My confessions, What Onin can see, and Onin's own login and page, plus the error pages.
+- Six starters for a confession: Thought, Question, Opinion, Admiration, Displeasure, Criticism. They only change the hint in the empty box.
 - A made-up name has up to 40 characters, and a confession up to 5,000. Names are only labels, so two people can use the same one.
 - There's no sending limit and no closing date. Never add either.
 - Nobody can edit a confession, and senders can't delete one. Only Onin can delete, one at a time.
-- Onin can shut the door for new confessions. People can still read what they sent.
+- Onin can turn new confessions off. People can still read what they sent.
 - The text is never lost: it stays in the box until the server says it was saved.
 - Every form works without JavaScript. iOS 15 Safari and Chrome 100 are the oldest browsers. The first load stays under 250 KB, with fonts.
 - Never saved: an account, an email, an IP address, browser details, location. Never logged: names, keys, confessions.
 - Not in the product, on purpose: logins for senders, a public wall, replies on the site, reactions, new pictures, voice messages, email alerts, analytics.
-- Words: "confession" for what people send, "made-up name" or "fake name" for the name, and "the door" for the site.
+- Words: "confession" for what people send, "anonymous name" for the name they make up, and "ONIN" in capitals in "Send to ONIN" and "Sent to ONIN."
 
 ## Brand Commitments
 
 - Name: Say It to Onin.
-- Logo and icons: `public/logo/`. Never redraw them, unless Onin asks. The logo sits only on its own red.
-- Voice: Onin talks, in short, simple sentences. First a wink, then something warm. Never a joke about what someone wrote. Never the year 2026.
+- Logo and icons: `public/logo/`. Never redraw them, unless Onin asks. The originals, with their first arrow, are in `design/logo/`.
+- Voice: Onin talks, in short, simple sentences that anyone can read. Honest and warm. Never a joke about what someone wrote. Never the year 2026.
 - The exact words on the screens are in SPEC.md, section 4. Ask Onin before adding or changing any.
 
 ## Evidence on Hand
 
 - The site itself, the tests, and SPEC.md.
 - There are no testimonials, user numbers, press or awards. Never make any up.
-- The confession on Welcome is made up, and the page says so. Real confessions are private and are never shown anywhere else.
+- Sample messages and names in pictures are samples. Real confessions are private and are never shown anywhere else.
 
 ## Product Principles
 

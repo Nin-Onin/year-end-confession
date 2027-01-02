@@ -19,7 +19,7 @@ const comeBackFromMemory = (page) =>
 
 test('check 7: a Write page back from memory is empty and sends again', async ({ page, savedRows }) => {
     const mark = unique();
-    await writeAs(page, 'Mango Float');
+    await writeAs(page, 'Secret Admirer');
     const leaving = page.waitForResponse('**/sent', { timeout: 15_000 });
     await page.route('**/sent', (route) => route.fulfill({ status: NO_CONTENT }));
     await send(page, `${mark} First`);
@@ -31,7 +31,7 @@ test('check 7: a Write page back from memory is empty and sends again', async ({
     await comeBackFromMemory(page);
     await expect(answer(page)).toBeHidden();
     await expect(box(page)).toHaveValue('');
-    await expect(button(page, 'Sliding it under…')).toHaveCount(0);
+    await expect(button(page, 'Sending…')).toHaveCount(0);
     await sendAndWait(page, `${mark} Second`);
 
     expect((await savedRows(mark)).map((row) => row.confession)).toEqual([`${mark} First`, `${mark} Second`]);
@@ -40,7 +40,7 @@ test('check 7: a Write page back from memory is empty and sends again', async ({
 test('someone who leaves before the note is back finds an empty Write page', async ({ page, savedRows }) => {
     const text = unique();
     await page.clock.install();
-    await writeAs(page, 'Mango Float');
+    await writeAs(page, 'Secret Admirer');
     await send(page, text);
     await expect(answer(page)).toBeVisible();
 
@@ -50,7 +50,7 @@ test('someone who leaves before the note is back finds an empty Write page', asy
 
     // Sent doesn't open by itself anymore.
     await page.clock.fastForward(20_000);
-    await expect(button(page, 'Slip it under the door')).toBeVisible();
+    await expect(button(page, 'Send to ONIN')).toBeVisible();
     await expect(page).toHaveURL('/write');
     expect(await savedRows(text)).toHaveLength(1);
 });
@@ -61,33 +61,33 @@ for (const [name, path] of [
 ]) {
     test(`check 13: ${name} back from memory shows nothing after "Yes, hide them"`, async ({ context, page }) => {
         const text = unique();
-        await writeAs(page, 'Mango Float');
+        await writeAs(page, 'Secret Admirer');
         await sendAndWait(page, text);
         await page.goto(path);
-        await expect(page.getByText(text)).toBeVisible();
+        await expect(page.locator('.is-copy').getByText(text)).toBeVisible();
 
         // From here, someone hides them. A second tab does that, because this page has to stay as
         // it was left. Then this tab gets what the other one remembers.
         const next = await context.newPage();
         await next.goto('/mine');
-        await next.getByText('Sharing this phone? Hide these.').tap();
+        await next.getByText('Hide from this device').tap();
         await button(next, 'Yes, hide them').tap();
-        await expect(next.getByText('Nothing here yet.')).toBeVisible();
+        await expect(next.getByText('Nothing sent from this browser yet.')).toBeVisible();
         const remembered = await next.evaluate(() => Object.entries(sessionStorage));
         expect(remembered).toHaveLength(1);
         await page.evaluate((all) => all.forEach(([name, value]) => sessionStorage.setItem(name, value)), remembered);
-        await expect(page.getByText(text)).toBeVisible();
+        await expect(page.locator('.is-copy').getByText(text)).toBeVisible();
 
         expect(await comeBackFromMemory(page)).toBe('');
         // Sent leads to the first page, because nothing was sent from here anymore.
-        await expect(page.getByRole('heading', { level: 1 })).toHaveText(path === '/mine' ? 'My confessions' : 'Knock, knock.');
+        await expect(page.getByRole('heading', { level: 1 })).toHaveText(path === '/mine' ? 'My confessions' : 'Say what you never could.');
         await expect(page.getByText(text)).toHaveCount(0);
     });
 }
 
 test('check 14: the admin page back from memory shows nothing after logging out', async ({ page, save }) => {
     const text = unique();
-    await save([{ preferred_name: 'Mango Float', confession: text }]);
+    await save([{ preferred_name: 'Secret Admirer', confession: text }]);
     await logIn(page, text);
 
     // The server does log Onin out, but this page never hears back.

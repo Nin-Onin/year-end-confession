@@ -1,1 +1,1 @@
-<x-error-page title="You stood here too long." button="Knock again">This page fell asleep while you were thinking. Go back to my door and start again.</x-error-page>
+<x-error-page title="This page has expired">It was open for too long. Go to the first page and start again.</x-error-page>

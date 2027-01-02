@@ -43,12 +43,12 @@ class SendingTest extends TestCase
         foreach (['/sent', '/mine'] as $page) {
             $this->visitor->get($page)
                 ->assertDontSee('<script>alert(1)</script>', false)
-                ->assertSee('<p class="writing" dir="auto">'.e(self::HOSTILE).'</p>', false);
+                ->assertSee('<p class="slip-text" dir="auto">'.e(self::HOSTILE).'</p>', false);
         }
     }
 
     /**
-     * SPEC.md, section 9. The script shows it first, and then it's on Sent.
+     * SPEC.md, section 9. The browser tests cover how the page's script shows it.
      */
     public function test_a_note_slides_back_and_the_next_confession_gets_the_next_one(): void
     {
@@ -56,13 +56,22 @@ class SendingTest extends TestCase
             $quote = $this->assertSent($this->visitor->send($text));
 
             $this->assertSame(Quotes::for(DB::table('confessions')->max('id')), $quote);
-            // Also when someone opens the page again.
-            foreach ([1, 2] as $time) {
-                $this->visitor->get('/sent')->assertSeeTextInOrder(['This slid back for you:', $quote]);
-            }
         }
 
         $this->assertEqualsCanonicalizing(Quotes::ALL, array_map(Quotes::for(...), range(101, 100 + count(Quotes::ALL))));
+    }
+
+    /**
+     * Check 32. When someone opens the page again, the white copy has reached Onin long ago.
+     */
+    public function test_the_white_copy_slides_into_the_envelope_only_right_after_sending(): void
+    {
+        foreach (['First', 'Second'] as $text) {
+            $this->visitor->send($text);
+
+            $this->visitor->get('/sent')->assertSee('class="white-copy"', false);
+            $this->visitor->get('/sent')->assertSeeText($text)->assertDontSee('class="white-copy"', false);
+        }
     }
 
     public function test_a_retry_is_saved_once_and_other_text_is_always_saved(): void
@@ -92,7 +101,7 @@ class SendingTest extends TestCase
         $this->assertSent($this->visitor->writeAs('Seatmate')->send('Hello', $key));
 
         $this->assertSaved(['Hello']);
-        $this->visitor->get('/sent')->assertSeeTextInOrder(['Hello', 'Secret Admirer'])->assertDontSeeText('Seatmate');
+        $this->visitor->get('/sent')->assertSeeText('As Secret Admirer,')->assertDontSeeText('Seatmate');
     }
 
     /**
@@ -104,7 +113,7 @@ class SendingTest extends TestCase
         $longest = str_repeat("ñ😀ab\r\n", 1000);
 
         $this->visitor->send($longest.'x')->assertUnprocessable()->assertExactJson([
-            'refused' => "That's over 5,000 characters, too thick to fit under a door. Split it into two.",
+            'refused' => "That's over 5,000 characters. Shorten it a little and send again.",
             'isOpen' => true,
         ]);
         $this->assertSaved([]);
@@ -126,7 +135,7 @@ class SendingTest extends TestCase
 
         foreach (['', " \r\n\t ", $spaces, "\u{200B}\u{2800}", ['not text']] as $blank) {
             $this->visitor->send('', ['confession' => $blank])->assertUnprocessable()->assertExactJson([
-                'refused' => "The page is still blank. Even 'hi' counts.",
+                'refused' => 'Write something first.',
                 'isOpen' => true,
             ]);
         }
@@ -152,8 +161,8 @@ class SendingTest extends TestCase
 
         $this->visitor->post('/write', $firstTab)->assertRedirect('/sent');
 
-        $this->visitor->get('/sent')->assertSeeTextInOrder(['From the first tab', 'Secret Admirer']);
-        $this->visitor->get('/mine')->assertSeeTextInOrder(['From the first tab', 'Secret Admirer', 'From the second tab', 'Seatmate']);
+        $this->visitor->get('/sent')->assertSeeTextInOrder(['As Secret Admirer,', 'From the first tab']);
+        $this->visitor->get('/mine')->assertSeeTextInOrder(['Secret Admirer', 'From the first tab', 'Seatmate', 'From the second tab']);
         $this->assertSame(
             ['From the second tab' => 'Seatmate', 'From the first tab' => 'Secret Admirer'],
             DB::table('confessions')->orderBy('id')->pluck('preferred_name', 'confession')->all(),
@@ -171,38 +180,29 @@ class SendingTest extends TestCase
 
         $this->visitor->post('/write', $page)->assertRedirect('/sent');
 
-        $this->visitor->get('/sent')->assertSeeTextInOrder(['From an old page', 'Secret Admirer']);
+        $this->visitor->get('/sent')->assertSeeTextInOrder(['As Secret Admirer,', 'From an old page']);
         $this->visitor->get('/mine')->assertSeeText('From an old page');
     }
 
     public function test_the_sent_page_shows_the_text_from_the_spec_in_order(): void
     {
         // Postgres sets the time, so check against its clock.
-        $quote = $this->assertSent($this->visitor->send('Hello'));
+        $this->assertSent($this->visitor->send('Hello'));
         $time = Carbon::parse(DB::table('confessions')->value('confessed_at'))->setTimezone('Asia/Manila');
+        $slip = ['Your anonymous name', 'Secret Admirer', 'To', 'Onin', 'Date', $time->format('j M Y'), 'Write your confession here', 'Hello'];
 
         $this->visitor->get('/sent')
-            ->assertSee('<title>You said it | Say It to Onin</title>', false)
+            ->assertSee('<title>Sent to ONIN | Say It to Onin</title>', false)
             ->assertSeeTextInOrder([
-                'You said it.',
-                "That might not have been easy. It's under my door now, and a little less heavy on your side.",
-                'This slid back for you:',
-                $quote,
-                'Screenshot it for the days you doubt it.',
-                'Knock again',
+                'Sent to ONIN.',
+                'As Secret Admirer, '.$time->format('j M Y, g:i A').'.',
+                "That might not have been easy to write. Whether your words make me smile or make me think, I'm grateful you chose to share them. To read it later, just open My confessions in this browser.",
+                // The white copy, on its way into the envelope, and then the pink one.
+                ...$slip, ...$slip,
+                'Your copy', 'My confessions',
+                'Write another',
                 'My confessions',
-                'What happens next',
-                'I find it on my floor.',
-                'I read it. Probably twice.',
-                'I wonder who you are. Forever.',
-                "I can't write back, because I won't know where to send it.",
-                'What you said',
-                'Hello',
-                'Secret Admirer',
-                $time->format('j M Y, g:i A'),
-            ])
-            // Someone stands behind the door.
-            ->assertSee('<div class="light has-feet"', false);
+            ]);
     }
 
     /**
@@ -213,7 +213,7 @@ class SendingTest extends TestCase
         $this->visitor->send('Hello');
         $this->visitor->writeAs('Seatmate');
 
-        $this->visitor->get('/sent')->assertSeeText(['Hello', 'Secret Admirer'])->assertDontSeeText('Seatmate');
+        $this->visitor->get('/sent')->assertSeeText('As Secret Admirer,')->assertDontSeeText('Seatmate');
     }
 
     public function test_there_is_no_sent_page_before_anything_is_sent(): void
@@ -224,31 +224,31 @@ class SendingTest extends TestCase
     /**
      * Check 12.
      */
-    public function test_while_the_door_is_shut_nothing_new_is_saved_and_my_confessions_still_works(): void
+    public function test_while_switched_off_nothing_new_is_saved_and_my_confessions_still_works(): void
     {
-        $shut = "The door is shut for now. I'm not taking new confessions.";
+        $off = "Onin isn't taking new confessions right now.";
         $sent = ['submit_key' => (string) Str::uuid()];
-        $quote = $this->assertSent($this->visitor->send('Before it was shut', $sent));
+        $quote = $this->assertSent($this->visitor->send('Before the switch', $sent));
 
         DB::table('site_settings')->update(['is_open' => false]);
 
-        $this->visitor->send('After it was shut')->assertForbidden()->assertExactJson(['refused' => $shut, 'isOpen' => false]);
+        $this->visitor->send('After the switch')->assertForbidden()->assertExactJson(['refused' => $off, 'isOpen' => false]);
 
         // As an ordinary form post, the text comes back, so the sender can copy it.
-        $this->visitor->post('/write', $this->visitor->writeForm('After it was shut'))
+        $this->visitor->post('/write', $this->visitor->writeForm('After the switch'))
             ->assertForbidden()
-            ->assertSeeText($shut)
-            ->assertDontSeeText('Let it go')
-            ->assertSee("\nAfter it was shut</textarea>", false);
+            ->assertSeeText($off)
+            ->assertDontSeeText('Yes, send it')
+            ->assertSee("\nAfter the switch</textarea>", false);
 
-        // This one did get through before that, so don't say it didn't.
-        $this->assertSame($quote, $this->assertSent($this->visitor->send('Before it was shut', $sent)));
+        // This one did get through before the switch, so don't say it didn't.
+        $this->assertSame($quote, $this->assertSent($this->visitor->send('Before the switch', $sent)));
 
-        $this->assertSaved(['Before it was shut']);
-        $this->visitor->get('/mine')->assertOk()->assertSeeText('Before it was shut');
+        $this->assertSaved(['Before the switch']);
+        $this->visitor->get('/mine')->assertOk()->assertSeeText('Before the switch');
 
         DB::table('site_settings')->update(['is_open' => true]);
-        $this->assertSent($this->visitor->send('Open again'));
+        $this->assertSent($this->visitor->send('Switched on again'));
     }
 
     /**

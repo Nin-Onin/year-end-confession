@@ -86,7 +86,7 @@ The one on your computer is full of test messages, so the live site gets its own
 4. In the same box, open **Settings** (not the one on the left) and find **Networking**. Click **Generate Domain**. If it asks for a port, type `8080`. Then click the pencil beside the new address and change its first part to `sayitonin`, so it says `sayitonin.up.railway.app`.
 5. Still in **Settings**, find **Region** and choose **Southeast Asia (Singapore)**. That's close to your visitors and to the database.
 6. Still in **Settings**, find **Deploy**. Add a **Pre-deploy Command** there (a small link, such as "Add pre-deploy step") and type `php artisan migrate --force`. It makes the tables. Leave **Custom Start Command** empty.
-7. Click **Deploy** at the top and wait a few minutes, until the box shows a green check mark. Then open `https://sayitonin.up.railway.app`. You should see "Knock, knock."
+7. Click **Deploy** at the top and wait a few minutes, until the box shows a green check mark. Then open `https://sayitonin.up.railway.app`. You should see "Say what you never could."
 8. Make your admin account. In the same box, open **Console**. Type `cd /app` and press Enter. Then type `php artisan admin:create`, press Enter, and choose your email and password. The password needs at least 12 characters, and nothing shows while you type it.
 
 Now you can log in at `https://sayitonin.up.railway.app/admin`, on any computer or phone.
@@ -130,9 +130,9 @@ After every change in **Variables** or **Settings**, click **Deploy** at the top
 - **The Free plan includes $5 of use a month.** If that's ever used up, the site stops until the next month. The [Usage page](https://railway.com/workspace/usage) shows how much is left.
 - **Every push goes online.** From now on, new code on `master` at GitHub is put online by itself.
 - **Download the CSV once a week.** Supabase's free plan makes no backups, so the CSV is your only copy.
-- **If the site says "The door is stuck." on every page,** the database may be paused. README.md says how to wake it up.
+- **If the site says "Something went wrong" on every page,** the database may be paused. README.md says how to wake it up.
 - **Never change `APP_KEY`.** With a new one, nobody can open what they sent from their browser anymore.
-- **If someone floods the site,** click **Shut the door** on `/admin`.
+- **If someone floods the site,** click **Turn off** on `/admin`.
 - **Railway's Hobby plan costs $5 a month,** and you don't need it. With it, the site never sleeps, stays in Singapore, and can have an address of its own, such as `sayitonin.com`.
 
 ## Clean up after the Google login

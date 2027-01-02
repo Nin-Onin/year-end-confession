@@ -24,8 +24,7 @@ final class Quotes
     ];
 
     /**
-     * The same confession always gets the same one, so the page after sending can show it again.
-     * The next confession gets the next one.
+     * The next confession gets the next one, and sending the same one again gets the same.
      */
     public static function for(int $confession): string
     {

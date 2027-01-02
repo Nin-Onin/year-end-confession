@@ -2,8 +2,6 @@
 
 Part 1 is the plan, for Onin to read. Part 2 is the build prompt that Claude Code works from.
 
-On 2 January 2027 Onin changed the purpose and the whole look of the site. This file describes the new site. The plans from before, with a Google login and a message slip, are in the history of this file in git.
-
 Don't type passwords or API keys into any prompt. They go in the project's `.env` file, which you fill in yourself.
 
 ---
@@ -12,57 +10,72 @@ Don't type passwords or API keys into any prompt. They go in the project's `.env
 
 ## The idea
 
-A website with one job: anyone with the link can tell Onin something honest, without saying who they are. They open the link, make up a name, write and send. There's no account and no login. Onin reads everything on a private page and has no idea who wrote it.
+A website with one job: anyone with the link can tell Onin something honest, without saying who they are. They open the link, make up a name, write and send. There's no account and no login. They can come back in the same browser to read what they sent, but they can't change it. Onin reads everything on a private page and doesn't know who wrote it.
 
-It's open all year, with no closing date. The words make people smile first and then make it a little easier to say the thing. After sending, a note comes back with a small push for 2027.
+It's open all year, with no closing date.
 
 **How it got here**
 
-| When             | What the site was                                                                                                                |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| 25 December 2026 | Anonymous, for the end of the year, with private codes to read a confession later.                                               |
-| 26 December 2026 | Not anonymous. People logged in with Google, because Onin wanted to know who writes and talk with them before the year ended.    |
-| 27 December 2026 | Online, at `https://sayitonin.up.railway.app`.                                                                                   |
-| 2 January 2027   | The year is over, so that reason is gone. Onin made it fully anonymous, with a new look, new words and nothing about 2026.       |
+| When             | What the site was                                                                                                                                                                                                       |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 25 December 2026 | Anonymous, for the end of the year, with private codes to read a confession later.                                                                                                                                      |
+| 26 December 2026 | Not anonymous. People logged in with Google, because Onin wanted to know who writes and talk with them before the year ended. On the same day it got its look: a printed message slip.                                  |
+| 27 December 2026 | Online, at `https://sayitonin.up.railway.app`.                                                                                                                                                                          |
+| 2 January 2027   | The year is over, so that reason is gone. Onin made it anonymous again: no login, and nothing about 2026. The look and the words of the slip stayed as they were. New is what happens right after sending (section 9). |
+
+For a few hours on 2 January 2027 the whole site was a red door with new words. Onin wanted the slip back, completely. So don't change the look or the words of a page unless Onin asks for it.
 
 ## Gaps in the idea, and how the site settles them
 
-| Your idea                           | The problem                                                                                         | What the site does                                                                                                                                                                                        |
-| ----------------------------------- | --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Fully anonymous                     | Many sites say so, and it isn't true. People have good reasons not to believe it.                   | It asks for nothing that says who someone is, and saves nothing like that either. The database itself refuses a Google account. One page says what you get, what you never get, and what can still give someone away: their own stories. |
-| No login                            | Without an account, the site can't know which confessions are whose.                                | Every made-up name gets a secret key, and only the sender's own browser has it. It opens what was sent under that name.                                                                                  |
-| A made-up name                      | Two people can make up the same one.                                                                | The name is only a label. The key decides who can open what.                                                                                                                                             |
-| People share phones                 | The next person could open "My confessions".                                                        | "Sharing this phone? Hide these." throws the keys away in that browser. You still have the confessions.                                                                                                 |
-| No edit or delete                   | Hiding the buttons doesn't stop someone from sending the request directly.                          | The database itself refuses edits, and deletes from anyone but you. The sender gets a last question before sending.                                                                                     |
-| As many confessions as they want    | One prankster could send thousands.                                                                 | No limit at all. If someone floods the site, "Shut the door" on your page stops new confessions at once.                                                                                                |
-| People can ask questions            | You can't answer, because you don't know who asked.                                                 | The page after sending says so, with a smile. A note slides back instead, and it's the same kind of note for everyone.                                                                                  |
-| Witty words                         | A joke can hurt someone who just wrote something hard.                                              | The jokes are about the door, about you and about the made-up names, and never about what people write.                                                                                                 |
-| Open all year                       | A free database goes to sleep when few people visit.                                                | A small timer opens the site every six hours and keeps the database awake.                                                                                                                              |
+| Your idea                         | The problem                                                                            | What the site does                                                                                                                                                                                      |
+| --------------------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Open and anonymous                | Many sites say so, and it isn't true.                                                  | It asks for nothing that says who someone is, and saves nothing like that either. The database itself refuses a Google account. One page lists what you see and what the site never asks for.           |
+| No login                          | Without an account, the site can't know which confessions are whose.                   | Every made-up name gets a secret key, and only the sender's own browser has it. It opens what was sent under that name.                                                                                 |
+| A made-up name                    | Two people can pick the same one.                                                      | The name is only a label. The key decides who can open what.                                                                                                                                            |
+| "Open message free to all"        | It could mean anyone can send, or anyone can read.                                     | Anyone can send. Only the sender and you can read. A public wall would publish claims about real people that nobody has checked.                                                                        |
+| People share phones               | The next person could open "My confessions".                                           | "Hide from this device" throws the keys away in that browser. You still have the confessions.                                                                                                           |
+| No edit or delete button          | Hiding the buttons doesn't stop someone from sending the request directly.             | The database itself refuses edits, and deletes from anyone but you. The sender gets a last "Send this?" step.                                                                                           |
+| Confess as many times as they want | One prankster could send thousands.                                                   | No limit at all. If someone floods the site, a switch on your page stops new confessions at once.                                                                                                       |
+| People can ask questions          | You can't answer, because you don't know who asked.                                    | Write says so before they begin. After sending, a note comes back instead. It's one of twelve, and nobody picks it.                                                                                     |
+| All Android and all iOS phones    | No website runs on every version ever made.                                            | iOS 15 and Android 8 or newer, also inside Messenger, Facebook and Instagram.                                                                                                                           |
+| Open all year                     | A free database goes to sleep when few people visit.                                   | A small timer opens the site every six hours and keeps the database awake.                                                                                                                              |
+| 100 users                         | It could be a limit or a target.                                                       | At least 100 people at the same time, with no limit on the total.                                                                                                                                       |
+| Button left, animation right      | They don't fit side by side on a phone.                                                | Side by side on wide screens. On phones the button comes first, with the animation under it.                                                                                                            |
 
 ## Design concepts
 
 | Concept | Good | Bad |
 | --- | --- | --- |
-| **Your closed door (chosen).** A red door with paper taped to it. People write a note and slip it under. The light below shows that someone is there, but nobody can see through a door. | It's how the site really works: you get the words and never see the person. Everybody knows the joke that begins with "Knock, knock. Who's there?", and here it asks for the made-up name. It's your red, so the logo fits. | The door has to look built, with real moldings, or it's only a red page. |
-| A message slip in two copies, white and pink. | Clear and fast. | It was the look from 26 December 2026 until now. It's a form with your name on it, and it was made for people who say who they are. |
-| The last page of a wall calendar. | It was about the year ending. | It looked like it came from an AI, and the year is over. |
+| **A message slip in two copies (chosen).** A printed slip like the ones at a mail counter, with boxes for a name, To, Date and the confession. The white copy goes to Onin in a red envelope, and the pink one stays with the sender. | It's how the site really works: a sent message can't be changed, and the sender keeps a copy. Every page shows the same slip. It's lines and text, so it's fast on old phones. | The lines and sizes have to be exact, or it doesn't look printed. |
+| A closed red door with paper taped to it. | Nobody can see through a door, and people smile about "Knock, knock". | It was the look for a few hours on 2 January 2027. You wanted the slip back. The door stays only in the animation after sending. |
+| The last page of 2026. A wall calendar with big date numbers. | It was about the year ending. | This was the first look. It looked like it came from an AI, so you replaced it on 26 December 2026. It doesn't come back. |
+| Sealed letter. An envelope with a wax seal. | Everyone understands it. | It looks like a love letter, which doesn't suit displeasure or criticism. |
 
 ## Features
 
-- A made-up name, any number of confessions, and a note that slides back after each one
-- "My confessions", in the browser that sent them, with a way to hide them
-- A page that says what you can see and what you can't
-- Six starters, for people who don't know how to begin
-- Your page: every confession, with a switch for new ones, a CSV file, and a Delete button for one at a time
-- Lights on and lights off, for day and night
-- Every phone since iOS 15 and Android 8, also inside Messenger, Facebook and Instagram, where the link is usually opened
-- A link preview for chats
+- Any name people like, as many confessions as they like, and reading their own again in the same browser
+- No edit and no delete for senders, and a "Send this?" step, because nothing can be changed afterwards
+- An animation that shows how it works, beside the button
+- After sending: a note comes back from under Onin's door
+- "Hide from this device", for people who share a phone
+- A page that says what Onin can see
+- Your page: every confession in a table, a switch that stops new ones, a CSV file, and a Delete button for one at a time
+- Light and dark mode, and layouts for phones and computers
+- A link preview, so the link looks trustworthy in Messenger
+
+**Taken out on the way:** the private codes, the login with Google, the eye that showed the Google account behind a name, pictures with a confession, and the "Happy New Year!" pop-up with fireworks.
 
 **Left out on purpose:** a public wall, replies on the site, reactions, accounts for senders, voice messages, email alerts.
 
 ## Tech stack
 
-Laravel, plain JavaScript and Supabase, on Railway. All of it is free for a site this size. Laravel reaches older phones than the other good option, Next.js, which needs [iOS 16.4](https://nextjs.org/docs/architecture/supported-browsers).
+|                                | Laravel + JavaScript + Supabase (chosen)                                                | Next.js + Supabase (the other good option)                                                   |
+| ------------------------------ | --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Your request                   | Uses all three                                                                          | Uses JavaScript and Supabase, not Laravel                                                    |
+| Oldest iPhone software         | iOS 15, so an iPhone 7 still works                                                      | [iOS 16.4](https://nextjs.org/docs/architecture/supported-browsers)                          |
+| Hosting cost                   | [Railway](https://docs.railway.com/pricing/free-plan): free, with $5 of use every month  | [Vercel Hobby](https://vercel.com/docs/plans/hobby): free for personal, non-commercial sites |
+
+**Laravel fits better** because you want the site to work on as many phones as possible, and it reaches older ones.
 
 One catch: Supabase [pauses free projects](https://supabase.com/docs/guides/platform/paused-projects) after about a week with little activity. The timer above [usually prevents it, but that isn't guaranteed](https://supabase.com/kb/faqs/platform/free-project-pausing). The sure fix is Supabase's paid plan, $25 a month.
 
@@ -74,17 +87,16 @@ _Claude Code builds from this part._
 
 ## 1. Role and goal
 
-Act as a senior product team in one: lead full-stack engineer, UI/UX designer, writer, security reviewer and QA tester. Design, build and test **Say It to Onin**, a small website where anyone with the link can tell Onin something honest without saying who they are.
+Act as a senior product team in one: lead full-stack engineer, UI/UX designer, security reviewer and QA tester. Design, build and test **Say It to Onin**, a small website where anyone with the link can tell Onin something honest without saying who they are.
 
-Onin posts the link in group chats. Most people open it on a phone, inside the browser of Messenger, Facebook or Instagram, on mobile data. They decide in seconds whether it's easy and whether they believe that it's anonymous.
+Onin posts the link in group chats. Most people open it on a phone, inside the browser of Messenger, Facebook or Instagram, on mobile data. They decide in seconds whether it's easy to use and whether they can trust it.
 
 The build succeeds when:
 
-- a first-time visitor can send a confession in three button taps plus typing;
+- a first-time visitor can send a confession in four button taps plus typing;
 - nobody has to say who they are, and nothing that the site saves can tell Onin;
 - only the sender, in the browser they used, and Onin can read a confession;
-- every statement on the site is true, also the ones about privacy;
-- the words make people smile, and then make it easier to say the thing;
+- every statement on the site is true, also the ones about what Onin can see;
 - Onin can read all confessions in one table, on a phone or a computer.
 
 Work to a senior standard: finished code with no placeholders, the simplest design that meets this spec, and every check in section 15 actually run. Don't deploy, push to a remote repository or create accounts, unless Onin asks for it. Every push to `master` goes online by itself (section 17).
@@ -109,133 +121,96 @@ Onin fills in `.env` himself. Never open or print it. If a value is missing, tel
 
 Build the public screens in section 4, the admin page in section 6 and the animations in section 9.
 
-Do not build accounts for senders, a login for senders, a public wall, replies, reactions, edit or delete controls for senders, pictures, voice messages, email alerts, analytics or a native app. Onin wants no sending limit and no closing date, so don't add either. If you think of something useful, list it in your final report instead of adding it.
+Do not build accounts or a login for senders, a public wall, replies, reactions, edit or delete controls for senders, pictures, voice messages, email alerts, analytics or a native app. Onin wants no sending limit and no closing date, so don't add either. If you think of something useful, list it in your final report instead of adding it.
 
 ## 4. Screens and copy
 
-Use this copy as written.
+Use this copy as written. Onin changed much of it himself between 27 and 29 December 2026. Never write the year 2026 on a page, and never mention Google. Only a confession from that year shows its real date.
 
-**The voice.** Onin talks, from behind the door, in short and simple sentences. First a wink, then something warm. A joke is about the door, about Onin or about the made-up names. It's never about what someone wrote, because that could be the hardest thing they ever said. Never write the year 2026, and never mention Google. 2027 is fine. A confession from 2026 keeps its real date.
-
-**On every public screen**
-
-- At the top: the logo (it links to `/`), "My confessions" and the light switch. It says "Lights off", or "Lights on" when they're off. On phones, "My confessions" isn't at the top but under the main button on Welcome.
-- At the bottom, on the floor: "What can Onin see?" (it links to `/privacy`) and "Mind your step, not your words."
+Every public screen has a header with the logo (it links to `/`), a "My confessions" link and the light/dark button. On phones the header keeps only the logo and the light/dark button, and the "My confessions" link sits under the main button on Welcome. My confessions has a back arrow at the right end of the heading's line. It leads to `/`.
 
 **Welcome** (`/`)
 
-- Heading: "Knock, knock." The "o" of the first "Knock" is a peephole with tape over it.
-- Text: "That message you keep typing and deleting? Slip it under my door. I taped over the peephole. I'll read every word and have no idea it's you."
-- On a white note: "Who's there?" It's the label of the box for the name. Under it: "Make one up. Your real name can wait outside." The gray hint in the box: "Definitely Not Me"
-- Main button: "That's me. Sort of." It leads to Write.
-- If empty: "Even a mystery needs a name. Type anything."
-- Too long: "That's over 40 characters. Try a shorter one."
-- The box starts empty, also for someone who was here before, because on a shared phone the last name could be someone else's.
-- Second heading: "One fake name. One true thing." Three steps:
-  1. "Make up a name." "Silly is good. Mysterious is better. Want me to guess? Use our callsign."
-  2. "Say the thing." "The thank you, the sorry, the crush, the "that hurt"."
-  3. "Slip it under." "I read it, probably twice. A little note for your 2027 slides back."
-- Third heading: "It can be this small." On a white note: "It was me. I ate your baon in third year. I'm sorry. It was really good." from "Definitely Not Your Seatmate". Under it: "I made that one up. Yours stays between us."
-- On the floor, a yellow note: "Your turn." It leads back up to the box for the name (section 9).
+- The link opens this page. Nobody logs in.
+- Heading: "Say what you never could."
+- Text: "Maybe it's a thank-you that's long overdue. A question you were too shy to ask. A secret you've carried alone. Or a hurt you hid behind a smile. All I can see is the name you make up, your words and when you sent them."
+- Main button: "Say it Anonymously". It leads to Name.
+- The how-to animation (section 9), with "How to use" under it.
+- Footer link: "What Onin can see"
 
-`/name` is the same page with the last name filled in. "Change name" on Write leads there.
+**Name** (`/name`)
+
+- Heading: "What should I call you?" Help: "Make up any anonymous name. If we have a callsign, use it to leave me a clue. Or pick something strange and keep me wondering." Button: "Continue to write your confession"
+- People type the name into the first box of the slip, "Your anonymous name". "To" and "Date" are filled in. There's no box for the confession yet, so nobody tries to write in it. The button is the last row of the slip.
+- If empty: "Type a name first. Anything works."
+- Too long: "That's over 40 characters. Shorten it a little and try again."
+- If this browser has used a name before, fill it in.
 
 **Write** (`/write`)
 
-- Heading: "Definitely Not Me who?", with the name that someone made up. Without a name, this page leads to Welcome.
-- Text: "Don't answer that. Tell me the thing you've been holding in."
-- "Stuck? Tap one for a first line." Six starters. Tapping one only changes the hint in the empty box. The choice isn't saved.
+- Heading: "What do you need me to know?" Help: "Be honest, even if it's hard for me to hear. I can't reply here, so nobody will cut you off. Take your time and let it all out."
+- Without a name, this page leads to Name.
+- Six starters. Tapping one only changes the hint inside the empty box. The choice isn't saved.
 
-  | Starter   | Hint                                       |
-  | --------- | ------------------------------------------ |
-  | Thank you | You probably forgot this, but I never did… |
-  | Sorry     | I should have said this a long time ago…   |
-  | Question  | I've always wanted to ask you…             |
-  | Secret    | Nobody knows this, but…                    |
-  | Crush     | Okay. Don't laugh. I like…                 |
-  | That hurt | You may not know it, but it hurt when you… |
+  | Starter     | Hint                             |
+  | ----------- | -------------------------------- |
+  | Thought     | I've been thinking about…        |
+  | Question    | I've always wanted to ask you…   |
+  | Opinion     | If you ask me, I think…          |
+  | Admiration  | I've always admired how you…     |
+  | Displeasure | It bothered me when you…         |
+  | Criticism   | I think you could be better at…  |
 
-- On a white note: "Say it here", the label of the box. The hint in the empty box: "Take your time. I can't interrupt from behind a door." The box grows as people type. Show "480 characters left" only for the last 500. Under the text is the name, as a signature, with the link "Change name".
-- Main button: "Slip it under the door". Tapping it shows a last question in its place: "Once it's under, you can't pull it back. No edits, no take-backs." with "Not yet" and "Let it go". While it sends, the button says "Sliding it under…".
-- Below: "Psst. Everyone here gets the same handwriting, so yours can't give you away. Only your stories can."
-- If empty: "The page is still blank. Even 'hi' counts."
-- Too long: "That's over 5,000 characters, too thick to fit under a door. Split it into two."
-- As soon as it's saved, the animation in section 9 plays. Then Sent opens by itself.
-
-**Never lose what someone wrote.** Send in the background and keep the text in the box until the server confirms it was saved. If a script fails to load, the forms must still work as ordinary form posts. With no connection, or after a server error: "It didn't make it under the door. Your words are still here. Check your connection and try again."
+- On the slip, the box "Your anonymous name" has the name, with a "Change name" link. On phones there's no "To" here, and the date is a single line, so the text box starts on the first screen.
+- The box for the text is called "Write your confession here", on this slip and on every other one. It grows as people type. Show "480 characters left" only for the last 500.
+- Button, the last row of the slip: "Send to ONIN". Tapping it replaces that row with "Send this? You can't edit or delete it after." and two buttons, "Keep writing" and "Yes, send it".
+- As soon as the confession is saved, the slip goes under Onin's door and a note comes back (section 9). Then Sent opens by itself.
+- If empty: "Write something first."
 
 **Sent** (`/sent`)
 
-- Heading: "You said it."
-- Text: "That might not have been easy. It's under my door now, and a little less heavy on your side."
-- On the yellow note: "This slid back for you:" and the quote from section 9. Under it: "Screenshot it for the days you doubt it."
-- Buttons: "Knock again", which is the main button and leads to Write, and "My confessions".
-- Second heading: "What happens next". Three steps: "I find it on my floor." "I read it. Probably twice." "I wonder who you are. Forever." Under them: "I can't write back, because I won't know where to send it."
-- Third heading: "What you said". The confession on a white note, with the name, the date and the time.
+- Heading: "Sent to ONIN." Text: "As Secret Admirer, 2 Jan 2027, 9:14 PM."
+- "That might not have been easy to write. Whether your words make me smile or make me think, I'm grateful you chose to share them. To read it later, just open My confessions in this browser."
+- A red envelope for Onin, and under it the sender's pink copy with the name, the date and the text. Right after sending, the white copy slides into the envelope, once. At the end of the pink copy: "Your copy" and "My confessions", which opens that page.
+- Buttons: "Write another", which is the main button, and "My confessions". On phones they come after the copy.
 
 **My confessions** (`/mine`)
 
-- The heading has a back arrow at its right. It leads to `/`.
-- Text: "Everything you slipped under my door from this browser. There's no account, so nobody can open them anywhere else."
-- Every confession on a white note, newest first, with its name, date and time. No edit, delete or share controls.
-- At the end: "Sharing this phone? Hide these." Tapping it opens "They'll be gone from this browser for good. I'll still have them." with the button "Yes, hide them".
-- If there's nothing to show: "Nothing here yet. Your secrets are still yours." and "Sent one before? It only opens in the browser you used." with the button "Knock on my door".
+- Under the heading: everything that was sent from this browser, newest first, on pink copies as wide as the page. A copy has the name once, and under it each full text with its date, year and time. Where the name changes, the next copy starts. No edit, delete or share controls.
+- At the end, for people who share a phone: "Hide from this device". Tapping it opens "They'll be gone from this browser for good. I'll still have them." with the button "Yes, hide them".
+- If there's nothing to show: "Nothing sent from this browser yet." with the "Message to Onin" button.
 
-**What can Onin see?** (`/privacy`)
+**What Onin can see** (`/privacy`)
 
-These are all the words on the page, in this order. The first two lists are on white notes beside each other, and everything under "What I never get" is crossed out.
+First a table with two lists. Everything in the second one is crossed out.
 
-> **I can't see you.**
->
-> You're being honest with me, so here's me being honest with you.
->
-> **What I get**
->
-> - The name you made up
-> - The words you wrote
-> - The day and time
->
-> **What I never get**
->
-> - Your real name
-> - Your email or number
-> - Your location
->
-> **What can still give you away**
->
-> Your stories. If only the two of us were there, I'll know. Share what you're okay with me guessing.
->
-> **Once it's under the door**
->
-> You can't edit it or take it back, and I can't change a word of it. I can only read it, or delete it.
->
-> **Your own copies**
->
-> They open only in the browser you sent them from, for 180 days. If you clear it, they're gone for you. I'll still have mine.
->
-> **The boring but true part**
->
-> This site doesn't save your IP address, your phone or your browser with your confession. Like most websites, it runs on a company's servers, and that company keeps a list of visits for a while. The list can have an IP address in it, but never your words.
->
-> **One last thing**
->
-> I don't sit by the door all day. If you need help right now, please knock on someone closer.
+- "What I see": Anonymous Name, Confession, Date Confessed
+- "Never asked for": Identity, Location, Files
 
-**While the door is shut**
+Then these paragraphs.
 
-When Onin shuts the door (section 6), the strip of light under it is dark. "The door is shut for now. I'm not taking new confessions." takes the place of the note and the button on Welcome, of the button on Write, of "Knock again" on Sent, and of "Knock on my door" on My confessions. The server refuses new confessions, whatever the page shows, and My confessions keeps working. Someone caught in the middle of writing sees the same message with their text still in the box, so they can copy it.
+> Only three things: the anonymous or secret name you made up, the words you've been keeping inside, and when you finally sent them.
+>
+> Your real name stays with you. Here, it's just you and what's in your heart. I can't reply here, so say it all without bracing for my reaction. Once it's sent, there's no editing or deleting it. So take a breath and mean every word.
+>
+> What do you wish I knew? I might still guess who you are from what you write, so share only what you're comfortable with. Nobody watches this page around the clock.
+
+**Switched off by Onin**
+
+When Onin turns off "Accept new confessions" (section 6), replace the main button with "Onin isn't taking new confessions right now." The server refuses new confessions, whatever the page shows, and My confessions keeps working. Someone caught in the middle of writing sees the same message with their text still in the box, so they can copy it.
 
 **Error pages**
 
-Each one leads to `/` with its button. The light under the door is off.
+Each one shows its heading and text, with the button "Go to the first page", which leads to `/`, and beside them an empty slip.
 
-| When | Heading | Text | Button |
-| --- | --- | --- | --- |
-| Page not found | Wrong door. | Nobody lives at this address. Check the link, or come and knock on mine. | Take me to Onin's door |
-| This page has expired | You stood here too long. | This page fell asleep while you were thinking. Go back to my door and start again. | Knock again |
-| Something broke | The door is stuck. | It's not you, it's the hinges. Give it a few minutes, then try again. | Try the door again |
+- Page not found: "There is nothing at this address. Check the link and try again."
+- This page has expired: "It was open for too long. Go to the first page and start again." Visitors shouldn't get this one, because the site opens an expired page again by itself.
+- Something went wrong: "It isn't your fault. Wait a few minutes and try again."
 
-Visitors shouldn't get the second one, because the site opens an expired page again by itself.
+**Never lose what someone wrote.** Send in the background and keep the text in the box until the server confirms it was saved. If a script fails to load, the forms must still work as ordinary form posts.
+
+- No connection, or a server error: "Not sent. Your message is still here. Check your connection and try again."
+- Too long: "That's over 5,000 characters. Shorten it a little and send again."
 
 ## 5. Anonymity and names
 
@@ -248,284 +223,487 @@ Visitors shouldn't get the second one, because the site opens an expired page ag
 7. The name that Write shows is the one that's saved, also when another tab has changed it since.
 8. "Yes, hide them" throws away all keys in that browser. Nobody can bring them back.
 9. Never save an IP address, browser details, location or referrer in any table, session or log the app controls. The only exception is the scrambled, short-lived key that counts failed logins (section 11). Never write names, keys or confessions to logs or error reports. Some hosts collect errors by themselves, with the visitor's IP address and browser. So every error goes to the site's own log and nowhere else. A web server can log every visit in the same way, so on Railway it runs with the site's own settings (section 17).
-10. Railway keeps a log of visits with [IP addresses and browsers](https://docs.railway.com/observability/log-filter-syntax), and the site can't turn that off. That's why `/privacy` says so. If the site moves to another host, check that text again.
+10. Railway itself keeps a list of visits with [IP addresses and browsers](https://docs.railway.com/observability/log-filter-syntax), never with a name or a confession, and the site can't turn that off. `/privacy` doesn't say so, because Onin wanted that page as it was before. Only Onin decides whether a sentence about it comes in.
 11. No analytics, ad pixels, outside fonts or embeds.
 12. Confessions from the days of the Google login still have the sender's Google account beside them in the database. No page, no CSV file and no log reads or shows it. Only Onin can decide to erase it. Until February 2027, `ForgetGoogle` also throws away the old login cookie that people can still have, without reading it.
 
 ## 6. Admin page
 
-The other side of the door.
-
 - `/admin/login` accepts one account. There's no registration and no public password reset. Onin creates the account, or changes its password, with `php artisan admin:create`, which asks for the email and password in the terminal and hides the password. It asks for the password twice, because nobody can see a typing mistake, and wants at least 12 characters. The new login replaces the old one and logs out every browser. Never put them in a prompt, the code or a log.
-- The login page: "Only Onin has the key." and "Looking for the other side? Knock here and say it to me.", where "Knock here" leads to `/`. The boxes "Email" and "Password", and the button "Unlock". For a wrong login: "Wrong key. Check the email and the password, then try again." After too many (section 11): "Too many wrong keys. Wait 15 minutes and try again."
-- "Log out" is at the top, where the other pages have "My confessions". It ends the login in every browser, not only in this one. The login is kept in the browser's cookies (section 13), so a copy of them would still work otherwise.
-- Heading: "Under the door: 128", with the number of all confessions. Under it: "Fake names, real feelings. Read them slowly."
-- The switch: "The door is open. New confessions can come in." with the button "Shut the door", or "The door is shut. Nothing new can come in." with "Open the door". It works on the next request, without a redeploy.
-- A table with exactly three columns: **Anonymous Name**, **Confession** and **Date Confessed**. Newest first, 25 per page. Times are in Manila time. There's nothing on this page that says who someone is, because the site doesn't know.
+- The login page has the heading "Log in", the boxes "Email" and "Password", and the button "Log in". For a wrong login: "That email or password isn't right. Try again." After too many (section 11): "Too many failed logins. Wait 15 minutes and try again."
+- "Log out" is in the red bar, where the other pages have "My confessions". It ends the login in every browser, not only in this one. The login is kept in the browser's cookies (section 13), so a copy of them would still work otherwise.
+- `/admin` shows a table with exactly three columns: **Anonymous Name**, **Confession** and **Date Confessed**. Newest first, 25 per page, with the total at the top: "Confessions: 128". Times are in Manila time. There's nothing on this page that says who someone is, because the site doesn't know.
+- Above the table: "Senders pick their own names."
 - Long confessions show three lines and a "Read all" link that opens the rest in place.
-- Below 700 px, every row stands by itself: the name, the words, and then the date.
-- Each row has a button with a trash can beside the date. Tapping it asks "Delete this for good? You can't get it back." with "Yes, delete it", and the trash can becomes an "x" that cancels, so a double tap deletes nothing. Screen readers call the two "Delete" and "Cancel". Opening another one closes it. A deleted confession is gone for good, from the CSV and from the sender's My confessions too, and Onin stays at the same place in the table. There's no edit or hide, and no way to delete more than one at a time.
+- Below 700 px, each row becomes a slip of its own.
+- Each row has a button with a trash can beside the date. Tapping it asks "Delete this? You can't get it back." with "Yes, delete it", and the trash can becomes an "x" that cancels, so a double tap deletes nothing. Screen readers call the two "Delete" and "Cancel". Opening another one closes it. A deleted confession is gone for good, from the CSV and from the sender's My confessions too, and Onin stays at the same place in the table. There's no edit or hide, and no way to delete more than one at a time.
+- An "Accept new confessions" switch that works on the next request, without a redeploy. It shows "Accept new confessions: ON" with a "Turn off" button, or "OFF" with "Turn on".
 - "Download CSV" with every confession, newest first, in the same three columns. Write dates like `2027-01-02, 21:14`. They sort correctly, and without the comma Excel shows "########" until the column is made wider. Save the file as UTF-8 with a BOM, so ñ and emoji open correctly in Excel. Put an apostrophe before any cell that starts with `=`, `+`, `-`, `@` or a tab, so a message can't run as a formula.
-- When empty: "Nothing under the door yet. Share your link. Someone out there is still finding the words." with a "Copy link" button. It says "Copied" for two seconds.
-- Lights on and off, with the same switch as the public pages.
+- When empty: "No confessions yet. Share your link to get the first one." with a "Copy link" button. It says "Copied" for two seconds.
+- Light and dark mode, with the same button as the public pages.
 
 ## 7. Wireframes
 
 These show the layout and the order of things. Section 8 has the colors and sizes.
 
-- `(white)` is paper from the sender, and `(yellow)` is from Onin. Everything else is on the red door.
-- `=====` is the strip of light under the door, and the floor is below it. `##` are someone's feet.
-- "..." shortens a text from section 4.
+- The top row is the red bar. "Say It [Onin]" stands for the logo, "->" for the arrow, "<-" for the back arrow, and "[Moon]", "[Bin]" and "||" for icons.
+- A double line is the box to fill in now, and "(pink)" is the sender's copy.
+- Words between dashes are crossed out. "..." shortens a text from section 4. The captions of the animation are shortened too, and section 9 has the real ones, with a picture of what happens after sending.
 
-### Phone: Welcome and Write
+### Phone: Welcome and Name
 
 ```text
 ┌────────────────────────────────────────┐  ┌────────────────────────────────────────┐
-│ [Say It Onin]            [/] Lights off │  │ [Say It Onin]            [/] Lights off │
+│ Say It [Onin]                   [Moon] │  │ Say It [Onin]                   [Moon] │
 ├────────────────────────────────────────┤  ├────────────────────────────────────────┤
-│ ┌────────────────────────────────────┐ │  │ ┌────────────────────────────────────┐ │
-│ │ Knock,                             │ │  │ │ Definitely Not Me who?             │ │
-│ │ knock.                             │ │  │ │ Don't answer that. Tell me...      │ │
-│ │ That message you keep typing...    │ │  │ │ Stuck? Tap one for a first line.   │ │
-│ │ ┌────────────── tape ────────────┐ │ │  │ │ ┌─────────┬───────────┬──────────┐ │ │
-│ │ │ Who's there?           (white) │ │ │  │ │ │Thank you│   Sorry   │ Question │ │ │
-│ │ │ Make one up. Your real name... │ │ │  │ │ ├─────────┼───────────┼──────────┤ │ │
-│ │ │ Definitely Not Me              │ │ │  │ │ │ Secret  │   Crush   │That hurt │ │ │
-│ │ │ ______________________________ │ │ │  │ │ └─────────┴───────────┴──────────┘ │ │
-│ │ └────────────────────────────────┘ │ │  │ └────────────────────────────────────┘ │
-│ │ [      That's me. Sort of.       ] │ │  │ ┌────────────────────────────────────┐ │
-│ │ My confessions                     │ │  │ │ ┌────────────── tape ────────────┐ │ │
-│ └────────────────────────────────────┘ │  │ │ │ Say it here            (white) │ │ │
-│ ┌────────────────────────────────────┐ │  │ │ │ Take your time. I can't...     │ │ │
-│ │ One fake name. One true thing.     │ │  │ │ │ ------------------------------ │ │ │
-│ │ 1  Make up a name...               │ │  │ │ │ ------------------------------ │ │ │
-│ │ 2  Say the thing...                │ │  │ │ │ - Definitely Not Me            │ │ │
-│ │ 3  Slip it under...                │ │  │ │ │                    Change name │ │ │
-│ └────────────────────────────────────┘ │  │ │ └────────────────────────────────┘ │ │
-│ ┌────────────────────────────────────┐ │  │ │ [     Slip it under the door     ] │ │
-│ │ It can be this small.              │ │  │ │ Psst. Everyone here gets...        │ │
-│ │ ┌────────────── tape ────────────┐ │ │  │ └────────────────────────────────────┘ │
-│ │ │ It was me. I ate...    (white) │ │ │  ├========================================┤
-│ │ └────────────────────────────────┘ │ │  │ What can Onin see?                     │
-│ │ I made that one up...              │ │  │ Mind your step, not your words.        │
-│ └────────────────────────────────────┘ │  └────────────────────────────────────────┘
-├==================##==##================┤
-│            / Your turn. \ (yellow)     │
-│ What can Onin see?                     │
-│ Mind your step, not your words.        │
+│ Say what you                           │  │ What should                            │
+│ never could.                           │  │ I call you?                            │
+│                                        │  │                                        │
+│ Maybe it's a thank-you that's long     │  │ Make up any anonymous name. If we      │
+│ overdue. A question you were too...    │  │ have a callsign, use it to leave...    │
+│                                        │  │                                        │
+│ [ Say it Anonymously              -> ] │  │ ╔════════════════════════════════════╗ │
+│ My confessions                         │  │ ║ Your anonymous name                ║ │
+│                                        │  │ ║ Secret Admirer                     ║ │
+│ ┌────────────────────────────────────┐ │  │ ╚═════════════════╤══════════════════╝ │
+│ │ Your anonymous name                │ │  │ │ To              │ Date             │ │
+│ │ Friend                             │ │  │ │ Onin            │ 2 Jan 2027       │ │
+│ ├─────────────────┬──────────────────┤ │  │ ├─────────────────┴──────────────────┤ │
+│ │ To              │ Date             │ │  │ │ Continue to write your          -> │ │
+│ │ Onin            │ 2 Jan 2027       │ │  │ │ confession                         │ │
+│ ╔═════════════════╧══════════════════╗ │  │ └────────────────────────────────────┘ │
+│ ║ Write your confession here         ║ │  │                                        │
+│ ║ Salamat, Onin. You helped          ║ │  ├────────────────────────────────────────┤
+│ ║ me more than you know.             ║ │  │ What Onin can see       Say It to Onin │
+│ ╚═════════╤══════════╤══════════╤════╝ │  └────────────────────────────────────────┘
+│ │ 1 Name  │ 2 Write  │ 3 Read   │ || │ │
+│ ├─────────┴──────────┴──────────┴────┤ │
+│ │ Your copy           My confessions │ │
+│ └────────────────────────────────────┘ │
+│ How to use                             │
+│                                        │
+├────────────────────────────────────────┤
+│ What Onin can see       Say It to Onin │
 └────────────────────────────────────────┘
 ```
 
-### Phone: Sent and Admin
+### Phone: Write and What Onin can see
 
 ```text
 ┌────────────────────────────────────────┐  ┌────────────────────────────────────────┐
-│ [Say It Onin]            [/] Lights off │  │ [Say It Onin]  Log out   [/] Lights off │
+│ Say It [Onin]                   [Moon] │  │ Say It [Onin]                   [Moon] │
 ├────────────────────────────────────────┤  ├────────────────────────────────────────┤
-│ ┌────────────────────────────────────┐ │  │ Under the door: 128                    │
-│ │ You said it.                       │ │  │ Fake names, real feelings...           │
-│ │ That might not have been easy...   │ │  │                                        │
-│ │ ┌────────────── tape ────────────┐ │ │  │ The door is open. New confessions...   │
-│ │ │ This slid back for you:        │ │ │  │ [           Shut the door            ] │
-│ │ │ You just did the scary part.   │ │ │  │ [            Download CSV            ] │
-│ │ │ 2027 should be nervous.        │ │ │  │                                        │
-│ │ │                       (yellow) │ │ │  │ ────────────────────────────────────── │
-│ │ └────────────────────────────────┘ │ │  │ Definitely Not Me                      │
-│ │ Screenshot it for the days...      │ │  │ Thank you for staying on the call      │
-│ │ [          Knock again           ] │ │  │ that night. You said nothing, and ...  │
-│ │ [ My confessions ]                 │ │  │ Read all                               │
-│ └────────────────────────────────────┘ │  │ 2 Jan 2027, 9:14 PM              [Bin] │
-│ ┌────────────────────────────────────┐ │  │ ────────────────────────────────────── │
-│ │ What happens next                  │ │  │ Mango Float                            │
-│ │ 1  I find it on my floor...        │ │  │ It hurt when you stopped replying.     │
-│ └────────────────────────────────────┘ │  │ 2 Jan 2027, 8:52 PM              [Bin] │
-│ ┌────────────────────────────────────┐ │  │ ────────────────────────────────────── │
-│ │ What you said, on a note   (white) │ │  │ Page 1 of 6               Newer  Older │
-│ └────────────────────────────────────┘ │  └────────────────────────────────────────┘
-├==================##==##================┤
-│ What can Onin see?                     │
+│ What do you need                       │  │ What Onin can see                      │
+│ me to know?                            │  │                                        │
+│                                        │  │ ┌──────────────────┬─────────────────┐ │
+│ Be honest, even if it's hard for me    │  │ │ What I see       │ Never asked for │ │
+│ to hear. I can't reply here, so...     │  │ ├──────────────────┼─────────────────┤ │
+│                                        │  │ │ Anonymous Name   │ -Identity-      │ │
+│ ┌────────────┬────────────┬──────────┐ │  │ ├──────────────────┼─────────────────┤ │
+│ │  Thought   │  Question  │ Opinion  │ │  │ │ Confession       │ -Location-      │ │
+│ ├────────────┼────────────┼──────────┤ │  │ ├──────────────────┼─────────────────┤ │
+│ │ Admiration │Displeasure │Criticism │ │  │ │ Date Confessed   │ -Files-         │ │
+│ └────────────┴────────────┴──────────┘ │  │ └──────────────────┴─────────────────┘ │
+│                                        │  │                                        │
+│ ┌────────────────────────────────────┐ │  │ Only three things: the anonymous or    │
+│ │ Your anonymous name    Change name │ │  │ secret name you made up, the words...  │
+│ │ Secret Admirer                     │ │  │                                        │
+│ ├────────────────────────────────────┤ │  │ Your real name stays with you. Here,   │
+│ │ Date                    2 Jan 2027 │ │  │ it's just you and what's in your...    │
+│ ╔════════════════════════════════════╗ │  │                                        │
+│ ║ Write your confession here         ║ │  │ What do you wish I knew? I might       │
+│ ║                                    ║ │  │ still guess who you are from what...   │
+│ ║                                    ║ │  └────────────────────────────────────────┘
+│ ║                                    ║ │
+│ ║                                    ║ │
+│ ╚════════════════════════════════════╝ │
+│ │ Send to ONIN                    -> │ │
+│ └────────────────────────────────────┘ │
+└────────────────────────────────────────┘
+```
+
+### Phone: Sent and My confessions
+
+```text
+┌────────────────────────────────────────┐  ┌────────────────────────────────────────┐
+│ Say It [Onin]                   [Moon] │  │ Say It [Onin]                   [Moon] │
+├────────────────────────────────────────┤  ├────────────────────────────────────────┤
+│ Sent to ONIN.                          │  │ My confessions                  [ <- ] │
+│                                        │  │                                        │
+│ As Secret Admirer, 2 Jan 2027,         │  │ ┌────────────────────────────────────┐ │
+│ 9:14 PM.                               │  │ │ Your anonymous name         (pink) │ │
+│                                        │  │ │ Secret Admirer                     │ │
+│ That might not have been easy to       │  │ ├────────────────────────────────────┤ │
+│ write. Whether your words make me...   │  │ │ 2 Jan 2027, 9:14 PM                │ │
+│                                        │  │ │ Salamat, Onin. You helped          │ │
+│ ┌────────────────────────────────────┐ │  │ │ me more than you know.             │ │
+│ │\                                  /│ │  │ ├────────────────────────────────────┤ │
+│ │    \                          /    │ │  │ │ 1 Jan 2027, 11:02 PM               │ │
+│ │        \                  /        │ │  │ │ Do you still remember the          │ │
+│ │            \          /            │ │  │ │ jeepney we missed after            │ │
+│ │                \  /                │ │  │ │ finals?                            │ │
+│ │                Onin                │ │  │ └────────────────────────────────────┘ │
+│ └────────────────────────────────────┘ │  │                                        │
+│                                        │  │ ┌────────────────────────────────────┐ │
+│ ┌────────────────────────────────────┐ │  │ │ Your anonymous name         (pink) │ │
+│ │ Your anonymous name         (pink) │ │  │ │ Seatmate                           │ │
+│ │ Secret Admirer                     │ │  │ ├────────────────────────────────────┤ │
+│ ├─────────────────┬──────────────────┤ │  │ │ 1 Jan 2027, 8:52 PM                │ │
+│ │ To              │ Date             │ │  │ │ It bothered me when you            │ │
+│ │ Onin            │ 2 Jan 2027       │ │  │ │ stopped replying.                  │ │
+│ ├─────────────────┴──────────────────┤ │  │ └────────────────────────────────────┘ │
+│ │ Write your confession here         │ │  │                                        │
+│ │ Salamat, Onin. You helped          │ │  │ Hide from this device                  │
+│ │ me more than you know.             │ │  └────────────────────────────────────────┘
+│ ├────────────────────────────────────┤ │
+│ │ Your copy           My confessions │ │
+│ └────────────────────────────────────┘ │
+│                                        │
+│ [ Write another                   -> ] │
+│ [ My confessions                     ] │
+└────────────────────────────────────────┘
+```
+
+### Phone: Admin
+
+```text
+┌────────────────────────────────────────┐
+│ Say It [Onin]          Log out  [Moon] │
+├────────────────────────────────────────┤
+│ Confessions: 128                       │
+│                                        │
+│ Senders pick their own names.          │
+│                                        │
+│ Accept new confessions: ON [Turn off]  │
+│                                        │
+│ [ Download CSV                       ] │
+│                                        │
+│ ┌────────────────────────────────────┐ │
+│ │ Secret Admirer                     │ │
+│ ├────────────────────────────────────┤ │
+│ │ Salamat, Onin. You helped          │ │
+│ │ me more than you know.             │ │
+│ │                                    │ │
+│ │ 2 Jan 2027, 9:14 PM          [Bin] │ │
+│ └────────────────────────────────────┘ │
+│                                        │
+│ ┌────────────────────────────────────┐ │
+│ │ Seatmate                           │ │
+│ ├────────────────────────────────────┤ │
+│ │ It bothered me when you            │ │
+│ │ stopped replying. I thought        │ │
+│ │ I did something wrong ...          │ │
+│ │ Read all                           │ │
+│ │                                    │ │
+│ │ 1 Jan 2027, 8:52 PM          [Bin] │ │
+│ └────────────────────────────────────┘ │
+│                                        │
+│ Page 1 of 6              Newer   Older │
 └────────────────────────────────────────┘
 ```
 
 ### Computer: Welcome
 
-From 900 px on, the door has two leaves with a gap between them. Every page uses both: on Write the question is on the left and the note on the right. Where there's nothing for the right one, it's a plain leaf.
+```text
+┌────────────────────────────────────────────────────────────────────────────────────┐
+│  Say It [Onin]                                            My confessions   [Moon]  │
+├────────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                    │
+│  Say what you                        ┌─────────────────────┬──────┬─────────────┐  │
+│  never could.                        │ Your anonymous name │ To   │ Date        │  │
+│                                      │ Friend              │ Onin │ 2 Jan 2027  │  │
+│  Maybe it's a thank-you that's       ╔═════════════════════╧══════╧═════════════╗  │
+│  long overdue. A question you were   ║ Write your confession here               ║  │
+│  too shy to ask. A secret you've     ║ Salamat, Onin. You helped me more        ║  │
+│  carried alone. Or a hurt you hid    ║ than you know.                           ║  │
+│  behind a smile. All I can see...    ╚═══════════╤════════════╤════════════╤════╝  │
+│                                      │ 1 Name    │ 2 Write    │ 3 Read     │ || │  │
+│  [ Say it Anonymously -> ]           ├───────────┴────────────┴────────────┴────┤  │
+│                                      │ Your copy                 My confessions │  │
+│                                      └──────────────────────────────────────────┘  │
+│                                      How to use                                    │
+│                                                                                    │
+├────────────────────────────────────────────────────────────────────────────────────┤
+│  What Onin can see                                                 Say It to Onin  │
+└────────────────────────────────────────────────────────────────────────────────────┘
+```
+
+### Computer: Write
+
+Name, What Onin can see, the error pages and Onin's login have the same two sides: the heading on the left, and the slip or the table on the right. On Write, "Your anonymous name", "To" and "Date" share one row from about 1,190 px.
 
 ```text
-┌──────────────────────────────────────────────────────────────────────────────────────┐
-│ [Say It Onin]                                        My confessions   [/] Lights off │
-├───────────────────────────────────────────┬──────────────────────────────────────────┤
-│ ┌───────────────────────────────────────┐ │ ┌──────────────────────────────────────┐ │
-│ │ Knock,                                │ │ │ One fake name. One true thing.       │ │
-│ │ knock.                                │ │ │ 1  Make up a name...                 │ │
-│ │                                       │ │ │ 2  Say the thing...                  │ │
-│ │ That message you keep typing and...   │ │ │ 3  Slip it under...                  │ │
-│ │ ┌─────────────── tape ──────────────┐ │ │ └──────────────────────────────────────┘ │
-│ │ │ Who's there?              (white) │ │ │ ┌──────────────────────────────────────┐ │
-│ │ │ Make one up. Your real name...    │ │ │ │ It can be this small.                │ │
-│ │ │ Definitely Not Me                 │ │ │ │ ┌────────────── tape ──────────────┐ │ │
-│ │ │ _________________________________ │ │ │ │ │ It was me. I ate your... (white) │ │ │
-│ │ └───────────────────────────────────┘ │ │ │ └──────────────────────────────────┘ │ │
-│ │ [ That's me. Sort of. ]               │ │ │ I made that one up...                │ │
-│ └───────────────────────────────────────┘ │ └──────────────────────────────────────┘ │
-├===========================================##==##=====================================┤
-│                                    / Your turn. \ (yellow)                           │
-│ What can Onin see?                                   Mind your step, not your words. │
-└──────────────────────────────────────────────────────────────────────────────────────┘
+┌────────────────────────────────────────────────────────────────────────────────────┐
+│  Say It [Onin]                                            My confessions   [Moon]  │
+├────────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                    │
+│  What do you need                       ┌───────────────────────────────────────┐  │
+│  me to know?                            │ Your anonymous name       Change name │  │
+│                                         │ Secret Admirer                        │  │
+│  Be honest, even if it's hard for me    ├───────────────────┬───────────────────┤  │
+│  to hear. I can't reply here, so...     │ To                │ Date              │  │
+│                                         │ Onin              │ 2 Jan 2027        │  │
+│                                         ╔═══════════════════╧═══════════════════╗  │
+│  ┌──────────┬────────────┬──────────┐   ║ Write your confession here            ║  │
+│  │ Thought  │  Question  │ Opinion  │   ║                                       ║  │
+│  ├──────────┼────────────┼──────────┤   ║                                       ║  │
+│  │Admiration│Displeasure │Criticism │   ║                                       ║  │
+│  └──────────┴────────────┴──────────┘   ╚═══════════════════════════════════════╝  │
+│                                         │ Send to ONIN                       -> │  │
+│                                         └───────────────────────────────────────┘  │
+│                                                                                    │
+└────────────────────────────────────────────────────────────────────────────────────┘
+```
+
+### Computer: Sent
+
+```text
+┌────────────────────────────────────────────────────────────────────────────────────┐
+│  Say It [Onin]                                            My confessions   [Moon]  │
+├────────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                    │
+│  Sent to ONIN.                       ┌──────────────────────────────────────────┐  │
+│                                      │\                                        /│  │
+│  As Secret Admirer, 2 Jan 2027,      │     \                              /     │  │
+│  9:14 PM.                            │          \                    /          │  │
+│                                      │               \          /               │  │
+│  That might not have been easy to    │                    \/                    │  │
+│  write. Whether your words make me   │                   Onin                   │  │
+│  smile or make me think, I'm...      └──────────────────────────────────────────┘  │
+│                                                                                    │
+│  [Write another ->]                  ┌─────────────────────┬──────┬─────────────┐  │
+│  [My confessions]                    │ Your anonymous name │ To   │ Date        │  │
+│                                      │ Secret Admirer      │ Onin │ 2 Jan 2027  │  │
+│                                      ├─────────────────────┴──────┴─────────────┤  │
+│                                      │ Write your confession here        (pink) │  │
+│                                      │ Salamat, Onin. You helped me more        │  │
+│                                      │ than you know.                           │  │
+│                                      ├──────────────────────────────────────────┤  │
+│                                      │ Your copy                 My confessions │  │
+│                                      └──────────────────────────────────────────┘  │
+│                                                                                    │
+└────────────────────────────────────────────────────────────────────────────────────┘
+```
+
+### Computer: My confessions
+
+Before the first message, the text with its button and the slip that waits are beside each other, under the heading.
+
+```text
+┌────────────────────────────────────────────────────────────────────────────────────┐
+│  Say It [Onin]                                            My confessions   [Moon]  │
+├────────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                    │
+│  My confessions                                                            [ <- ]  │
+│                                                                                    │
+│  ┌──────────────────────────────────────────────────────────────────────────────┐  │
+│  │ Your anonymous name    Secret Admirer                                 (pink) │  │
+│  ├──────────────────────────────────────────────────────────────────────────────┤  │
+│  │ 2 Jan 2027, 9:14 PM    Salamat, Onin. You helped me more than you know.      │  │
+│  ├──────────────────────────────────────────────────────────────────────────────┤  │
+│  │ 1 Jan 2027, 11:02 PM   Do you still remember the jeepney we missed after     │  │
+│  │                        finals?                                               │  │
+│  └──────────────────────────────────────────────────────────────────────────────┘  │
+│                                                                                    │
+│  ┌──────────────────────────────────────────────────────────────────────────────┐  │
+│  │ Your anonymous name    Seatmate                                       (pink) │  │
+│  ├──────────────────────────────────────────────────────────────────────────────┤  │
+│  │ 1 Jan 2027, 8:52 PM    It bothered me when you stopped replying.             │  │
+│  └──────────────────────────────────────────────────────────────────────────────┘  │
+│                                                                                    │
+│  Hide from this device                                                             │
+│                                                                                    │
+└────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
 ### Computer: Admin
 
 ```text
-┌──────────────────────────────────────────────────────────────────────────────────────┐
-│ [Say It Onin]                                                Log out  [/] Lights off │
-├──────────────────────────────────────────────────────────────────────────────────────┤
-│ Under the door: 128                 The door is open. New...                         │
-│ Fake names, real feelings...        [ Shut the door ]               [ Download CSV ] │
-│                                                                                      │
-│ ──────────────────────────────────────────────────────────────────────────────────── │
-│ Anonymous Name         Confession                                 Date Confessed     │
-│ ──────────────────────────────────────────────────────────────────────────────────── │
-│ Definitely Not Me      Thank you for staying on the call that     2 Jan 2027   [Bin] │
-│                        night. You said nothing, and it was ...    9:14 PM            │
-│                        Read all                                                      │
-│ ──────────────────────────────────────────────────────────────────────────────────── │
-│ Mango Float            It hurt when you stopped replying.         2 Jan 2027   [Bin] │
-│                                                                   8:52 PM            │
-│ ──────────────────────────────────────────────────────────────────────────────────── │
-│ Page 1 of 6                                                            Newer   Older │
-└──────────────────────────────────────────────────────────────────────────────────────┘
+┌────────────────────────────────────────────────────────────────────────────────────┐
+│  Say It [Onin]                                                   Log out   [Moon]  │
+├────────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                    │
+│  Confessions: 128                                                                  │
+│  Senders pick their own...   Accept new confessions: ON [Turn off] [Download CSV]  │
+│                                                                                    │
+│  ─────────────────────┬────────────────────────────────────┬─────────────────────  │
+│  Anonymous Name       │ Confession                         │ Date Confessed        │
+│  ─────────────────────┼────────────────────────────────────┼─────────────────────  │
+│  Secret Admirer       │ Salamat, Onin. You helped me more  │ 2 Jan 2027     [Bin]  │
+│                       │ than you know.                     │ 9:14 PM               │
+│  ─────────────────────┼────────────────────────────────────┼─────────────────────  │
+│  Seatmate             │ It bothered me when you stopped    │ 1 Jan 2027     [Bin]  │
+│                       │ replying. I thought I did          │ 8:52 PM               │
+│                       │ something wrong. I still ...       │                       │
+│                       │ Read all                           │                       │
+│  ─────────────────────┴────────────────────────────────────┴─────────────────────  │
+│  Page 1 of 6                                                        Newer   Older  │
+└────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
 ## 8. Visual design
 
-**Concept: Onin's closed door.** The whole page is a red door, painted in one color, with real moldings around its panels. Everything has one meaning, and it's the same on every page:
+**Concept: one message slip, two copies.** The site is a printed message slip, like the ones people fill in at a mail counter. It has black-lined boxes for "Your anonymous name", "To", "Date" and "Write your confession here", under a solid red bar. The white copy goes to Onin in a red envelope. The pink copy stays with the sender. The site works the same way: nobody can change a sent message, and senders can read their copy later. Every page shows the same slip at another moment:
 
-| Part                     | What it means                                                                                                         |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------------- |
-| The door                 | Onin is behind it. What's painted on it is what Onin says.                                                            |
-| White paper              | The sender's. All of it is in the same handwriting, because Onin must not recognize anybody by theirs.                |
-| Yellow paper             | From Onin, and nothing else is yellow but the light.                                                                  |
-| The light under the door | On: the door is open. Off: it's shut, or something is wrong. Two feet in it: someone is standing behind it.           |
-| The floor                | What lies under the door, and the two last lines of the page.                                                         |
-| The room                 | Onin's own page. It's the other side of the door, so it's bright, with black text and only a red rail at the top.     |
+| Page                 | The slip                                                                       |
+| -------------------- | ------------------------------------------------------------------------------ |
+| Welcome              | It fills itself in (section 9).                                                |
+| Name                 | The box for the name is open. There's no box for the confession yet.           |
+| Write                | The name is filled in, and the box for the confession is open.                 |
+| After sending        | The white copy goes under Onin's door (section 9).                             |
+| Sent                 | The white copy is in the envelope, and the pink one stays.                     |
+| My confessions       | The sender's pink copies. Before the first message, the slip that waits.       |
+| Error pages          | An empty slip.                                                                 |
+| Admin                | The copies that Onin got, as a table. On a phone, each row is a slip.          |
+
+It's one shared part of the code (`x-slip`) with all of these states. Never draw another slip for one page.
 
 **Colors**
 
-| Color                | Lights on                                    | Lights off                                   | Use                                                           |
-| -------------------- | -------------------------------------------- | -------------------------------------------- | ------------------------------------------------------------- |
-| door                 | `#CF1020`                                    | `#4A0A11`                                    | The door, and the top of the phone's browser                  |
-| door-1 to door-4     | `#970915` `#B30C1A` `#DF2C3B` `#EA4B59`      | `#2C0509` `#3A070D` `#5F111A` `#78202A`      | The moldings, from the deepest shade to the lightest edge     |
-| on-door              | `#FFFFFF`                                    | `#FFF4EA`                                    | Text on the door                                              |
-| logo                 | `#CF1020`                                    | `#CF1020`                                    | The name plate behind the logo                                |
-| paper                | `#FFFFFF`                                    | `#EBDFD1`                                    | The sender's notes                                            |
-| line                 | `#C7D9EE`                                    | `#C5BDBB`                                    | The ruled lines on them                                       |
-| ink                  | `#1D0E10`                                    | `#1D0E10`                                    | Text on paper                                                 |
-| soft, hint           | `#5F4C4E` `#786668`                          | `#564244` `#6B5759`                          | Dates, and the hint in an empty box                           |
-| error                | `#B50D1B`                                    | `#A30A17`                                    | Text of an error, and the line through "What I never get"     |
-| tape                 | `#F1DDB0`                                    | `#C4AE83`                                    | Masking tape on the notes and over the peephole               |
-| light                | `#FFE589`                                    | `#FFD968`                                    | The light under the door, and Onin's notes                    |
-| button, on-button    | `#1D0E10` `#FFFFFF`                          | `#FFF4EA` `#1D0E10`                          | The main button and its text                                  |
-| floor, on-floor      | `#2A1214` `#FFFFFF`                          | `#120405` `#FFF4EA`                          | The floor and its text                                        |
-| room, on-room        | `#FFFFFF` `#1D0E10`                          | `#1A1011` `#FBF1E8`                          | Onin's page and its text                                      |
-| room-soft, room-line | `#5F4C4E` `#D9CCCC`                          | `#C9B8B4` `#4B3A3B`                          | Less important text there, and the lines between the rows     |
-| delete, on-delete    | `#CF1020` `#FFFFFF`                          | `#CF1020` `#FFFFFF`                          | "Yes, delete it", and nothing else                            |
+| Color       | Light     | Dark      | Use                                                 |
+| ----------- | --------- | --------- | --------------------------------------------------- |
+| page        | `#FFFFFF` | `#131313` | Background, white copy                              |
+| fill        | `#EEF0EF` | `#1F1F1E` | Boxes that wait, table headings                     |
+| copy        | `#FDE4E7` | `#3A1C21` | The sender's pink copy, and nothing else            |
+| ink         | `#141414` | `#F4F4F2` | Text, the open box, small buttons                   |
+| soft        | `#4D4D4D` | `#BDBDBA` | Labels of the boxes, less important text            |
+| rule        | `#141414` | `#8C8C89` | Lines around boxes, inputs and buttons              |
+| thin        | `#B4B8B6` | `#4B4B49` | Lines between the rows of a table                   |
+| red         | `#CF1020` | `#CF1020` | Red bar, main button, envelope                      |
+| red-touched | `#B00C1A` | `#B00C1A` | The main button when touched, or while it sends     |
+| on-red      | `#FFFFFF` | `#FFFFFF` | Text on red                                         |
+| error       | `#B50D1B` | `#FF8F8F` | Text of an error, always with its icon              |
+| floor       | `#131313` | `#131313` | The floor in front of Onin's door, after sending    |
+| light       | `#FFE08A` | `#FFE08A` | The light under that door, and the note from there  |
 
-- "Lights off" is the same door at night, with the same paper on it. It isn't black, gray or blue.
-- Every text color passes WCAG AA (4.5:1) on what it lies on. Check again if you change one.
-- Every color is a variable from `tailwind.config.js`. Never write one in another file, except for the browser's `theme-color` in the layout.
+- Red means "send" or "next". The only other red is the line through the words under "Never asked for", and the door after sending. So "Turn off", "Yes, delete it" and "Copy link" are black.
+- Dark mode is plain black, not blue. The red bar is the same in both.
+- What comes after sending looks the same in both: white paper and black ink, as in light mode, in front of the red door.
+- Every text color passes WCAG AA (4.5:1) on page, fill and copy, and white on red has 5.6:1. Lines around inputs have at least 3:1. Check again if you change one.
+- `theme-color` is the red, so the top of the phone's browser matches the bar.
 
 **Type**
 
-- **Archivo** is for everything Onin says. It has the letters of the logo. It's self-hosted from `@fontsource-variable/archivo`, the Latin file with the width axis. Headings are as wide and heavy as it goes: weight 900, `font-stretch: 125%`, letter spacing `-0.03em`. "Knock, knock." fills its half of the door: up to 116 px, and `18.4vw` on a phone.
-- **Shantell Sans**, weight 500, is for everything that's written on a note: names and confessions. It's self-hosted from `@fontsource/shantell-sans`, the Latin file. It's easy to read, also for long texts and on Onin's page, and has ñ.
-- Text is 17 px with 1.5 line height, and 18 px from 700 px on. Confessions are 21 px on ruled lines, 32 px apart. Nothing is smaller than 15 px, and no input is smaller than 16 px, so iPhones don't zoom in.
+- **Archivo** is for everything the site says. It's self-hosted from `@fontsource-variable/archivo`, the Latin file with the width axis. Headings: weight 800, `font-stretch: 94%`, letter spacing `-0.022em`, line height 1. On Welcome `clamp(2.6rem, 5.5vw, 4.6rem)`, on the other pages `clamp(2.1rem, 4.4vw, 3.7rem)`. The question on Write is smaller on phones, so the text box starts on the first screen. "Tok. Tok. Tok." after sending looks like a heading too, up to 78 px, on red.
+- **Courier Prime** is for everything people type or receive: names, confessions, dates and the note that comes back. It's self-hosted from `@fontsource/courier-prime`, weight 400, the Latin file. In the boxes it's 21 px, and the name on Name and My confessions is 26 px.
+- Text is 18 px with 1.55 line height, and 17 px on phones. The labels of the boxes are 15 px, weight 600, in the soft color. Nothing is smaller than 15 px, and no input is smaller than 16 px, so iPhones don't zoom in.
 
-**The door and the paper**
+**Boxes and layout**
 
-- Square corners. A panel lies deeper than the door around it: its border is 8 px wide, or 12 px from 700 px on. The upper and left edges are in the shade and the lower and right ones catch the light. The two sides of a border meet at an angle, the way a carpenter cuts them.
-- Up to 900 px the door has one leaf. From there on it has two, with a dark and a light line for the gap between them. The door is up to 1,280 px wide inside.
-- A note has a piece of tape at its top, a little crooked. Only the made-up example on Welcome is crooked itself. Confessions are on ruled paper, and every line of text stands on its line.
-- On a phone of 360 × 640 px, people see the box for the name without scrolling on Welcome, and the start of the text box on Write.
+- Square corners. A 2 px line around a slip, 1 px lines inside it, and a line of 2 px above its last row.
+- The open box has a 4 px ink line inside it. It gets thicker while someone types. A box that waits has the fill color.
+- The page is 1,160 px wide. From 900 px up: the heading on the left (5 parts), a gap of 72 px and the slip on the right (6 parts), both starting at the same height. Below that: the heading and then the slip, with 16 px at both sides. On My confessions, the copies are under the heading on every screen. From about 660 px, the name and the dates on them are beside their texts, like in a table.
+- On a phone of 360 × 640 px, people see these without scrolling: "Say it Anonymously", "Continue to write your confession" on Name, and the start of the text box on Write. Inside another app there are only about 560 px, because the app has bars of its own. That's why Write hides "To" there and keeps the date on a single line.
 
 **Buttons**
 
-- **Main button:** one per page. Dark with the lights on, and light with them off, 60 px high, and from edge to edge on a phone. Red on a red door would be invisible.
-- **Other buttons:** a 2 px outline in the color of the text. The six starters, and the two buttons under the last question, share their lines. A starter that was tapped is yellow, like a light that's on.
-- "Shut the door" is an outlined button, because it isn't the thing to do next. "Open the door" is the main button while it's shut. "Yes, delete it" is the only red one.
-- Everything else is a link with a line under it. The focus is a line of 3 px, 3 px away.
+- **Main button:** red and 60 px high, with the words on the left and an arrow on the right. One per page. On Name, Write and Onin's login it's the last row of the slip, from edge to edge.
+- **Second button:** a 2 px outline. **Small buttons,** such as "Copy link", "Turn off" and "Yes, hide them": ink. The trash can and the back arrow are squares of 44 px with an outline, like the light/dark button. Everything else is a link with a line under it.
+- Buttons that belong together share their lines, like the boxes of a slip.
+- A mouse makes the red darker. The focus is an ink line of 3 px, 3 px away from the button, and white on red. While it sends, the button says "Sending…", keeps its place and can't be pressed twice.
 
 **The rest**
 
-- **Theme:** follow the phone's light or dark setting on the first visit, then remember the visitor's choice. Store the choice in a cookie, so the server sends the right theme and nothing flashes. The light switch says what a tap does, and its lever is up or down.
-- **Logo:** `public/logo/logo.svg`, "Say It" and an envelope with "Onin" on it. An arrow goes from the "t" into the envelope. It has white letters and a dark arrow, so it sits only on its own red. With the lights off, that red is a name plate on the door. It's 36 px high, and 30 px on phones. The icons are in the same folder, and the originals are in `design/logo/`. Never redraw any of them, unless Onin asks.
-- **Icons:** only the light switch, the back arrow, a trash can and an "x". Draw them as SVG with lines of 2 px and square ends, and give each button its name for screen readers.
-- **Link preview:** `public/logo/link-preview.png`, 1200 × 630 px. The door with "Knock, knock.", the logo, and a yellow note: "I won't know it's you."
-- **Motion:** only the moments in section 9.
-- **High contrast mode in Windows:** notes and panels get a line around them, and the door and the light keep their colors.
+- **Theme:** follow the phone's light or dark setting on the first visit, then remember the visitor's choice. Store the choice in a cookie, so the server sends the right theme and nothing flashes.
+- **Logo:** `public/logo/logo.svg`, "Say It" and an envelope with "Onin" on it. An arrow goes from the "t" into the envelope. It has white letters and sits only on the red bar, 36 px high, and 30 px on phones. The icons and the link preview are in the same folder. The originals, still with their first arrow, are in `design/logo/`. Never redraw any of them, unless Onin asks.
+- **Arrow:** one line with round ends and an open head, like in the picture that Onin sent on 27 December 2026. Every main button has it, and the back arrow is the same one, turned around. The logo, the icons and the link preview have it too. In the browser tab the line is thicker, so it stays sharp at 16 px.
+- **Icons:** besides the arrow, only a sun and a moon for light and dark, the signs for Pause and Play on the animation, a trash can and an "x" for deleting on Onin's page, and a square with a "!" for an error. There's a single light/dark button. It shows a moon on a light page and a sun on a dark one, and tapping it switches to the other. Draw the icons as SVG, all with lines of 2.4 px and square ends, and give each button its name for screen readers: "Light", "Dark", "Pause", "Play", "Delete" or "Cancel". The back arrow is called "Back".
+- **Motion:** only the three moments in section 9.
+- **High contrast mode in Windows:** the bar, the envelope and the door after sending keep their colors, or what's white on them would be gone.
 
 **Never bring back**
 
-Onin replaced two looks because they looked like they came from an AI, or didn't fit anymore. So none of this belongs on the site:
+Onin replaced the first look on 26 December 2026, because it looked like it came from an AI. So none of this belongs on the site:
 
-- the calendar sheet, with its tear-off effect, and the message slip, with its boxes, its pink copy and its envelope;
-- fireworks, "Happy New Year!" and every other goodbye to 2026;
+- the calendar sheet, with its binding strip, dashed tear line, big date number and tear-off effect;
 - a navy or gray-green background, and a coral button;
 - narrow, heavy headings, and small capital labels above a heading;
 - centered buttons under text that starts on the left;
-- shadows, gradients, glows, blur, glass effects, rounded corners and confetti. The moldings are flat lines in four reds;
+- shadows, gradients, glows, blur, glass effects, rounded corners, confetti and fireworks;
 - emoji as icons, stock illustrations, and small boxes floating on an empty page;
-- decoration without a job, such as a door knob that does nothing, a doormat or a wood texture.
+- decoration that only plays "old post office", such as stamps, barcodes, form numbers or torn paper. Every line and word on the slip has a job;
+- the red door as the look of the whole site, with its tape, handwriting and light switch. Onin took it out on 2 January 2027, a few hours after it went online. It belongs only in the animation after sending.
 
-`DESIGN.md` is a short version of sections 7 to 9 for design tools. Whoever changes the look here changes it there too.
+`design/BRIEF.md` is the brief for this look, and `design/target/` has its pictures. Some of their words and pages have changed since. Where they differ from this file, this file decides. `DESIGN.md` is a short version of sections 7 to 9 for design tools. Whoever changes the look here changes it there too.
 
 ## 9. Animations
 
-Everything moves only with `transform` and `opacity`, and every page can be read before any script runs. With reduced motion on, everything shows its end right away and stands still.
+Three moments move, and nothing else does. All of them use only `transform` and `opacity`, and show their end right away when reduced motion is on. Every page can be read before any script runs.
 
-### Two knocks on Welcome
+### How-to animation on Welcome
 
-When Welcome opens, "Knock," and then "knock." are hit once, as if someone knocks. Each takes 0.45 seconds.
+It sits to the right of the heading on wide screens, and under the main button on phones. It shows a new visitor what comes next, in 13 seconds, and then loops. This is how it looks on a phone:
 
-### The floor at the end of Welcome
+```text
+1 Pick a name                   2 Write it                      3 Read it later
+╔════════════════════════════╗  ┌────────────────────────────┐  ┌────────────────────────────┐
+║ Your anonymous name        ║  │ Your anonymous name        │  │ Your anonymous name        │
+║ Frie                       ║  │ Friend                     │  │ Friend              (pink) │
+╚═════════╤══════════════════╝  ├─────────┬──────────────────┤  ├─────────┬──────────────────┤
+│ To      │ Date             │  │ To      │ Date             │  │ To      │ Date             │
+│ Onin    │ 2 Jan 2027       │  │ Onin    │ 2 Jan 2027       │  │ Onin    │ 2 Jan 2027       │
+├─────────┴──────────────────┤  ╔═════════╧══════════════════╗  ├─────────┴──────────────────┤
+│ Write your confession here │  ║ Write your confession here ║  │ Write your confession here │
+│                     (gray) │  ║ Salamat, Onin. You helped  ║  │ Salamat, Onin. You helped  │
+│                            │  ║ me mo                      ║  │ me more than you know.     │
+└────────────────────────────┘  ╚════════════════════════════╝  └────────────────────────────┘
+```
 
-It shows what the third step looks like, once, when people scroll down to it: a white note slides under the door, someone walks up to it (only the feet show in the light), and a yellow note slides back: "Your turn." It takes 3.6 seconds. The yellow note is a link to the box for the name. Without the script, the yellow note and the feet are there from the start. While the door is shut, the floor is empty.
+| Time          | Caption         | What happens                                                                                                                                                                             |
+| ------------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0 to 3.5 s    | 1 Pick a name   | The box "Your anonymous name" is open, and "Friend" types itself into it.                                                                                                                |
+| 3.5 to 8.5 s  | 2 Write it      | The box "Write your confession here" is open, and "Salamat, Onin. You helped me more than you know." types itself. After 7 s a red envelope comes up, and the white copy slides into it. |
+| 8.5 to 13 s   | 3 Read it later | The envelope leaves to the right, to Onin. The pink copy that was under it stays, and the box "Your copy … My confessions" is open. Then it starts again.                                |
 
-### After sending
+- The three captions are a row under the slip, and the current one is black. At the end of that row is the Pause/Play button. Under it is the pink strip with "Your copy" and "My confessions". It's there all the time, and in this picture it isn't a link. Below the slip, in small text: "How to use".
+- Build it from the site's own slip, HTML and CSS, so it follows the theme and loads fast. No video, GIF or Lottie file, and no blinking cursor.
+- Show today's Manila date on the slip.
+- The box for the text is called "Write your confession here" in all three steps, like the one on Write. Onin wanted it so on 27 December 2026.
+- Nothing around it moves while it plays. Every picture is as tall as the tallest one, and letters that are still to come keep their place.
+- Play it only while at least half of it is on screen. When it's taller than the screen, as with very large text on a phone, play it while it fills at least half of the screen.
+- When reduced motion is on, show the three steps as still pictures under each other, each with its caption.
+- Hide the pictures from screen readers and give them the three steps as a short text list, named "How it works".
+- The main button works from the first moment and never waits for the animation.
+- It stays on Welcome while new confessions are turned off.
 
-As soon as the server has saved the confession, the door fills the screen, and this happens in front of it. It shows people that it really went under, that someone is there, and that they get something back.
+### After sending, right after "Yes, send it"
+
+As soon as the server has saved the confession, Onin's door fills the screen, and this happens in front of it. It shows people that it really went to Onin, that someone is there, and that they get something back. After it, Sent opens by itself.
 
 ```text
 ┌──────────────────────┐  ┌──────────────────────┐  ┌──────────────────────┐  ┌──────────────────────┐
-│                      │  │                      │  │     Tok. Tok. Tok.   │  │                      │
-│  ┌────────────────┐  │  │                      │  │                      │  │  ┌────────────────┐  │
-│  │ Thank you for  │  │  │                      │  │                      │  │  │ You just did   │  │
-│  │ staying on the │  │  │                      │  │                      │  │  │ the scary      │  │
-│  │ call that      │  │  │                      │  │                      │  │  │ part. 2027     │  │
-│  │ night. (white) │  │  │                      │  │                      │  │  │ should be      │  │
-│  └────────────────┘  │  │        ____          │  │                      │  │  │ nervous.       │  │
-├======================┤  ├=======/    \=========┤  ├=======##==##=========┤  │  └──(yellow)──────┘  │
-│                      │  │      /______\        │  │                      │  ├=======##==##=========┤
-│                      │  │                      │  │                      │  │     Tap to go on     │
+│                      │  │                      │  │                      │  │                      │
+│                      │  │                      │  │   Tok. Tok. Tok.     │  │                      │
+│ ┌──────────────────┐ │  │                      │  │                      │  │ ┌──────────────────┐ │
+│ │Your anonymous na.│ │  │                      │  │                      │  │ │ You just did the │ │
+│ │Secret Admirer    │ │  │                      │  │                      │  │ │ scary part. 2027 │ │
+│ ├────────┬─────────┤ │  │                      │  │                      │  │ │ should be        │ │
+│ │Onin    │2 Jan 20.│ │  │                      │  │                      │  │ │ nervous.         │ │
+│ ├────────┴─────────┤ │  │        ____          │  │                      │  │ │                  │ │
+├=│Salamat, Onin. Y..│=┤  ├=======/    \=========┤  ├=======##==##=========┤  ├=└──────────────────┘=┤
+│ └──────────────────┘ │  │      /______\        │  │                      │  │                      │
+│       (white)        │  │                      │  │                      │  │     Tap to go on     │
 └──────────────────────┘  └──────────────────────┘  └──────────────────────┘  └──────────────────────┘
 ```
 
-| Time         | What happens                                                                                        |
-| ------------ | --------------------------------------------------------------------------------------------------- |
-| 0 to 1.1 s   | The sender's own note, with the first lines they wrote, lies down on the floor.                     |
-| 1.1 to 1.6 s | It slides under the door, through the light.                                                        |
-| 1.5 to 2.4 s | "Tok. Tok. Tok." Someone knocks back from the other side.                                           |
-| 2.2 to 3.3 s | Two feet walk into the light and stop.                                                              |
-| 3.4 to 4.6 s | A yellow note slides out, stands up, and the quote is on it.                                        |
-| 4.6 to 9 s   | "Tap to go on". Everything stands still, so there's time to read. Then Sent opens by itself.        |
+| Time         | What happens                                                                                    |
+| ------------ | ----------------------------------------------------------------------------------------------- |
+| 0 to 1.1 s   | The sender's own white slip, with the first two lines they wrote, lies down on the floor.       |
+| 1.1 to 1.6 s | It slides under the door, through the light.                                                    |
+| 1.5 to 2.4 s | "Tok. Tok. Tok." Someone knocks back from the other side.                                       |
+| 2.2 to 3.3 s | Two feet walk into the light and stop.                                                          |
+| 3.4 to 4.6 s | A note in the color of the light slides out and stands up, with the quote on it.                |
+| 4.6 to 9 s   | "Tap to go on". Everything stands still, so there's time to read. Then Sent opens by itself.    |
 
-- A tap, or Escape, Enter or Space, goes on to Sent at any time. That doesn't work in the first 0.4 seconds, or a double tap on "Let it go" would skip it.
-- It opens only when the confession is saved. After "It didn't make it under the door" or any other message, it doesn't open.
+- It's made of the site's own parts: the slip, the red, the black lines, Courier Prime for what's typed, and the type of the headings for the knocks. The door is flat, with two panels drawn as lines. On a phone it goes from side to side. On a wider screen it's 46rem wide, with a dark wall beside it.
+- It looks the same in light and dark mode.
+- A tap, or Escape, Enter or Space, goes on to Sent at any time. That doesn't work in the first 0.4 seconds, or a double tap on "Yes, send it" would skip it.
+- It opens only when the confession is saved, so nothing can be lost by closing it. After "Not sent" or any other message, it doesn't open.
 - It's a dialog for screen readers, which read out the quote. The keyboard stays in it.
-- The Back button never shows it again. Without the script, Sent opens right away, with the same yellow note on it.
-- With reduced motion on, the yellow note is there from the start, and nothing moves.
+- The Back button never shows it again. Without the script, Sent opens right away.
+- With reduced motion on, the door and the note are there at once and stand still for the same time.
 
-**The quotes.** There are twelve. The next confession gets the next one, and each confession always gets the same, so the page after it can show it again. Nobody picks one for a sender. So each of them has to be kind to anyone, whatever that person has just written, and no quote may joke about a confession.
+**The quotes.** There are twelve, and the next confession gets the next one. Nobody picks one for a sender. So each of them has to be kind to anyone, whatever that person has just written, and no quote may joke about a confession.
 
 1. You just did the scary part. 2027 should be nervous.
 2. If you could say that, you can ask for the raise, the date and the dream.
@@ -541,6 +719,10 @@ As soon as the server has saved the confession, the door fills the screen, and t
 12. New year, same you, one secret lighter. That's the upgrade.
 
 They're in `app/Confessions/Quotes.php`. Six of them are about 2027 or the new year, so they need new words by 2028.
+
+### On Sent
+
+When Sent opens for the first time, the white copy slides down into the red envelope while the front of the envelope comes up over it. It takes 600 ms, starts a moment after the page is there, and plays once. The pink copy under the envelope is there from the start and doesn't move. When someone opens Sent again, the envelope is closed already.
 
 ## 10. Data
 
@@ -635,7 +817,7 @@ The trigger can't stop a command that deletes the tables themselves. So the live
 - Protect every POST against CSRF, and validate on the server even when the browser already did.
 - Send a picture only to Onin, logged in. To anyone else, answer as if it doesn't exist.
 - Tell browsers not to keep a copy of any page that shows a made-up name, a confession or a picture (`no-store`).
-- Sending confessions has no limit. If someone floods the site, Onin shuts the door.
+- Sending confessions has no limit. If someone floods the site, Onin turns off "Accept new confessions".
 - Limit guessing only, on Onin's own login page: 5 failed logins in 15 minutes for each network. Right ones don't count.
 - To count those, use an HMAC of the IP address with a key that changes daily. Keep it only in the rate limiter's store and delete it within a day.
 - Answer every failed login after the same time. With an unknown email there's no password to check, and a quicker answer would tell strangers which email is Onin's.
@@ -648,13 +830,13 @@ The trigger can't stop a command that deletes the tables themselves. So the live
 ## 12. Devices, speed and accessibility
 
 - Support iOS 15 and newer (Safari), Android 8 and newer (Chrome 100 or later, Samsung Internet), and current desktop Chrome, Edge, Firefox and Safari. Everything also works inside Messenger, Facebook and Instagram. Their browsers keep cookies of their own, so a confession that was sent there opens only there.
-- Work from 320 px to 1440 px wide. The door has two leaves from 900 px on.
-- On phones, keep "Slip it under the door" in sight while the keyboard is open, respect the notch with `env(safe-area-inset-*)`, make tap targets at least 44 px, and give every `dvh` or `svh` height a `vh` fallback.
+- Work from 320 px to 1440 px wide. The side-by-side Welcome layout starts at 900 px.
+- On phones, keep "Send to ONIN" in sight while the keyboard is open, respect the notch with `env(safe-area-inset-*)`, make tap targets at least 44 px, and give every `dvh` or `svh` height a `vh` fallback.
 - Onin tests from his phone over plain http on his Wi-Fi, so don't depend on browser features that need https. "Copy link" needs a fallback for this.
 - Handle at least 100 people at the same time. There's no cap on people or confessions.
 - Keep the first load under 250 KB, fonts included, with a Lighthouse mobile performance score of 90 or more.
 - Meet WCAG 2.2 AA: real labels, visible focus, errors announced to screen readers, everything usable by keyboard.
-- Add a link preview: Open Graph title, description and image. The title is the site name, and the description is "Make up a name and tell me anything. I'll read every word and have no idea it's you."
+- Add a link preview: Open Graph title, description and a 1200 × 630 image, `public/logo/link-preview.png`. The title is the site name, and the description is the heading from Welcome.
 
 ## 13. Tech stack
 
@@ -671,8 +853,9 @@ Check the current docs before installing or configuring anything.
 
 ## 14. Build order
 
-1. **Phases 1 to 10** (25 to 28 December 2026): the foundation, sending, Onin's page, two looks, the Google login, and everything for Railway. `PROGRESS.md` has what was done and what was checked. Phases 7 and 8 are gone again.
-2. **Phase 11** (2 January 2027): anonymous again, with a new look, new words, a new animation and a matching page for Onin. Everything from the Google login goes out: its pages, its code, its package and its settings. Then all checks in section 15.
+1. **Phases 1 to 10** (25 to 28 December 2026): the foundation, sending, Onin's page, two looks, the Google login, and everything for Railway. `PROGRESS.md` has what was done and what was checked. Phase 7 is gone again.
+2. **Phase 11** (2 January 2027): anonymous again. Everything from the Google login goes out: its pages, its code, its package and its settings. It came with another look, a red door on every page.
+3. **Phase 12** (2 January 2027): the look and the words from before phase 11 come back on every page, exactly as they were. What stays from phase 11: no login, nothing about 2026, and the animation after sending, drawn in the look of the slip. Then all checks in section 15.
 
 After every change, run the tests and the build, and report what passed, what failed and what you couldn't test.
 
@@ -682,18 +865,18 @@ Run every check. Never mark one as passed if you didn't run it. They keep their 
 
 **Sender**
 
-1. On a 360 × 640 phone screen, a first-time visitor gets from the link to "You said it." in three button taps, without a login.
+1. On a 360 × 640 phone screen, a first-time visitor gets from the link to "Sent to ONIN" in four button taps, without a login.
 2. Two people use the same name. Each sees only their own confessions.
 3. Another browser sees none of them, even with the same name. In the browser that sent them, My confessions shows everything that was sent under any of its names.
 4. Page source, URLs and network responses never contain another sender's confession. Nobody gets a key or its HMAC in a page either, not even their own.
 5. No sender's screen has an edit or delete control. PUT, PATCH and DELETE requests to confession routes are refused, and so are UPDATE and DELETE run as the app's database user without the step in section 10.
-6. Turn the network off and send: the text stays, with the message that it didn't make it. Turn it on and send again: exactly one row is saved.
+6. Turn the network off and send: the text stays, with the "Not sent" message. Turn it on and send again: exactly one row is saved.
 7. After sending, press Back, change the text and send again: both confessions are saved.
 8. `<script>alert(1)</script>`, emoji, ñ and ten line breaks show exactly as typed, for the sender and for Onin.
 9. A 5,000-character confession with line breaks is accepted. One with 5,001 is refused with a clear message, and the text stays in the box.
 10. One browser sends 100 confessions in a row. Every one is saved, with no warning. The only wait is the animation after each one, and a tap ends it.
 11. No page says 2026 or Google. Only a confession from that year shows its real date.
-12. With the door shut, a direct POST saves nothing and My confessions still works.
+12. With the switch off, a direct POST saves nothing and My confessions still works.
 13. After "Yes, hide them", no page shows the confessions or the names anymore, not even with the Back button. Onin still has them.
 
 **Onin**
@@ -704,9 +887,9 @@ Run every check. Never mark one as passed if you didn't run it. They keep their 
 
 **Look and devices**
 
-17. Nothing scrolls sideways at 320, 360, 390, 430, 768, 1024 and 1440 px. From 900 px on, the door has two leaves beside each other. Below that, the first thing to do comes first.
-18. Lights on and lights off work on every screen, including admin, with one switch. The choice is remembered, and the wrong theme never flashes.
-19. On the floor of Welcome, the two notes move once, when someone scrolls there, and "Your turn." leads to the box for the name. With reduced motion on, everything is there from the start.
+17. Nothing scrolls sideways at 320, 360, 390, 430, 768, 1024 and 1440 px. From 900 px up, the button is on the left and the animation on the right. Below that, the button comes first.
+18. Light and dark mode work on every screen, including admin, with one button that shows only the other choice. The choice is remembered, and the wrong theme never flashes.
+19. The how-to animation loops through its three steps, pauses with its button, follows the theme and becomes three still pictures with reduced motion on.
 20. On a built version, the load size and Lighthouse targets in section 12 are met on Welcome, Write and Sent.
 
 **Privacy**
@@ -719,9 +902,10 @@ Run every check. Never mark one as passed if you didn't run it. They keep their 
 28. The trash can on `/admin` asks first. "Yes, delete it" removes only that confession, with its pictures, from the table, the CSV and the sender's list. Signed out, the same request does nothing.
 29. A new confession is saved with a made-up name, the words, the time and two scrambled keys, and with nothing that says who sent it. The database refuses one with a Google account. Two names of the same browser have nothing in common there.
 30. The Google accounts of older confessions don't show on any page or in the CSV. The cookie of the old login is thrown away unread.
-31. `/privacy` has exactly the words in section 4, and each of them is true.
-32. On a 360 × 640 phone screen, people find the box for the name on Welcome and the start of the text box on Write without scrolling. Nothing from the list "Never bring back" in section 8 is on any page.
-33. Once a confession is saved, the note goes under the door, someone comes, and the quote slides back. Then Sent opens by itself, with the same quote. A tap or a key ends it sooner, but not the second tap of a double tap on "Let it go". It doesn't come up when nothing was saved, and the Back button never shows it again. With reduced motion on, it stands still.
+31. `/privacy` has exactly the words in section 4.
+32. On a 360 × 640 phone screen, people find the main button of Welcome and Name without scrolling, and the start of the text box on Write. Right after sending, the white copy slides into the envelope once, and the pink copy stays. With reduced motion on, the envelope is closed right away. Nothing from the list "Never bring back" in section 8 is on any page.
+33. Once a confession is saved, the white slip goes under the door, someone comes, and a note slides back. Then Sent opens by itself. A tap or a key ends it sooner, but not the second tap of a double tap on "Yes, send it". It doesn't come up when nothing was saved, and the Back button never shows it again. With reduced motion on, it stands still.
+34. Apart from the changed words, every page looks exactly as it did before phase 11. Pictures of both versions, with the same words in them, have to be identical.
 
 **On the live site** (these can't be checked on localhost)
 
@@ -734,7 +918,7 @@ Run every check. Never mark one as passed if you didn't run it. They keep their 
 ## 16. What belongs to the project
 
 - The whole site runs on localhost with `composer run dev`.
-- `README.md` covers setting up on a new computer, environment variable names, creating Onin's login or changing its password, shutting and opening the door, deleting a confession, downloading the CSV, resuming a paused Supabase project and testing on a phone over Wi-Fi. `GO-LIVE.md` covers putting the site online and keeping it there.
+- `README.md` covers setting up on a new computer, environment variable names, creating Onin's login or changing its password, turning confessions off and on, deleting a confession, downloading the CSV, resuming a paused Supabase project and testing on a phone over Wi-Fi. `GO-LIVE.md` covers putting the site online and keeping it there.
 - `PROGRESS.md` has what was done in every phase, and the result of each check.
 
 ## 17. The live site

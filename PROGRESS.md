@@ -2,7 +2,7 @@
 
 The phases come from SPEC.md, Part 2, section 14. Do one phase, then stop and wait for Onin.
 
-Phases 1 to 6 made the anonymous site, with private codes for reading later. Phase 7 took all of that out, for the Google login. Phase 11 made it anonymous again, with a new look. The newest results are at the end of this file.
+Phases 1 to 6 made the anonymous site, with private codes for reading later. Phase 7 took all of that out, for the Google login. Phase 11 made it anonymous again, with a new look, and phase 12 brought the look from before back. The newest results are at the end of this file.
 
 ## Phase 1: Foundation
 
@@ -573,3 +573,48 @@ The migration `make_confessions_anonymous` changes no confession. The ones from 
 Not checked, because it needs the live site and real phones: the new link picture in Messenger, and the whole flow on a real iPhone and a real Android phone.
 
 Still open: whether the Google names, emails and IDs of older confessions should be erased from the live database.
+
+## Phase 12: the slip comes back
+
+On 2 January 2027, a few hours after phase 11 went online, Onin wanted the design from before back, completely. Only three things were to change in it: a new animation after sending, no Google login, and nothing about 2026. So the site is the message slip again, and still anonymous.
+
+- [x] **The look and the words from before are back** on every page: the red bar, the slip, the how-to animation, the envelope, the sun and the moon, and Onin's page with "Turn off" and "Download CSV". The files come from the version before phase 11 (`5e747c7`).
+- [x] **No Google login.** "Say it Anonymously" leads straight to the name. Everything under the surface is from phase 11: the keys in the sender's browser, the database that refuses a Google account, and no Google names on Onin's page or in the CSV. The eye is gone.
+- [x] **Nothing about 2026.** Only a confession from that year shows its real date.
+- [x] **The new animation after sending** is the one from phase 11, drawn like the slip: the sender's own white slip goes under Onin's red door, "Tok. Tok. Tok.", someone comes to the door, and a note slides back with one of the 12 lines. Then Sent opens, where the white copy slides into the envelope as before. It replaces "Happy New Year!" and the fireworks.
+- [x] SPEC.md, README.md, GO-LIVE.md, PRODUCT.md and DESIGN.md say the same.
+
+**The words that had to change**
+
+| Page | Before | Now |
+|---|---|---|
+| Welcome, and the link in a chat | "Before 2026 ends, say what you never could." | "Say what you never could." |
+| Name | "…keep me wondering all the way into 2027." | "…keep me wondering." |
+| Write | "Before 2026 ends, what do you need me to know?" | "What do you need me to know?" |
+| Sent | "To read it later, just open My confessions." | "To read it later, just open My confessions in this browser." |
+| My confessions, empty | "Nothing sent with this account yet." | "Nothing sent from this browser yet." |
+| My confessions | "Log out", which was on Welcome | "Hide from this device", with "They'll be gone from this browser for good. I'll still have them." and "Yes, hide them" |
+| What Onin can see | "2026 is almost over. What do you wish I knew?" | "What do you wish I knew?" |
+| Onin's page and the CSV | "Preferred Name", and a line about the eye | "Anonymous Name" |
+
+"Hide from this device" is the only new part on a page. Without a login there's nothing to log out of, and people who share a phone need a way to hide what they sent.
+
+| Check | Result |
+|---|---|
+| The design from before | Compared with the version before phase 11 in pictures: 15 pages and states, at 11 widths from 320 to 1440 px, and at three of them also in the dark. With the old words put back in, and without "Log out", the eye and "Hide from this device", all 210 pictures are the same to the last pixel. |
+| PHP tests | All 208 passed. |
+| Browser tests | All 183 passed in Chromium and WebKit, with 10. 100 sends in a row (only in Chromium). Two of them failed at first because they looked at the page a moment too early. They now wait for it, and passed 8 and 10 times in a row. |
+| Very large text | The browser tests found a flaw that the old design already had: with text twice as big, "Say it Anonymously" made Welcome scroll sideways on a narrow phone. That's fixed. At the usual size, nothing looks different. |
+| The animation on a low screen | On a phone on its side, the slip lost its bottom edge on the way to the door. That's fixed too. Looked at in seven moments and six sizes. |
+| Accessibility | axe-core found no mistakes in 92 pages and states, at 390 and 1366 px, in both themes. It does find two mistakes that were put in on purpose. |
+| 20. Size and speed | The first load is at most 160 KB, and 250 is allowed. Lighthouse for phones, twice each on Welcome, Write and Sent: 95 to 100 for speed, 100 for accessibility and 100 for best practices. |
+| 16. The CSV in Excel | Not repeated. Its code is the same as in phase 11. |
+
+The tests of the old design are back, without the ones for the Google login and "Happy New Year!". The ones for the animation and for the double tap stay.
+
+Not checked, because it needs real phones: the link in Messenger, and the whole flow on a real iPhone and a real Android phone.
+
+Still open:
+
+- Whether the Google names, emails and IDs of older confessions should be erased from the live database.
+- Whether "What Onin can see" should say that the company with the servers keeps a list of visits. Phase 11 had a sentence about it, and the page from before doesn't.

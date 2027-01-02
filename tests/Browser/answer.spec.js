@@ -8,23 +8,28 @@ import { answer, button, expect, send, sentHeading, test, unique, writeAs } from
 
 /** How long answer.js shows it. */
 const TAKES = 9000;
+/** A phone, the same phone on its side, and a computer. */
+const SCREENS = [[360, 640], [740, 360], [1366, 700]];
 
+/** The sender's own slip, on its way to Onin. */
 const yours = (page) => page.locator('.answer-yours');
-const yellow = (page) => page.locator('.answer-note');
+/** What comes back for it. */
+const note = (page) => page.locator('.answer-note');
+const light = (page) => page.locator('.door-light');
 const goOn = (page) => page.getByText('Tap to go on');
 const quotes = async (page) => (await page.request.get('/_test/quotes')).json();
 
 /** Sends something. The next page never comes, so this stays, and there's time to look at it. */
 async function sendAndStay(page, text = unique()) {
     await page.route('**/sent', (route) => route.fulfill({ status: 204 }));
-    await writeAs(page, 'Definitely Not Me');
+    await writeAs(page, 'Secret Admirer');
     await send(page, text);
     await expect(answer(page)).toBeVisible();
 }
 
-test('check 33: once it is saved, a note slides back, and then Sent opens by itself with the same quote', async ({ page, savedRows }) => {
+test('check 33: once it is saved, a note slides back, and then Sent opens by itself', async ({ page, savedRows }) => {
     const text = unique();
-    await writeAs(page, 'Definitely Not Me');
+    await writeAs(page, 'Secret Admirer');
     await send(page, text);
 
     await expect(answer(page)).toBeVisible();
@@ -32,20 +37,37 @@ test('check 33: once it is saved, a note slides back, and then Sent opens by its
     expect(await savedRows(text)).toHaveLength(1);
     // Nothing of the page behind it is left to see or to tap.
     expect(await answer(page).boundingBox()).toEqual({ x: 0, y: 0, width: 360, height: 640 });
-    // The note that goes under the door is the sender's own.
-    await expect(yours(page)).toHaveText(text);
-    const quote = await yellow(page).textContent();
-    expect(await quotes(page)).toContain(quote.trim());
+    expect(await quotes(page)).toContain(await note(page).textContent());
 
     await expect(sentHeading(page)).toBeVisible({ timeout: 15_000 });
     // Not before people could read it.
     expect(Date.now() - start).toBeGreaterThan(TAKES - 800);
-    await expect(page.locator('.is-yellow .quote')).toHaveText(quote);
-    await expect(page.locator('.is-yellow .quote')).toBeInViewport();
+});
+
+test("the slip that goes under the door is the sender's own, with the first two lines on it", async ({ page }) => {
+    await sendAndStay(page, `  ${unique('<b>Salamat</b>, Onin.')}\n${'You helped me more than you know. '.repeat(20)}`);
+    // Before it starts to move.
+    await stopAt(page, 400);
+
+    await expect(yours(page).locator('.slip-from .slip-text')).toHaveText('Secret Admirer');
+    await expect(yours(page).locator('.slip-to .slip-text')).toHaveText('Onin');
+    await expect(yours(page).locator('.slip-date .slip-text')).toHaveText(/^\d{1,2} \w{3} \d{4}$/);
+    const words = yours(page).locator('.slip-confession .slip-text');
+    await expect(words).toHaveText(/^<b>Salamat<\/b>, Onin\. /);
+
+    for (const [width, height] of SCREENS) {
+        await page.setViewportSize({ width, height });
+        const where = `at ${width} by ${height} px`;
+        expect(await words.evaluate((words) => words.clientHeight / parseFloat(getComputedStyle(words).lineHeight)), where).toBeCloseTo(2, 1);
+        // All of it is there, in the middle of the screen.
+        expect(await yours(page).evaluate((slip) => slip.scrollHeight - slip.clientHeight), where).toBe(0);
+        await expect(yours(page), where).toBeInViewport({ ratio: 1 });
+        expect(await isOnTop(page, yours(page)), where).toBe(true);
+    }
 });
 
 test('a tap or a key goes on sooner', async ({ page }) => {
-    await writeAs(page, 'Definitely Not Me');
+    await writeAs(page, 'Secret Admirer');
 
     for (const endIt of [
         () => page.touchscreen.tap(180, 40),
@@ -60,14 +82,14 @@ test('a tap or a key goes on sooner', async ({ page }) => {
         await endIt();
         await expect(sentHeading(page), String(endIt)).toBeVisible();
         expect(Date.now() - start, String(endIt)).toBeLessThan(TAKES - 800);
-        await button(page, 'Knock again').tap();
+        await button(page, 'Write another').tap();
     }
 });
 
-test('a double tap on "Let it go", a key that is held down and Tab do not end it', async ({ page }) => {
+test('a double tap on "Yes, send it", a key that is held down and Tab do not end it', async ({ page }) => {
     await page.route('**/sent', (route) => route.fulfill({ status: 204 }));
     const opensSent = page.waitForRequest('**/sent').then(() => Date.now());
-    await writeAs(page, 'Definitely Not Me');
+    await writeAs(page, 'Secret Admirer');
     // In the same moment as it opens.
     await page.locator('[data-answer]').evaluate((scene) => {
         new MutationObserver(() => {
@@ -105,25 +127,31 @@ test('it moves only with transform and opacity, once, and leaves time to read th
         })),
     );
 
-    // Its own note goes, someone knocks back and comes closer, and the yellow note is there.
     expect(moves.map(({ name }) => name).sort()).toEqual(
-        ['lies-down', 'goes-under', 'knocks', 'knocks', 'knocks', 'fades', 'steps-up', 'steps-up', 'comes-back', 'stands-up', 'appears'].sort(),
+        [
+            // The door, and the slip that goes under it.
+            'appears', 'lies-down', 'goes-under',
+            // Someone knocks back and comes closer.
+            'knocks', 'knocks', 'knocks', 'knocks-fade', 'steps-up', 'steps-up',
+            // The note, and then "Tap to go on".
+            'comes-back', 'stands-up', 'appears',
+        ].sort(),
     );
     expect(new Set(moves.map(({ times }) => times))).toEqual(new Set([1]));
-    // "zIndex" doesn't move anything. It puts a note behind the door.
+    // "zIndex" doesn't move anything. It puts a paper behind the door.
     expect(new Set(moves.flatMap(({ changes }) => changes))).toEqual(new Set(['transform', 'opacity', 'zIndex']));
     // That leaves four seconds.
     expect(moves.find(({ name }) => name === 'stands-up').ends).toBeLessThanOrEqual(TAKES - 4000);
 });
 
-test('the notes go through the gap, and not through the door', async ({ page }) => {
+test('both papers go through the gap, and not through the door', async ({ page }) => {
     await sendAndStay(page, 'Salamat, Onin.\n'.repeat(40));
 
-    for (const [width, height] of [[360, 640], [740, 360], [1366, 700]]) {
+    for (const [width, height] of SCREENS) {
         await page.setViewportSize({ width, height });
-        const light = await answer(page).locator('.light').boundingBox();
-        const middleOf = async (note) => {
-            const { y, height } = await note.boundingBox();
+        const gap = await light(page).boundingBox();
+        const middleOf = async (paper) => {
+            const { y, height } = await paper.boundingBox();
 
             return y + height / 2;
         };
@@ -131,17 +159,17 @@ test('the notes go through the gap, and not through the door', async ({ page }) 
 
         // On the floor, before the door.
         await stopAt(page, 1080);
-        expect(await middleOf(yours(page)), where).toBeGreaterThan(light.y + light.height);
+        expect(await middleOf(yours(page)), where).toBeGreaterThan(gap.y + gap.height);
         // Gone, behind it.
         await stopAt(page, 1700);
-        expect(await middleOf(yours(page)), where).toBeLessThan(light.y);
+        expect(await middleOf(yours(page)), where).toBeLessThan(gap.y);
         expect(await isOnTop(page, yours(page)), where).toBe(false);
-        // The yellow one comes from the same place.
+        // The note comes from the same place.
         await stopAt(page, 3460);
-        expect(await middleOf(yellow(page)), where).toBeLessThan(light.y);
-        expect(await isOnTop(page, yellow(page)), where).toBe(false);
+        expect(await middleOf(note(page)), where).toBeLessThan(gap.y);
+        expect(await isOnTop(page, note(page)), where).toBe(false);
         await stopAt(page, 3940);
-        expect(await middleOf(yellow(page)), where).toBeGreaterThan(light.y + light.height);
+        expect(await middleOf(note(page)), where).toBeGreaterThan(gap.y + gap.height);
     }
 });
 
@@ -153,7 +181,7 @@ test('at the end, everything is in its place, in both themes', async ({ page }) 
     expect(await isOnTop(page, yours(page))).toBe(false);
 });
 
-test('with reduced motion, the yellow note is there from the start and nothing moves', async ({ page }) => {
+test('with reduced motion, the note is there from the start and nothing moves', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await sendAndStay(page);
 
@@ -175,16 +203,16 @@ test('every quote fits on a small phone, also with very large text', async ({ pa
             await page.setViewportSize({ width, height });
 
             for (const quote of all) {
-                await page.locator('[data-quote]').evaluate((part, quote) => (part.textContent = quote), quote);
+                await note(page).evaluate((note, quote) => (note.textContent = quote), quote);
                 const where = `"${quote}" at ${width} by ${height} px with text at ${size}`;
-                const note = await yellow(page).boundingBox();
+                const paper = await note(page).boundingBox();
 
-                expect(note.y, where).toBeGreaterThanOrEqual(0);
-                expect(note.y + note.height, where).toBeLessThanOrEqual(height);
-                expect(await yellow(page).evaluate((note) => note.scrollWidth - note.clientWidth), where).toBe(0);
+                expect(paper.y, where).toBeGreaterThanOrEqual(0);
+                expect(paper.y + paper.height, where).toBeLessThanOrEqual(height);
+                expect(await note(page).evaluate((note) => note.scrollWidth - note.clientWidth), where).toBe(0);
                 // Very large text on a phone that lies on its side leaves no room for both.
                 if (size === '100%' || height > width) {
-                    expect(note.y + note.height, where).toBeLessThanOrEqual((await goOn(page).boundingBox()).y);
+                    expect(paper.y + paper.height, where).toBeLessThanOrEqual((await goOn(page).boundingBox()).y);
                 }
             }
         }
@@ -193,7 +221,7 @@ test('every quote fits on a small phone, also with very large text', async ({ pa
 
 test('screen readers get the quote, and nothing of the door', async ({ page }) => {
     await sendAndStay(page);
-    await page.locator('[data-quote]').evaluate((quote) => (quote.textContent = 'Keep knocking.'));
+    await note(page).evaluate((note) => (note.textContent = 'Keep knocking.'));
 
     await expect(answer(page)).toHaveAccessibleDescription('Keep knocking.');
     expect(await answer(page).ariaSnapshot()).toBe(
@@ -210,13 +238,13 @@ const stopAt = (page, moment) =>
         }
     }, moment);
 
-/** Whether someone sees the middle of this note, and not something that lies over it. */
-const isOnTop = (page, note) =>
-    note.evaluate((note) => {
-        const { left, top, width, height } = note.getBoundingClientRect();
+/** Whether someone sees the middle of this paper, and not something that lies over it. */
+const isOnTop = (page, paper) =>
+    paper.evaluate((paper) => {
+        const { left, top, width, height } = paper.getBoundingClientRect();
         const there = document.elementFromPoint(left + width / 2, top + height / 2);
 
-        return note.contains(there);
+        return paper.contains(there);
     });
 
 /** The quote in the middle of the screen, two feet in the light, and how to go on. */
@@ -224,23 +252,21 @@ async function expectTheWholePicture(page) {
     for (const colorScheme of ['light', 'dark']) {
         await page.emulateMedia({ colorScheme });
 
-        for (const [width, height] of [[360, 640], [740, 360], [1366, 700]]) {
+        for (const [width, height] of SCREENS) {
             await page.setViewportSize({ width, height });
             const where = `at ${width} by ${height} px in ${colorScheme}`;
-            const [note, light, tap, ...feet] = await Promise.all(
-                [
-                    yellow(page),
-                    answer(page).locator('.light'),
-                    goOn(page),
-                    ...(await answer(page).locator('.light span').all()),
-                ].map((part) => part.boundingBox()),
+            const [paper, gap, tap, ...feet] = await Promise.all(
+                [note(page), light(page), goOn(page), ...(await light(page).locator('span').all())].map((part) => part.boundingBox()),
             );
 
-            await expect(yellow(page), where).toBeInViewport({ ratio: 1 });
-            expect(await isOnTop(page, yellow(page)), where).toBe(true);
-            expect(Math.abs(note.x + note.width / 2 - width / 2), where).toBeLessThan(1);
-            expect(Math.abs(note.y + note.height / 2 - height / 2), where).toBeLessThan(1);
-            expect(tap.y, where).toBeGreaterThanOrEqual(note.y + note.height);
+            await expect(note(page), where).toBeInViewport({ ratio: 1 });
+            expect(await isOnTop(page, note(page)), where).toBe(true);
+            // It looks the same in both themes.
+            await expect(note(page), where).toHaveCSS('background-color', 'rgb(255, 224, 138)');
+            await expect(note(page), where).toHaveCSS('color', 'rgb(20, 20, 20)');
+            expect(Math.abs(paper.x + paper.width / 2 - width / 2), where).toBeLessThan(1);
+            expect(Math.abs(paper.y + paper.height / 2 - height / 2), where).toBeLessThan(1);
+            expect(tap.y, where).toBeGreaterThanOrEqual(paper.y + paper.height);
             expect(tap.y + tap.height, where).toBeLessThanOrEqual(height);
             await expect(goOn(page), where).toHaveCSS('opacity', '1');
 
@@ -248,8 +274,8 @@ async function expectTheWholePicture(page) {
             for (const foot of feet) {
                 expect(foot.x, where).toBeGreaterThan(0);
                 expect(foot.x + foot.width, where).toBeLessThan(width);
-                expect(foot.y, where).toBeGreaterThanOrEqual(light.y);
-                expect(foot.y + foot.height, where).toBeLessThanOrEqual(light.y + light.height);
+                expect(foot.y, where).toBeGreaterThanOrEqual(gap.y);
+                expect(foot.y + foot.height, where).toBeLessThanOrEqual(gap.y + gap.height);
             }
         }
     }

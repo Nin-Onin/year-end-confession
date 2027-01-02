@@ -1,7 +1,7 @@
 /*
- * The light switch beside the door. The choice goes in a cookie, so the server sends every next
- * page in the right colors and nothing flashes (SPEC.md, section 8). Until someone chooses,
- * pages follow the phone's own setting.
+ * The moon or the sun: one button for dark and light. The choice goes in a cookie, so the
+ * server sends every next page in the right colors and nothing flashes (SPEC.md, section 8).
+ * Until someone chooses, pages follow the phone's own setting.
  */
 
 const A_YEAR = 365 * 24 * 60 * 60;
@@ -15,7 +15,7 @@ if (button) {
 function setUp(button) {
     const root = document.documentElement;
     const phoneIsDark = window.matchMedia('(prefers-color-scheme: dark)');
-    const label = button.querySelector('span');
+    const [sun, moon] = button.children;
 
     button.addEventListener('click', () => {
         const choice = isDark() ? 'light' : 'dark';
@@ -45,13 +45,10 @@ function setUp(button) {
         return (root.dataset.theme ?? (phoneIsDark.matches ? 'dark' : 'light')) === 'dark';
     }
 
-    /** Says what a tap would do, and paints the top of the phone's browser like the door. */
+    /** Shows the sign of the theme that a tap would turn on. */
     function offerTheOther() {
-        label.textContent = isDark() ? 'Lights on' : 'Lights off';
-        button.classList.toggle('is-off', isDark());
-
-        for (const meta of document.querySelectorAll('[name="theme-color"]')) {
-            meta.content = getComputedStyle(root).getPropertyValue('--door').trim();
-        }
+        button.setAttribute('aria-label', isDark() ? 'Light' : 'Dark');
+        sun.toggleAttribute('hidden', !isDark());
+        moon.toggleAttribute('hidden', isDark());
     }
 }

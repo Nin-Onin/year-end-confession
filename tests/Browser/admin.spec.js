@@ -31,12 +31,12 @@ const lines = (text) =>
 
 test('check 14: only the right login opens the page, and Back shows nothing after logging out', async ({ page, save }) => {
     const text = unique();
-    await save([{ preferred_name: 'Mango Float', confession: text }]);
+    await save([{ preferred_name: 'Secret Admirer', confession: text }]);
 
     await page.goto('/admin');
     await expect(page).toHaveURL('/admin/login');
     await typeLogin(page, 'someone@example.com', 'another password');
-    await expect(alert(page)).toHaveText('Wrong key. Check the email and the password, then try again.');
+    await expect(alert(page)).toHaveText("That email or password isn't right. Try again.");
     await expect(page.getByLabel('Email')).toHaveValue('someone@example.com');
     await expect(page.getByLabel('Password')).toHaveValue('');
     await expect(page.getByLabel('Password')).toBeFocused();
@@ -118,7 +118,7 @@ test('a long confession shows three lines, and "Read all" opens the rest in plac
 
 test('check 27: pictures from before are small under the text, and only Onin can open them', async ({ addPictures, browser, page, save }) => {
     const text = unique();
-    await save([{ preferred_name: 'Mango Float', confession: text }]);
+    await save([{ preferred_name: 'Secret Admirer', confession: text }]);
     await addPictures(text, [[300, 400], [1200, 300]]);
 
     await logIn(page, text);
@@ -152,14 +152,14 @@ test('check 28: the trash can asks first, and then only that confession is gone'
     const id = newId();
     const texts = ['One', 'Two', 'Three', 'Four', 'Five', 'Six'].map((word) => `${word} ${id}`);
     await save(texts.map((confession, i) => ({
-        preferred_name: 'Mango Float',
+        preferred_name: 'Secret Admirer',
         confession,
         confessed_at: `2027-01-02 13:0${9 - i}:00+00`,
     })));
     await logIn(page, id);
     const five = rows(page).filter({ hasText: 'Five' });
     const ask = five.locator('.delete summary');
-    const question = five.getByText("Delete this for good? You can't get it back.");
+    const question = five.getByText("Delete this? You can't get it back.");
     // The place on the page, and not on the screen, because a tap can scroll.
     const placeOnPage = (part) =>
         part.evaluate((element) => {
@@ -198,7 +198,7 @@ test('check 28: the trash can asks first, and then only that confession is gone'
     expect(await savedRows(id)).toHaveLength(6);
 
     await button(five, 'Yes, delete it').tap();
-    await expect(page.getByRole('heading', { name: 'Under the door: 5' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Confessions: 5' })).toBeVisible();
     const left = texts.filter((text) => !text.startsWith('Five'));
     expect((await savedRows(id)).map(({ confession }) => confession)).toEqual(left);
     await expect(rows(page).locator('[data-fold]')).toHaveText(left);
@@ -209,7 +209,7 @@ test('check 28: the trash can asks first, and then only that confession is gone'
 
 test('the trash can works with the keyboard, on a wide screen and without the script', async ({ browser, page, save, savedRows }) => {
     const id = newId();
-    await save(['One', 'Two'].map((word) => ({ preferred_name: 'Mango Float', confession: `${word} ${id}` })));
+    await save(['One', 'Two'].map((word) => ({ preferred_name: 'Secret Admirer', confession: `${word} ${id}` })));
     await logIn(page, id);
     const { cookies } = await page.context().storageState();
     const noScript = await browser.newContext({
@@ -228,31 +228,31 @@ test('the trash can works with the keyboard, on a wide screen and without the sc
     await expect(button(plain, 'Yes, delete it')).toBeFocused();
     await plain.keyboard.press('Enter');
 
-    await expect(plain.getByRole('heading', { name: 'Under the door: 1' })).toBeVisible();
+    await expect(plain.getByRole('heading', { name: 'Confessions: 1' })).toBeVisible();
     expect((await savedRows(id)).map(({ confession }) => confession)).toEqual([`Two ${id}`]);
     await noScript.close();
 });
 
-test('shutting the door stops someone who is already writing, and their text stays', async ({ browser, page, savedRows }) => {
+test('turning the switch off stops someone who is already writing, and their text stays', async ({ browser, page, savedRows }) => {
     const text = unique();
     const ownSwitch = { 'X-Test-Own-Switch': newId() };
     const sender = await (await browser.newContext()).newPage();
     await sender.setExtraHTTPHeaders(ownSwitch);
-    await writeAs(sender, 'Mango Float');
+    await writeAs(sender, 'Secret Admirer');
     await box(sender).fill(text);
 
     await logIn(page, text, ownSwitch);
-    await expect(page.getByText('The door is open. New confessions can come in.')).toBeVisible();
-    await button(page, 'Shut the door').tap();
-    await expect(page.getByText('The door is shut. Nothing new can come in.')).toBeVisible();
+    await expect(page.getByText('Accept new confessions: ON')).toBeVisible();
+    await button(page, 'Turn off').tap();
+    await expect(page.getByText('Accept new confessions: OFF')).toBeVisible();
 
     await send(sender, text);
     await expect(alert(sender)).toHaveText(CLOSED);
     await expect(box(sender)).toHaveValue(text);
     expect(await savedRows(text)).toEqual([]);
 
-    await button(page, 'Open the door').tap();
-    await expect(page.getByText('The door is open. New confessions can come in.')).toBeVisible();
+    await button(page, 'Turn on').tap();
+    await expect(page.getByText('Accept new confessions: ON')).toBeVisible();
     await sender.reload();
     await sendAndWait(sender, text);
     expect(await savedRows(text)).toHaveLength(1);
@@ -283,7 +283,7 @@ test('with no confessions, "Copy link" copies the address of the site', async ({
     });
     await logIn(page, newId());
 
-    await expect(page.getByText('Nothing under the door yet. Share your link. Someone out there is still finding the words.')).toBeVisible();
+    await expect(page.getByText('No confessions yet. Share your link to get the first one.')).toBeVisible();
     await expect(page.getByRole('table')).toHaveCount(0);
     await button(page, 'Copy link').tap();
     await expect(button(page, 'Copied')).toBeVisible();
@@ -291,9 +291,9 @@ test('with no confessions, "Copy link" copies the address of the site', async ({
     await expect(button(page, 'Copy link')).toBeVisible();
 });
 
-test('below 700 px every row stands by itself, and it stays a table for screen readers', async ({ page, save }) => {
+test('below 700 px every row is a card, and it stays a table for screen readers', async ({ page, save }) => {
     const id = newId();
-    await save([{ preferred_name: 'Mango Float', confession: `Salamat, Onin.\n${id}`, confessed_at: '2027-01-02 13:14:00+00' }]);
+    await save([{ preferred_name: 'Secret Admirer', confession: `Salamat, Onin.\n${id}`, confessed_at: '2027-01-02 13:14:00+00' }]);
     await logIn(page, id);
     const areas = () => Promise.all([1, 2, 3].map((number) => cell(rows(page), number).boundingBox()));
     const heads = page.getByRole('table').getByRole('columnheader');

@@ -16,7 +16,7 @@ import {
 
 test('checks 2 and 4: two people with the same name get only their own', async ({ browser, page: ana, savedRows }) => {
     const fromAna = unique('From Ana.');
-    await writeAs(ana, 'Mango Float');
+    await writeAs(ana, 'Secret Admirer');
     await sendAndWait(ana, fromAna);
 
     // Everything the server sends to Ben: addresses, headers and pages.
@@ -26,7 +26,8 @@ test('checks 2 and 4: two people with the same name get only their own', async (
 
     const fromBen = unique('From Ben.');
     await ben.goto('/');
-    await typeName(ben, 'Mango Float');
+    await button(ben, 'Say it Anonymously').tap();
+    await typeName(ben, 'Secret Admirer');
     await sendAndWait(ben, fromBen);
     await button(ben, 'My confessions').tap();
     await expect(ben.getByText(fromBen)).toBeVisible();
@@ -49,40 +50,40 @@ test('checks 2 and 4: two people with the same name get only their own', async (
 
 test('check 3: another browser sees none of them, even with the same name', async ({ browser, page }) => {
     const text = unique();
-    await writeAs(page, 'Mango Float');
+    await writeAs(page, 'Secret Admirer');
     await sendAndWait(page, text);
 
     const other = await (await browser.newContext()).newPage();
     await other.goto('/mine');
-    await expect(other.getByText('Nothing here yet. Your secrets are still yours.')).toBeVisible();
-    await expect(other.getByText('Sent one before? It only opens in the browser you used.')).toBeVisible();
+    await expect(other.getByText('Nothing sent from this browser yet.')).toBeVisible();
 
-    await button(other, 'Knock on my door').tap();
-    await typeName(other, 'Mango Float');
+    await button(other, 'Message to Onin').tap();
+    await typeName(other, 'Secret Admirer');
     await other.goto('/mine');
-    await expect(other.getByText('Nothing here yet.')).toBeVisible();
+    await expect(other.getByText('Nothing sent from this browser yet.')).toBeVisible();
     await expect(other.getByText(text)).toHaveCount(0);
 });
 
 test('checks 3 and 29: everything from one browser shows, newest first, and nothing saved connects its names', async ({ page, savedRows }) => {
     const mark = unique();
     for (const [name, words] of [
-        ['Extra Rice', 'One'],
-        ['Mango Float', 'Two'],
-        ['Mango Float', 'Three'],
-        ['Extra Rice', 'Four'],
+        ['Seatmate', 'One'],
+        ['Secret Admirer', 'Two'],
+        ['Secret Admirer', 'Three'],
+        ['Seatmate', 'Four'],
     ]) {
         await writeAs(page, name);
         await sendAndWait(page, `${mark} ${words}`);
     }
 
     await button(page, 'My confessions').tap();
-    await expect(page.getByRole('listitem')).toHaveText([
-        new RegExp(`${mark} Four\\s+Extra Rice\\s`),
-        new RegExp(`${mark} Three\\s+Mango Float\\s`),
-        new RegExp(`${mark} Two\\s+Mango Float\\s`),
-        new RegExp(`${mark} One\\s+Extra Rice\\s`),
+    // Each pink copy has the name at the top. Where the name changes, the next one starts.
+    await expect(page.locator('.slip.is-copy')).toContainText([
+        new RegExp(`Your anonymous name\\s+Seatmate\\s.*${mark} Four`, 's'),
+        new RegExp(`Your anonymous name\\s+Secret Admirer\\s.*${mark} Three.*${mark} Two`, 's'),
+        new RegExp(`Your anonymous name\\s+Seatmate\\s.*${mark} One`, 's'),
     ]);
+    await expect(page.getByRole('listitem')).toHaveCount(4);
 
     // A name keeps its key, and the other name has another one.
     const [one, two, three, four] = (await savedRows(mark)).map(({ code_hash }) => code_hash);
@@ -97,23 +98,30 @@ test('the back arrow is at the right of the heading, and everything else is unde
 
         for (const width of [320, 390, 768, 1024, 1440]) {
             await page.setViewportSize({ width, height: 640 });
-            const [title, back, below] = await Promise.all(
-                [heading, button(page, 'Back'), first].map((part) => part.boundingBox()),
+            const [title, back, below, main] = await Promise.all(
+                [heading, button(page, 'Back'), first, page.getByRole('main')].map((part) => part.boundingBox()),
             );
             const where = `at ${width} px`;
 
-            expect(back.x, where).toBeGreaterThanOrEqual(title.x + title.width);
+            expect(back.x, where).toBeGreaterThan(title.x + title.width);
             // On one line, so their middles are at the same height.
             expect(Math.abs(title.y + title.height / 2 - (back.y + back.height / 2)), where).toBeLessThan(2);
             expect(below.y, where).toBeGreaterThan(Math.max(title.y + title.height, back.y + back.height));
             expect(Math.abs(below.x - title.x), where).toBeLessThan(1);
+            // As far from the right edge as the heading from the left one.
+            expect(Math.abs(title.x - main.x - (main.x + main.width - back.x - back.width)), where).toBeLessThan(1);
         }
     };
 
-    await checkPlaces(page.getByText('Nothing here yet.'));
-    await writeAs(page, 'Mango Float');
+    await checkPlaces(page.getByText('Nothing sent from this browser yet.'));
+    await writeAs(page, 'Secret Admirer');
     await sendAndWait(page, unique());
-    await checkPlaces(page.getByText('Everything you slipped under my door from this browser.'));
+    const copy = page.locator('.is-copy');
+    await checkPlaces(copy);
+
+    // The copy is as wide as the page, up to the arrow.
+    const [sent, back] = await Promise.all([copy, button(page, 'Back')].map((part) => part.boundingBox()));
+    expect(Math.abs(sent.x + sent.width - (back.x + back.width))).toBeLessThan(1);
 
     await button(page, 'Back').tap();
     await expect(page).toHaveURL('/');
@@ -121,33 +129,33 @@ test('the back arrow is at the right of the heading, and everything else is unde
 
 test('check 13: "Yes, hide them" hides everything, Back does not undo it, and Onin keeps them', async ({ page, savedRows }) => {
     const text = unique();
-    await writeAs(page, 'Quiet Mango');
+    await writeAs(page, 'Quiet Seatmate');
     await sendAndWait(page, text);
-    await button(page, 'Knock again').tap();
+    await button(page, 'Write another').tap();
     await box(page).fill('Not sent yet');
 
     await page.goto('/mine');
     await expect(page.getByText(text)).toBeVisible();
     // It asks first.
     await expect(button(page, 'Yes, hide them')).toBeHidden();
-    await page.getByText('Sharing this phone? Hide these.').tap();
+    await page.getByText('Hide from this device').tap();
     await expect(page.getByText("They'll be gone from this browser for good. I'll still have them.")).toBeVisible();
     await button(page, 'Yes, hide them').tap();
-    await expect(page.getByText('Nothing here yet.')).toBeVisible();
+    await expect(page.getByText('Nothing sent from this browser yet.')).toBeVisible();
 
     for (let i = 0; i < 5; i++) {
         await page.goBack();
         const left = await page.content();
-        for (const hidden of [text, 'Quiet Mango', 'Not sent yet']) {
+        for (const hidden of [text, 'Quiet Seatmate', 'Not sent yet']) {
             expect(left, `after going back to ${page.url()}`).not.toContain(hidden);
         }
     }
 
     // Not for the next person either, even with the same name.
-    await writeAs(page, 'Quiet Mango');
+    await writeAs(page, 'Quiet Seatmate');
     await expect(box(page)).toHaveValue('');
     await page.goto('/mine');
-    await expect(page.getByText('Nothing here yet.')).toBeVisible();
+    await expect(page.getByText('Nothing sent from this browser yet.')).toBeVisible();
     expect(await savedRows(text)).toHaveLength(1);
 });
 

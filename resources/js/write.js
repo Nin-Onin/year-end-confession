@@ -61,7 +61,7 @@ function setUp(form) {
         countDown();
     });
 
-    // On a phone, the button to send stays in sight from now on.
+    // On a phone, "Send to ONIN" stays in sight from now on.
     box.addEventListener('focus', () => document.documentElement.classList.add('is-writing'));
 
     starters.hidden = false;
@@ -249,8 +249,8 @@ function setUp(form) {
     function show(name) {
         steps.forEach((step) => (step.hidden = step.dataset.step !== name));
 
-        // "Let it go" comes right under the finger that tapped "Slip it under the door". A
-        // double tap must not press it before the sender has read the question.
+        // "Yes, send it" comes right under the finger that tapped "Send to ONIN". A double
+        // tap must not press it before the sender has read the question.
         end.classList.add('is-new');
         setTimeout(() => end.classList.remove('is-new'), DOUBLE_TAP_TAKES);
     }
@@ -262,7 +262,7 @@ function setUp(form) {
         if (sendButton) {
             // Not "disabled", which would drop the keyboard's place on the page.
             sendButton.setAttribute('aria-disabled', String(sending));
-            sendLabel.textContent = sending ? 'Sliding it under…' : 'Let it go';
+            sendLabel.textContent = sending ? 'Sending…' : 'Yes, send it';
         }
     }
 

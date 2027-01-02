@@ -21,7 +21,7 @@ use stdClass;
 class Confessions
 {
     /** Shown in place of the main button while Onin has the site switched off. */
-    public const CLOSED = "The door is shut for now. I'm not taking new confessions.";
+    public const CLOSED = "Onin isn't taking new confessions right now.";
 
     private const PER_PAGE = 25;
 

@@ -3,6 +3,7 @@
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\MineController;
+use App\Http\Controllers\NameController;
 use App\Http\Controllers\PictureController;
 use App\Http\Controllers\SentController;
 use App\Http\Controllers\WelcomeController;
@@ -16,9 +17,9 @@ Route::view('/privacy', 'privacy');
 // There is no limit on sending either.
 Route::middleware(NeverStore::class)->group(function (): void {
     // Nobody logs in here. What a browser can open depends on the keys in its own cookie.
-    Route::get('/', [WelcomeController::class, 'show']);
-    Route::get('/name', [WelcomeController::class, 'change']);
-    Route::post('/name', [WelcomeController::class, 'store']);
+    Route::get('/', WelcomeController::class);
+    Route::get('/name', [NameController::class, 'show']);
+    Route::post('/name', [NameController::class, 'store']);
     Route::get('/write', [WriteController::class, 'show']);
     Route::post('/write', [WriteController::class, 'store']);
     Route::get('/sent', SentController::class);
